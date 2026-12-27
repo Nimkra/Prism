@@ -55,7 +55,7 @@ object PetalNotificationChannelOptimizer {
                                 return result
                             }
                             if (name == "enqueueNotificationWithTag") {
-                                // One notification per download: swap Mozilla's plain one for Petal's live one.
+                                // One notification per download: swap Mozilla's plain one for Prism's live one.
                                 val swapped = PetalMozillaNotificationSwapper.intercept(args)
                                 if (swapped === PetalMozillaNotificationSwapper.DROP) return null
                                 return method.invoke(originalService, *(swapped ?: emptyArray()))

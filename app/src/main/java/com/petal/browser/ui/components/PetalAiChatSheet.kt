@@ -80,7 +80,7 @@ import com.petal.browser.view.PetalToast
 import kotlinx.coroutines.launch
 
 /**
- * Non-modal, draggable bottom panel for Petal AI chat.
+ * Non-modal, draggable bottom panel for Prism AI chat.
  *
  * Characteristics:
  * - No dark scrim; webpage above remains visible and touchable.
@@ -610,7 +610,7 @@ fun PetalAiChatSheet(
                         // Empty State (Chrome Gemini style)
                         val firstName = remember {
                             val name = PetalUserProfileManager.currentProfile.displayName.trim()
-                            if (name.isNotBlank() && !name.equals("Petal Explorer", ignoreCase = true)) {
+                            if (name.isNotBlank() && !name.equals("Prism Explorer", ignoreCase = true)) {
                                 name.split(" ").firstOrNull()?.takeIf { it.isNotBlank() }
                             } else null
                         }
@@ -748,7 +748,7 @@ fun PetalAiChatSheet(
                                                         color = MaterialTheme.colorScheme.primary
                                                     )
                                                     Text(
-                                                        text = "Petal AI is generating...",
+                                                        text = "Prism AI is generating...",
                                                         style = MaterialTheme.typography.bodySmall,
                                                         fontStyle = FontStyle.Italic,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -769,7 +769,7 @@ fun PetalAiChatSheet(
                                                     IconButton(
                                                         onClick = {
                                                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                                            cm.setPrimaryClip(ClipData.newPlainText("Petal AI", message.text))
+                                                            cm.setPrimaryClip(ClipData.newPlainText("Prism AI", message.text))
                                                             PetalToast.show(context, context.getString(R.string.ui_petal_ai_copied))
                                                         },
                                                         modifier = Modifier.size(32.dp)
@@ -786,7 +786,7 @@ fun PetalAiChatSheet(
                                                     IconButton(
                                                         onClick = {
                                                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                                            cm.setPrimaryClip(ClipData.newPlainText("Petal AI Markdown", message.text))
+                                                            cm.setPrimaryClip(ClipData.newPlainText("Prism AI Markdown", message.text))
                                                             PetalToast.show(context, context.getString(R.string.ui_petal_ai_copied))
                                                         },
                                                         modifier = Modifier.size(32.dp)

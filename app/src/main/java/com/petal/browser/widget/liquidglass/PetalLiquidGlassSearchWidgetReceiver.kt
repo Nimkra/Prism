@@ -4,7 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.os.Bundle
 
-// Petal Search (Liquid Glass) widget provider. Logic lives in [PetalLiquidGlassWidgetBinder].
+// Prism Search (Liquid Glass) widget provider. Logic lives in [PetalLiquidGlassWidgetBinder].
 class PetalLiquidGlassSearchWidgetReceiver : android.appwidget.AppWidgetProvider() {
 
     override fun onEnabled(context: Context) {

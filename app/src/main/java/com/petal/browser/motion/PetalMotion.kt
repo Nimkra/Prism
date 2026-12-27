@@ -22,7 +22,7 @@ import com.petal.browser.ui.theme.layout.PetalLayoutState
 import kotlin.math.roundToInt
 
 /**
- * Central motion primitives for the Petal View system.
+ * Central motion primitives for the Prism View system.
  *
  * Keep browser/web content lifecycle independent from these animations: this class only
  * changes visual View properties and never creates, opens, closes, or reloads sessions.

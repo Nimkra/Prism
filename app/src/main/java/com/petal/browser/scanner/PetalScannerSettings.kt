@@ -23,7 +23,7 @@ data class PetalScannerSettingsUiState(
     val defaultUrlAction: String = "ASK",
 )
 
-// Settings configuration for Petal Scanner.
+// Settings configuration for Prism Scanner.
 object PetalScannerSettings {
 
     const val PREF_AUTO_OPEN = "sp_scanner_auto_open"

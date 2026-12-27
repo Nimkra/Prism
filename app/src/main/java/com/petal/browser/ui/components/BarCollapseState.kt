@@ -83,7 +83,7 @@ class ViewportSettleTracker(private val nowMs: () -> Long = { SystemClock.uptime
 }
 
 /**
- * Shared state tracking the scroll minimization and morph of the Petal toolbar.
+ * Shared state tracking the scroll minimization and morph of the Prism toolbar.
  *
  * [collapsedFraction] ranges from 0f (fully expanded bar) to 1f (compact minimized pill).
  * [MainActivity] drives the value during scroll animations; Compose bar composables read it

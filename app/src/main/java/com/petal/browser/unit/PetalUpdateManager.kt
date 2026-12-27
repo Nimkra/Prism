@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * Decoupled, persistent singleton manager for Petal Browser updates (GitHub flavor).
+ * Decoupled, persistent singleton manager for Prism Browser updates (GitHub flavor).
  *
  * The APK is downloaded through the shared [PetalFetchDownloadBridge] (Mozilla's
  * AbstractFetchDownloadService over Gecko's network stack, the same engine as every other
@@ -165,7 +165,7 @@ object PetalUpdateManager {
                     .apply()
                 if (path.isNotBlank() && apkFile.exists() && apkFile.length() > 0L) {
                     _downloadState.value = UpdateDownloadState.Completed(version, apkFile)
-                    com.petal.browser.live.PetalLiveActionBus.postSimple(com.petal.browser.live.LiveEventKind.UPDATE_DOWNLOADED, "update_ready", "Update ready", "Petal $version is ready to install")
+                    com.petal.browser.live.PetalLiveActionBus.postSimple(com.petal.browser.live.LiveEventKind.UPDATE_DOWNLOADED, "update_ready", "Update ready", "Prism $version is ready to install")
                     PetalUpdateInstallerReceiver.installDownloadedApk(appContext, apkFile)
                 } else {
                     _downloadState.value = UpdateDownloadState.Failed("The downloaded update file could not be found", version)

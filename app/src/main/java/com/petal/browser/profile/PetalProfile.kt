@@ -1,10 +1,10 @@
 /*
  * PetalProfile.kt
- * Multi-profile architecture for Petal Browser (Issue #23).
+ * Multi-profile architecture for Prism Browser (Issue #23).
  * Represents discrete user browsing profiles with isolated preferences,
  * home shortcuts, avatars, and appearance tokens.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.profile

@@ -28,7 +28,7 @@ object PetalBatteryOptimization {
     @Volatile
     private var promptedThisProcess = false
 
-    // True when Petal is already exempt (or when the state cannot be determined: never nag blindly).
+    // True when Prism is already exempt (or when the state cannot be determined: never nag blindly).
     @JvmStatic
     fun isExempt(context: Context): Boolean = try {
         val pm = context.applicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager

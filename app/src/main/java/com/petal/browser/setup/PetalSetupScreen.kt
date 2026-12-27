@@ -151,7 +151,7 @@ fun PetalSetupFlow(activity: ComponentActivity, onFinished: () -> Unit) {
                 onFinish = { completed, forceRecreate ->
                     val themeChanged = forceRecreate || theme != initialTheme
                     if (completed && !sp.getBoolean(PetalSetupGate.KEY_XP_AWARDED, false)) {
-                        // Reuse Petal's existing XP system; guarded so a replayed setup never pays twice.
+                        // Reuse Prism's existing XP system; guarded so a replayed setup never pays twice.
                         sp.edit().putBoolean(PetalSetupGate.KEY_XP_AWARDED, true).apply()
                         runCatching { PetalProgressStore.addXp(activity, PetalSetupGate.WELCOME_XP) }
                     }
@@ -187,7 +187,7 @@ private fun SetupScaffold(
     val engines = remember(context) { allSearchEngines(context) }
     var adBlock by remember { mutableStateOf(PetalAdBlockEngine.isAdBlockEnabled(context)) }
     var engineIndex by remember {
-        mutableStateOf(sp.getString("sp_search_engine", "0")?.toIntOrNull() ?: state.selectedEngine.value)
+        mutableStateOf(sp.getString("sp_search_engine", "1")?.toIntOrNull() ?: state.selectedEngine.value)
     }
     val permissions = remember { setupPermissions() }
 

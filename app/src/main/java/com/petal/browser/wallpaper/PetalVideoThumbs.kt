@@ -6,7 +6,7 @@
  * that were not in them (and the same photo twice). This pulls an actual frame out of the
  * video itself, caches it as a small JPEG, and shares one extraction between callers.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.wallpaper

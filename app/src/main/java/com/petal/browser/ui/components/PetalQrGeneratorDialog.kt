@@ -1,8 +1,8 @@
 /*
  * PetalQrGeneratorDialog.kt
- * On-device QR Code generator with signature Petal Material 3 Expressive styling:
+ * On-device QR Code generator with signature Prism Material 3 Expressive styling:
  * - Rounded organic squircle / pebble card geometry with M3 elevation & tonal surface.
- * - Every data module is a soft rounded squircle rendered in Petal's teal
+ * - Every data module is a soft rounded squircle rendered in Prism's teal
  *   brand gradient (rendered at true QR-module resolution, not upscaled
  *   pixels, so the rounding is actually visible).
  * - The three finder patterns are redrawn as heavily-rounded "petal eyes"
@@ -10,9 +10,9 @@
  *   ratio so scanners still detect them reliably.
  * - No center logo/badge: nothing ever obstructs the data area, which
  *   keeps the code fast and reliable to scan on any camera.
- * - Quick copy link & share link actions with tactile Petal haptics.
+ * - Quick copy link & share link actions with tactile Prism haptics.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.components
@@ -237,7 +237,7 @@ fun PetalQrGeneratorDialog(
                     FilledTonalButton(
                         onClick = {
                             if (qrBitmap != null) {
-                                shareQrImage(context, qrBitmap, title.ifEmpty { "Petal QR" })
+                                shareQrImage(context, qrBitmap, title.ifEmpty { "Prism QR" })
                             } else {
                                 PetalToast.show(context, "QR code not ready")
                             }
@@ -316,10 +316,10 @@ private fun shareQrImage(context: Context, bitmap: Bitmap, title: String) {
 }
 
 /**
- * Generates a Petal-branded, fully scannable QR code:
+ * Generates a Prism-branded, fully scannable QR code:
  * 1. High error correction (LEVEL H) for maximum real-world scan reliability.
  * 2. Every data module rendered as a soft rounded squircle, tinted with
- *    Petal's teal brand gradient — computed at true QR-module resolution
+ *    Prism's teal brand gradient — computed at true QR-module resolution
  *    (not the final upscaled pixel grid ZXing would otherwise hand back),
  *    so the rounding is actually visible instead of sub-pixel.
  * 3. The three finder patterns are redrawn as rounded "petal eyes" that
@@ -402,7 +402,7 @@ private fun generatePetalStyledQrBitmap(
             }
         }
 
-        // 2) Petal-eye finder markers — same 7:5:3 ring structure as a standard
+        // 2) Prism-eye finder markers — same 7:5:3 ring structure as a standard
         // finder pattern, but with heavily rounded (squircle) corners for the
         // "petal" look. The ring proportions are what scanners key off, so
         // rounding the corners doesn't affect detection.

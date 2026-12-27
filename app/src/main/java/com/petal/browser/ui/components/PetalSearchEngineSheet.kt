@@ -223,7 +223,7 @@ fun PetalSearchEngineSheetContent(
     val context = LocalContext.current
     val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
     var selectedIndex by remember(initialIndex) {
-        mutableIntStateOf(initialIndex ?: sp.getString("sp_search_engine", "0")?.toIntOrNull() ?: 0)
+        mutableIntStateOf(initialIndex ?: sp.getString("sp_search_engine", "1")?.toIntOrNull() ?: 1)
     }
     var customEngines by remember { mutableStateOf(getCustomSearchEngines(context)) }
     var showAddDialog by remember { mutableStateOf(false) }

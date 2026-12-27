@@ -43,7 +43,7 @@ class ScanParserTest {
         val email = payload as ScanPayload.Email
         assertEquals("support@petal.browser", email.address)
         assertEquals("Feedback", email.subject)
-        assertEquals("Hello Petal", email.body)
+        assertEquals("Hello Prism", email.body)
     }
 
     @Test

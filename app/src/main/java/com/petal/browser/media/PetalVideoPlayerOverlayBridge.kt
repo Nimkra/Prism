@@ -76,7 +76,7 @@ class PetalVideoPlayerOverlayBridge(
             return false
         }
 
-        // Launches the standalone Petal Video/Audio Player (ExoPlayer + PetalVideoPlayerOverlay) or enters floating Picture-in-Picture directly if [startInPip] is true.
+        // Launches the standalone Prism Video/Audio Player (ExoPlayer + PetalVideoPlayerOverlay) or enters floating Picture-in-Picture directly if [startInPip] is true.
         @JvmStatic
         @JvmOverloads
         fun launchPreviewPlayer(

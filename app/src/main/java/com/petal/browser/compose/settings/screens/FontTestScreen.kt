@@ -51,7 +51,7 @@ import com.petal.browser.ui.theme.PetalText
 import com.petal.browser.ui.theme.VariableFontFactory
 import com.petal.browser.ui.theme.withFontAccent
 
-// Interactive variable typography test sandbox modeled after Zenith's FontTestScreen, integrated into Petal's settings navigation stack.
+// Interactive variable typography test sandbox modeled after Zenith's FontTestScreen, integrated into Prism's settings navigation stack.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FontTestScreen(
@@ -61,7 +61,7 @@ fun FontTestScreen(
     modifier: Modifier = Modifier
 ) {
     var sandboxSettings by remember(initialFontState) { mutableStateOf(initialFontState.gsFlexSettings) }
-    var customText by rememberSaveable { mutableStateOf("Petal") }
+    var customText by rememberSaveable { mutableStateOf("Prism") }
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
     val colorScheme = MaterialTheme.colorScheme
@@ -117,7 +117,7 @@ fun FontTestScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = customText.ifBlank { "Petal" },
+                            text = customText.ifBlank { "Prism" },
                             style = dynamicTypography.displayLarge.copy(
                                 fontSize = 56.sp,
                                 lineHeight = 62.sp,
@@ -192,7 +192,7 @@ fun FontTestScreen(
                             )
                         }
                         Text(
-                            "Material 3 Expressive typography preset tuned for Petal across headings, labels, and reading surfaces.",
+                            "Material 3 Expressive typography preset tuned for Prism across headings, labels, and reading surfaces.",
                             style = dynamicTypography.bodyMedium,
                             color = colorScheme.onSurfaceVariant
                         )
@@ -266,7 +266,7 @@ fun FontTestScreen(
             ) {
                 Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Apply to Petal")
+                Text("Apply to Prism")
             }
         }
     }

@@ -18,7 +18,7 @@ import com.google.android.material.color.ColorResourcesOverride
  * How it works: `AppTheme` maps every Material colour attribute to a `@color/md_theme_*`
  * resource. On API 30+ we override those resources at runtime with [ColorResourcesOverride]
  * using the live Compose scheme, so every `?attr/colorXxx` in XML, drawables and Material
- * widgets resolves to the Compose colours. Below API 30 the static Petal palette is used.
+ * widgets resolves to the Compose colours. Below API 30 the static Prism palette is used.
  *
  * The last scheme is persisted so activities created before Compose has composed
  * (Settings, viewers) start with the right colours instead of flashing the defaults.

@@ -1,6 +1,6 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.theme
@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.petal.browser.ui.containment.petalBadgeShape
 
 /**
- * Petal's universal icon accent classification:
+ * Prism's universal icon accent classification:
  * - [PRIMARY]: Main actions, primary navigation, selected states.
  * - [SECONDARY]: Supporting features and tools (downloads, extensions, media, store).
  * - [TERTIARY]: Expressive and special features (AI, appearance, glass, scanner, themes).
@@ -63,7 +63,7 @@ enum class PetalIconAccent {
 // Ambient composition local providing the default [PetalIconAccent] for a sub-tree.
 val LocalPetalIconAccent = compositionLocalOf { PetalIconAccent.NEUTRAL }
 
-// Standalone icon component adhering to the Petal Accent system.
+// Standalone icon component adhering to the Prism Accent system.
 @Composable
 fun PetalIcon(
     icon: ImageVector,
@@ -80,7 +80,7 @@ fun PetalIcon(
     )
 }
 
-// Standalone painter icon component adhering to the Petal Accent system.
+// Standalone painter icon component adhering to the Prism Accent system.
 @Composable
 fun PetalIcon(
     painter: Painter,

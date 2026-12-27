@@ -11,7 +11,7 @@ import com.petal.browser.R
 import com.petal.browser.widget.PetalSearchWidgetProvider
 
 /**
- * The three Petal home-screen widgets. Each one keeps its own saved customization (see [PetalWidgetConfigStore]),
+ * The three Prism home-screen widgets. Each one keeps its own saved customization (see [PetalWidgetConfigStore]),
  * the same way the reference app keeps one saved design per widget design.
  */
 enum class PetalWidgetKind(

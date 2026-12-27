@@ -1,6 +1,6 @@
 /*
  * PetalSplashScreen.kt
- * High-performance, pure procedural code launch animation for Petal Browser.
+ * High-performance, pure procedural code launch animation for Prism Browser.
  * Inspired by Dolphy's particle stream and Material You background theming:
  * - One-time launch per app process/cold-start.
  * - Dynamic Material You background gradient & radial glow that harmonizes
@@ -93,7 +93,7 @@ object PetalSplashState {
     // True only when the selected launch style is Quantum and the splash has not yet shown in this process session.
     @JvmStatic
     fun shouldPlayLaunchSplash(sp: android.content.SharedPreferences): Boolean =
-        resolveLaunchStyle(sp) == STYLE_QUANTUM && !hasShownThisSession
+        false
 }
 
 private data class PetalWebGlyph(
@@ -105,7 +105,7 @@ private data class PetalWebGlyph(
     val alpha: Float
 )
 
-// Curated web, browsing & privacy icon set for Petal
+// Curated web, browsing & privacy icon set for Prism
 private val webGlyphIcons = listOf(
     Icons.Rounded.Language,
     Icons.Rounded.Shield,
@@ -319,7 +319,7 @@ private fun PetalSplashContent(
         ) {
             // Glowing Brand Headline
             Text(
-                text = "Petal",
+                text = "Prism",
                 color = textColor,
                 fontSize = 44.sp,
                 fontWeight = FontWeight.Bold,

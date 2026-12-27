@@ -10,7 +10,7 @@ import com.petal.browser.widget.PetalSearchWidgetProvider
 /**
  * Desktop Site Tile.
  *
- * In Petal Browser, desktop viewport mode is managed per-site/per-tab with domain overrides
+ * In Prism Browser, desktop viewport mode is managed per-site/per-tab with domain overrides
  * (sp_desktop_site_). Toggling a global flag without a browser session in view is misleading.
  * As designed, this tile acts as a direct launcher into the active tab overflow menu so the user
  * can request Desktop Site directly in the active context.

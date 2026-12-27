@@ -1,7 +1,7 @@
 package com.petal.browser.compose.downloads
 
 /**
- * Standard download status codes used across Petal Browser's unified download pipeline.
+ * Standard download status codes used across Prism Browser's unified download pipeline.
  * Replaces android.app.DownloadManager status constants, allowing completely standalone operation.
  */
 object DownloadStatus {

@@ -1,6 +1,6 @@
 /*
  * PetalFilePickerScreen.kt
- * Built-in native Material 3 Expressive File Selector & Browser for Petal Browser.
+ * Built-in native Material 3 Expressive File Selector & Browser for Prism Browser.
  * Inspired by Morphe-Manager's file browser and enhanced with:
  *   • Pure Material 3 Expressive design (rounded pill chips, fluid animations, liquid glass chrome header)
  *   • Storage roots detection: Downloads, Internal Storage, SD Cards, Root (/)
@@ -8,10 +8,10 @@
  *   • Multi-sort: Name (A-Z / Z-A), Size (desc/asc), Date (desc/asc), and Hidden Files toggle
  *   • Live search filtering within directories
  *   • Rich thumbnails: APK application icons (cached via PackageManager), image thumbnails, split packages
- *   • File previews: One-tap integration into Petal File Viewer (PDF, Code, Office, Markdown, Archives)
+ *   • File previews: One-tap integration into Prism File Viewer (PDF, Code, Office, Markdown, Archives)
  *   • Full folder selection support when requested
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.compose.file

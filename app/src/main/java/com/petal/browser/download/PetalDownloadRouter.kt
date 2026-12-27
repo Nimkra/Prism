@@ -14,7 +14,7 @@ import com.petal.browser.view.PetalToast
 
 /**
  * PetalDownloadRouter
- * The single authoritative entry point for all downloads in Petal Browser.
+ * The single authoritative entry point for all downloads in Prism Browser.
  *
  * Directs all downloads through Mozilla's official Firefox/Fenix download pipeline
  * (Android Components feature-downloads / AbstractFetchDownloadService with
@@ -98,7 +98,7 @@ object PetalDownloadRouter {
                 return
             }
             // The chosen manager failed: tell the user and carry on in-app instead of dropping the download.
-            PetalFetchDownloadBridge.notifyMessage(context, "Download manager unavailable, downloading in Petal")
+            PetalFetchDownloadBridge.notifyMessage(context, "Download manager unavailable, downloading in Prism")
         }
 
         // 2. Storage permission check for Android 9 and older

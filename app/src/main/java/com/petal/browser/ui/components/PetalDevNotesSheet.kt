@@ -2,7 +2,7 @@
  * PetalDevNotesSheet.kt
  * Offline secure scratchpad for developer notes, CSS snippets, and site notes.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.components

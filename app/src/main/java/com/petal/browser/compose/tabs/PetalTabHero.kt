@@ -3,7 +3,7 @@ package com.petal.browser.compose.tabs
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import com.petal.browser.ui.components.PetalSpring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -73,7 +73,7 @@ class TabHeroState(startVisible: Boolean) {
          * re-open) keeps the current velocity, so the morph never jerks or restarts.
          */
         fun spec(): AnimationSpec<Float> =
-            PetalSpring.calm()
+            tween(durationMillis = 260, easing = CubicBezierEasing(0.18f, 0.9f, 0.2f, 1f))
     }
 }
 

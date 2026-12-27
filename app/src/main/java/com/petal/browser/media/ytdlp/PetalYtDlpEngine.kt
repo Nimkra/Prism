@@ -29,9 +29,9 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Petal's native yt-dlp engine. yt-dlp, Python and ffmpeg ship inside the app (youtubedl-android),
+ * Prism's native yt-dlp engine. yt-dlp, Python and ffmpeg ship inside the app (youtubedl-android),
  * so YouTube and other extractor-backed sites download with no external app involved.
- * Progress is published as a Petal-owned row ([DownloadSource.YTDLP]) in the download manager.
+ * Progress is published as a Prism-owned row ([DownloadSource.YTDLP]) in the download manager.
  */
 object PetalYtDlpEngine {
     private const val TAG = "PetalYtDlpEngine"

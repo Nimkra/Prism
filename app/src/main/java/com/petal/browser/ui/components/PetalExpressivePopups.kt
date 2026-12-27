@@ -38,7 +38,7 @@ import com.petal.browser.R
 import com.petal.browser.ui.theme.PetalText
 
 /**
- * Shared popup/dialog language for Petal.
+ * Shared popup/dialog language for Prism.
  *
  * All transient surfaces use the same M3 Expressive containment rules:
  * - large 28–32dp shape

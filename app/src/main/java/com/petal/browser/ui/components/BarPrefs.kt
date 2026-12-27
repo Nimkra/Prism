@@ -3,7 +3,7 @@ package com.petal.browser.ui.components
 import android.content.SharedPreferences
 
 /**
- * Configuration and preference accessors for Petal toolbar layout and buttons.
+ * Configuration and preference accessors for Prism toolbar layout and buttons.
  *
  * Enforces business rules:
  * - At most 5 buttons total across leading and trailing lists.
@@ -40,7 +40,7 @@ object BarPrefs {
 
     const val KEY_MERGE_AI_MIGRATED = "sp_merge_ai_migrated_v1"
 
-    const val DEFAULT_MERGE_LEADING = "HOME,AI"
+    const val DEFAULT_MERGE_LEADING = "HOME"
     const val DEFAULT_MERGE_TRAILING = "NEW_TAB,TABS,MENU"
 
     const val MAX_MERGE_ACTIONS_TOTAL = 5

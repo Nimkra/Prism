@@ -8,7 +8,7 @@ import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
 /**
- * Registry of user-customizable toolbar button actions for the Petal Merge Bar.
+ * Registry of user-customizable toolbar button actions for the Prism Merge Bar.
  *
  * Each action defines its stable persistence ID, user-facing label, primary icon,
  * and capability flags (badges, long-press, availability).
@@ -95,9 +95,9 @@ enum class BarAction(
     ),
     AI(
         id = "AI",
-        label = "Petal AI",
+        label = "Prism AI",
         icon = Icons.Rounded.AutoAwesome,
-        isAvailable = true,
+        isAvailable = false,
         supportsBadge = false,
         supportsLongPress = false
     ),

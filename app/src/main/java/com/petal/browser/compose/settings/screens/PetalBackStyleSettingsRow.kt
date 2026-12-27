@@ -56,7 +56,7 @@ import kotlin.math.roundToInt
 @Composable
 private fun PetalBackStyle.label(): String = stringResource(
     when (this) {
-        PetalBackStyle.Petal -> R.string.ui_back_style_petal
+        PetalBackStyle.Prism -> R.string.ui_back_style_petal
         PetalBackStyle.Aosp -> R.string.ui_back_style_aosp
         PetalBackStyle.Slide -> R.string.ui_back_style_slide
         PetalBackStyle.Scale -> R.string.ui_back_style_scale

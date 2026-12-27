@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 /**
  * `GlanceAppWidget.updateAll()` is a suspend function, so this gives existing Java
  * call sites (theme/palette pickers in Settings) a static entry point to refresh every placed
- * instance of Petal Glance widgets (Quick Search, Shortcuts & Bookmarks, and Mode Switcher).
+ * instance of Prism Glance widgets (Quick Search, Shortcuts & Bookmarks, and Mode Switcher).
  */
 object PetalSearchGlanceWidgetUpdater {
 

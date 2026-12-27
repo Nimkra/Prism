@@ -48,7 +48,7 @@ import androidx.compose.ui.unit.Dp
 import com.petal.browser.ui.theme.PetalText
 
 /*
- * PixelMusic-style sheet building blocks for Petal.
+ * PixelMusic-style sheet building blocks for Prism.
  *
  * Use inside PetalSheet { } to get the same language as PixelMusic's song-options sheet:
  *  - a header with a rounded 80dp leading visual and a light, large title

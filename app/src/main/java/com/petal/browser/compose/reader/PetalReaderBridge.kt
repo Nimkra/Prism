@@ -1,6 +1,6 @@
 /*
  * PetalReaderBridge.kt
- * Modern bridge and native readability extraction engine for Petal Reader Mode.
+ * Modern bridge and native readability extraction engine for Prism Reader Mode.
  * Supports native GeckoView Reader Mode (about:reader) as well as offline
  * DOM-based article extraction for the native Material 3 Expressive reader view.
  */

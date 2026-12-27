@@ -385,9 +385,9 @@ fun PetalOverflowMenuSheet(
                 pageUrl.startsWith("petal://") ||
                 pageUrl.contains("petal_home.html") ||
                 pageUrl.startsWith("file:///android_asset/") ||
-                pageTitle.equals("Petal", ignoreCase = true) ||
-                pageTitle.equals("Petal Home", ignoreCase = true) ||
-                pageTitle.equals("Petal Start", ignoreCase = true) ||
+                pageTitle.equals("Prism", ignoreCase = true) ||
+                pageTitle.equals("Prism Home", ignoreCase = true) ||
+                pageTitle.equals("Prism Start", ignoreCase = true) ||
                 com.petal.browser.unit.PetalBrowserUtils.isHomePage(pageUrl)
             }
 
@@ -396,106 +396,6 @@ fun PetalOverflowMenuSheet(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
             ) {
-                // Tier 1: Hero Quick Navigation & Action Row
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 6.dp)
-                        .entrance(index = 0),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    CircularIconButton(
-                        icon = Icons.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.ui_back),
-                        enabled = canGoBack,
-                        onClick = onGoBack
-                    )
-                    CircularIconButton(
-                        icon = Icons.Rounded.Refresh,
-                        contentDescription = stringResource(R.string.ui_reload),
-                        enabled = true,
-                        onClick = onReload
-                    )
-                    CircularIconButton(
-                        icon = if (isBookmarked && !isHomePage) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                        contentDescription = stringResource(R.string.ui_toggle_bookmark),
-                        enabled = !isHomePage,
-                        tint = if (isBookmarked && !isHomePage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                        onClick = onToggleBookmark
-                    )
-                    CircularIconButton(
-                        icon = Icons.Rounded.Share,
-                        contentDescription = stringResource(R.string.ui_share_link),
-                        enabled = !isHomePage,
-                        onClick = onShareLink
-                    )
-                }
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
-                )
-
-                // Tier 2: Tabs & Shield
-                MenuRowItem(
-                    icon = Icons.Rounded.Add,
-                    title = stringResource(R.string.ui_new_tab_2),
-                    onClick = onNewTab
-                )
-                MenuRowItem(
-                    icon = Icons.Rounded.VisibilityOff,
-                    title = stringResource(R.string.ui_new_private_incognito_tab),
-                    subtitle = stringResource(R.string.ui_browse_without_saving_search_history),
-                    onClick = onNewIncognitoTab
-                )
-
-                // Privacy Shield HUD
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onOpenShieldHud() }
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier.width(28.dp),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Shield,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f).padding(end = 6.dp)) {
-                            Text(
-                                text = stringResource(R.string.ui_adblock_shield_hud),
-                                style = PetalText.rowTitle
-                            )
-                            Text(
-                                text = if (isAdBlockEnabled) "Tap for live shield stats & whitelist" else "AdBlocker disabled",
-                                style = PetalText.rowSubtitle
-                            )
-                        }
-                        IconSwitch(
-                            checked = isAdBlockEnabled,
-                            icon = Icons.Rounded.Shield,
-                            onCheckedChange = onToggleAdBlock
-                        )
-                    }
-                }
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-                )
-
                 // Tier 3: Current Page Controls (when active)
                 if (!isHomePage) {
                     MenuRowSwitchItem(
@@ -539,11 +439,6 @@ fun PetalOverflowMenuSheet(
 
                 // Tier 4: Library & Navigation
                 MenuRowItem(
-                    icon = Icons.Rounded.History,
-                    title = stringResource(R.string.ui_history),
-                    onClick = onOpenHistory
-                )
-                MenuRowItem(
                     icon = Icons.Rounded.Bookmark,
                     title = stringResource(R.string.ui_bookmarks),
                     onClick = onOpenBookmarks
@@ -552,11 +447,6 @@ fun PetalOverflowMenuSheet(
                     icon = Icons.Rounded.Download,
                     title = stringResource(R.string.ui_downloads),
                     onClick = onOpenDownloads
-                )
-                MenuRowItem(
-                    icon = Icons.Rounded.DeleteSweep,
-                    title = stringResource(R.string.ui_delete_browsing_data),
-                    onClick = onDeleteBrowsingData
                 )
 
                 HorizontalDivider(

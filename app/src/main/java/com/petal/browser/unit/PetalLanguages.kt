@@ -1,7 +1,7 @@
 package com.petal.browser.unit
 
 /**
- * Registry of all languages supported by Petal Browser.
+ * Registry of all languages supported by Prism Browser.
  * Each entry provides the BCP-47 tag, native script display name,
  * and English language name for search and clarity.
  */

@@ -220,7 +220,7 @@ fun AddressBarSettingsScreen(
                     Spacer(Modifier.height(8.dp))
 
                     val previewUrl = if (previewIsHome) "about:home" else "https://petal.browser.org/docs/guide?ref=bar"
-                    val previewTitle = if (previewIsHome) "Petal Home" else "Petal Browser — Guide"
+                    val previewTitle = if (previewIsHome) "Prism Home" else "Prism Browser — Guide"
                     val isBottomPos = position == AddressBarPosition.BOTTOM
                     val showPreviewNav = previewIsHome || (!isMerge && navShowOnPages)
                     val isCollapsedNow = previewCollapsed && hideBarsOnScroll && !previewIsHome
@@ -354,7 +354,7 @@ fun AddressBarSettingsScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = if (previewIsHome) "Petal Home Wallpaper & Shortcuts" else "petal.browser.org — Article Viewport",
+                                            text = if (previewIsHome) "Prism Home Wallpaper & Shortcuts" else "petal.browser.org — Article Viewport",
                                             style = PetalText.badge,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
@@ -1107,7 +1107,7 @@ fun AddressBarSettingsScreen(
 }
 
 private fun getActionDescription(action: BarAction): String = when (action) {
-    BarAction.AI -> "Ask Petal AI assistant about this page"
+    BarAction.AI -> "Ask Prism AI assistant about this page"
     BarAction.TABS -> "Switch, view and manage open tabs"
     BarAction.NEW_TAB -> "Instantly open a fresh new tab"
     BarAction.HOME -> "Navigate directly to your home start page"
@@ -1125,7 +1125,7 @@ private fun getActionDescription(action: BarAction): String = when (action) {
     BarAction.MENU -> "Open browser main overflow menu"
 }
 
-// Renders an editable action item row with move up/down and remove buttons in Petal Containment design.
+// Renders an editable action item row with move up/down and remove buttons in Prism Containment design.
 @Composable
 private fun ActionsEditorList(
     actions: List<BarAction>,

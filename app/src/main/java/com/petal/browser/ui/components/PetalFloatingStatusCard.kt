@@ -1,6 +1,6 @@
 /*
  * PetalFloatingStatusCard.kt
- * Reusable persistent animated floating status card for Petal Browser.
+ * Reusable persistent animated floating status card for Prism Browser.
  *
  * Design & Motion Specifications:
  * 1. Docked near the bottom of the screen with elevated surface styling (M3 Expressive).
@@ -145,7 +145,7 @@ fun PetalFloatingStatusCard(
         }
     }
 
-    // Spring animation specs matching Petal's motion system
+    // Spring animation specs matching Prism's motion system
     val enterSpringSpec = PetalSpring.calm<androidx.compose.ui.unit.IntOffset>()
     val exitSpringSpec = PetalSpring.quick<androidx.compose.ui.unit.IntOffset>()
 

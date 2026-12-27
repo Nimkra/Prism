@@ -49,7 +49,7 @@ import kotlinx.coroutines.delay
  * PetalUpdatePasswordSheet
  *
  * Material 3 Expressive bottom sheet shown when a user changes their password on a site,
- * featuring smooth morphing transitions directly into Petal NowBar with spring physics.
+ * featuring smooth morphing transitions directly into Prism NowBar with spring physics.
  */
 object PetalUpdatePasswordSheet {
 
@@ -319,7 +319,7 @@ private fun UpdatePasswordSheetContent(
                             }
 
                             Text(
-                                text = "Petal detected a new password entered for this account. Update it in your encrypted vault?",
+                                text = "Prism detected a new password entered for this account. Update it in your encrypted vault?",
                                 style = PetalText.cardBody,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

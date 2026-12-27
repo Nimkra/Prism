@@ -67,7 +67,7 @@ import androidx.compose.material3.TextButton as M3TextButton
 import androidx.compose.material3.Icon
 
 /*
- * Petal Material 3 Expressive kit.
+ * Prism Material 3 Expressive kit.
  *
  * Drop-in replacements for the raw Material 3 controls with IDENTICAL names and parameters (plus an
  * optional `glass` flag), so a screen adopts them by changing one import
@@ -210,7 +210,7 @@ fun OutlinedButton(
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val resolved = morphingShape(source, shape)
     val useGlass = kitGlass(glass)
-    // Petal design rule: no outlined buttons. Rendered as a borderless tonal button (glass-aware).
+    // Prism design rule: no outlined buttons. Rendered as a borderless tonal button (glass-aware).
     M3FilledTonalButton(
         onClick = onClick,
         modifier = modifier.kitGlassChrome(useGlass, resolved),

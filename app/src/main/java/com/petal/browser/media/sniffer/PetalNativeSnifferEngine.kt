@@ -230,7 +230,7 @@ object PetalNativeSnifferEngine {
     }
 
     /**
-     * Download a sniffed resource via Petal's native download manager.
+     * Download a sniffed resource via Prism's native download manager.
      * HLS and DASH manifests are automatically routed to PetalStreamDownloadEngine for TS-to-MP4 remuxing.
      */
     fun downloadResource(context: Context, resource: SniffedResource) {

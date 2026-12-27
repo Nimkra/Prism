@@ -123,7 +123,7 @@ class PetalMediaSessionService : Service() {
 
     private var isPlaying = false
     private var currentTitle = "Web Media"
-    private var currentArtist = "Petal Browser"
+    private var currentArtist = "Prism Browser"
     private var currentPosition: Long = 0
     private var currentDuration: Long = 0
     private var currentSpeed = 1.0f
@@ -290,7 +290,7 @@ class PetalMediaSessionService : Service() {
         targetActivity: Class<*>? = MainActivity::class.java
     ) {
         this.currentTitle = if (!title.isNullOrEmpty()) title else "Media"
-        this.currentArtist = if (!artist.isNullOrEmpty()) artist else "Petal"
+        this.currentArtist = if (!artist.isNullOrEmpty()) artist else "Prism"
         this.isPlaying = playing
         this.currentPosition = positionMs
         this.currentDuration = durationMs
@@ -304,7 +304,7 @@ class PetalMediaSessionService : Service() {
         updateMetadata()
         updatePlaybackState(playing, positionMs)
 
-        // Update unified PetalLiveActionBus for Android 16 and Petal NowBar
+        // Update unified PetalLiveActionBus for Android 16 and Prism NowBar
         PetalLiveActionBus.updateMedia(
             this.currentTitle,
             this.currentArtist,
@@ -426,7 +426,7 @@ class PetalMediaSessionService : Service() {
         // MediaStyle notifications are not eligible for Android 16 promotion (only standard,
         // BigText, Call and Progress styles are), so none of the Live Update flags/extras are set
         // here. The earlier code set made-up extras and a wrong flag value (0x200 is actually
-        // FLAG_GROUP_SUMMARY). Media gets the system media controls plus Petal's accent colour.
+        // FLAG_GROUP_SUMMARY). Media gets the system media controls plus Prism's accent colour.
         builder.setColor(LiveUpdateNotificationManager.getLiveThemeAccentColor(this))
 
         // Enable live progress updates & live activity / notification bar compatibility

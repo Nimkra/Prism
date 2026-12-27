@@ -22,7 +22,7 @@ class PetalSetupState(private val savedStateHandle: SavedStateHandle) : ViewMode
     private val _skipConfirmation = MutableStateFlow(savedStateHandle[KEY_SKIP_CONFIRMATION] ?: false)
     val skipConfirmation: StateFlow<Boolean> = _skipConfirmation.asStateFlow()
 
-    private val _selectedEngine = MutableStateFlow(savedStateHandle[KEY_ENGINE] ?: 0)
+    private val _selectedEngine = MutableStateFlow(savedStateHandle[KEY_ENGINE] ?: 1)
     val selectedEngine: StateFlow<Int> = _selectedEngine.asStateFlow()
 
     fun goTo(stage: Int) {

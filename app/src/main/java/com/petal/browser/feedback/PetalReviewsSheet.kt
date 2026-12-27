@@ -200,7 +200,7 @@ fun PetalReviewsSheet(
 
             // Your review
             PetalSheetCard(color = cs.surfaceContainerHighest, contentPadding = PaddingValues(14.dp)) {
-                PetalSheetSectionLabel(if (mine != null) "Your review" else "Rate Petal", modifier = Modifier.padding(0.dp))
+                PetalSheetSectionLabel(if (mine != null) "Your review" else "Rate Prism", modifier = Modifier.padding(0.dp))
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     (1..5).forEach { star ->
@@ -305,7 +305,7 @@ fun PetalReviewsSheet(
                     }
                 }
                 Text(
-                    "No account needed. Reviews are public and also appear on Petal's website.",
+                    "No account needed. Reviews are public and also appear on Prism's website.",
                     style = PetalText.caption,
                     color = cs.onSurfaceVariant,
                 )
@@ -324,7 +324,7 @@ fun PetalReviewsSheet(
                         val body = "Review ID: ${r.id}\nRating: ${r.rating}\nName: ${r.name}\n\n${r.text}\n\nReason:"
                         val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
                             putExtra(Intent.EXTRA_EMAIL, arrayOf(PetalFeedbackManager.SUPPORT_EMAIL))
-                            putExtra(Intent.EXTRA_SUBJECT, "Report Petal review")
+                            putExtra(Intent.EXTRA_SUBJECT, "Report Prism review")
                             putExtra(Intent.EXTRA_TEXT, body)
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }

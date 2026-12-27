@@ -17,12 +17,12 @@ object PetalSmartDownloadRouter {
     const val PREF_SMART_ROUTING = "sp_smart_download_routing"
 
     enum class Category(val subfolder: String) {
-        IMAGES("Petal/Images"),
-        VIDEO("Petal/Video"),
-        AUDIO("Petal/Audio"),
-        DOCUMENTS("Petal/Documents"),
-        PACKAGES("Petal/Apps"),
-        GENERAL("Petal")
+        IMAGES("Prism/Images"),
+        VIDEO("Prism/Video"),
+        AUDIO("Prism/Audio"),
+        DOCUMENTS("Prism/Documents"),
+        PACKAGES("Prism/Apps"),
+        GENERAL("Prism")
     }
 
     private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif", "svg", "bmp", "ico", "avif")
@@ -55,7 +55,7 @@ object PetalSmartDownloadRouter {
      * Android 10+: always the public Downloads directory. DefaultDownloadFileWriter only activates
      * its MediaStore path for that directory; category folders are applied after completion by
      * [PetalDownloadStorage.relocateCompleted] (and directly by [PetalDownloadStorage.publish] for
-     * Petal's own engines). Android 9-: the category directory when smart routing is on.
+     * Prism's own engines). Android 9-: the category directory when smart routing is on.
      */
     @JvmStatic
     fun resolveDestinationDirectory(context: Context, fileName: String, mimeType: String?): File {

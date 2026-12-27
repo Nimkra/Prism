@@ -59,7 +59,7 @@ enum class PetalButtonVariant {
 }
 
 /**
- * Universal interactive liquid-glass button for Petal.
+ * Universal interactive liquid-glass button for Prism.
  *
  * Implements Kyant's AndroidLiquidGlass button model:
  * - Real-time backdrop refraction and progressive blur.

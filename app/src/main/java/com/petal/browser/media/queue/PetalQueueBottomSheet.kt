@@ -7,7 +7,7 @@
  *   - Add songs via system Storage Access Framework picker
  *   - Expressive typography, haptics, and adaptive theming
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.media.queue

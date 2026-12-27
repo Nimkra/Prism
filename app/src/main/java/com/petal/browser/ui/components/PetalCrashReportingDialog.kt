@@ -1,6 +1,6 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -68,7 +68,7 @@ import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
 /**
- * Material 3 Expressive Crash Recovery Dialog for Petal Browser.
+ * Material 3 Expressive Crash Recovery Dialog for Prism Browser.
  * Appears smoothly on startup when a crash from the previous session is detected.
  * Provides instant options to view the trace, export full diagnostic logs (.zip),
  * and report directly on GitHub.
@@ -395,7 +395,7 @@ fun PetalCrashRecoveryHost(
                             onClick = {
                                 try {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    cm.setPrimaryClip(ClipData.newPlainText("Petal Crash Log", crashReport))
+                                    cm.setPrimaryClip(ClipData.newPlainText("Prism Crash Log", crashReport))
                                     PetalToast.show(context, "Copied crash log to clipboard")
                                 } catch (e: Exception) {
                                     e.printStackTrace()

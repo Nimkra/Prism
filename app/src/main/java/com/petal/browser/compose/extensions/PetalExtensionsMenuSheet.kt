@@ -1,6 +1,6 @@
 /*
  * PetalExtensionsMenuSheet.kt
- * Official Firefox/Fenix-grade in-browser Extensions Menu sheet for Petal Browser.
+ * Official Firefox/Fenix-grade in-browser Extensions Menu sheet for Prism Browser.
  *
  * Displays active Firefox WebExtensions on the current webpage, complete with live
  * toolbar badges (blocked tracker counters, status alerts), 1-tap browser action popup
@@ -90,7 +90,7 @@ import com.petal.browser.ui.theme.SmoothRoundedShape
 import kotlinx.coroutines.launch
 
 /**
- * Extensions menu as a real bottom sheet ([PetalSheet]) in the Petal sheet language, replacing the old
+ * Extensions menu as a real bottom sheet ([PetalSheet]) in the Prism sheet language, replacing the old
  * floating dialog. Same features: live toolbar badges, 1-tap browser action, options-page shortcut,
  * empty / all-disabled states, Manage extensions and "More on AMO". Liquid Glass and Background blur
  * ("Bottom sheets") are handled by [PetalSheet] and the shared sheet parts.

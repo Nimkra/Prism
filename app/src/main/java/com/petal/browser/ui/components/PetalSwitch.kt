@@ -44,7 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 
 /**
- * Petal's switch. Renders whichever [PetalSwitchType] the user picked (live - changing the choice
+ * Prism's switch. Renders whichever [PetalSwitchType] the user picked (live - changing the choice
  * restyles every switch on screen immediately) using the real ImageToolbox implementations.
  *
  * Liquid Glass is NOT a switch type: whenever Liquid Glass is active every switch automatically

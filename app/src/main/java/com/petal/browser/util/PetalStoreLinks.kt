@@ -7,7 +7,7 @@ import android.net.Uri
 
 /**
  * Opens Google Play and GitHub links directly in their own apps instead of routing through a
- * browser (Petal itself is often the default browser and would just re-open the link in a tab).
+ * browser (Prism itself is often the default browser and would just re-open the link in a tab).
  * Every function returns false when the target app can't handle the link so callers can fall
  * back to a normal URL.
  */

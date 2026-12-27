@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Color
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
-// Data model for a Tab Group in Petal Browser.
+// Data model for a Tab Group in Prism Browser.
 data class PetalTabGroup(
     val id: String,
     val title: String,

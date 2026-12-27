@@ -118,7 +118,7 @@ object PetalFontHelper {
 
     /**
      * Resolves a readable custom font file from [custom], falling back to `lastValidPath` and
-     * legacy `custom_font.ttf` so a missing/failed file never drops straight back to Petal Signature
+     * legacy `custom_font.ttf` so a missing/failed file never drops straight back to Prism Signature
      * when a previous working custom font exists.
      */
     fun resolveReadableCustomFontFile(custom: CustomFontState): File? {

@@ -28,7 +28,7 @@ import java.util.UUID
 /**
  * PetalSessionRestoreManager
  * Official Mozilla Android Components SessionStorage persistence and restore
- * orchestrator for Petal Browser.
+ * orchestrator for Prism Browser.
  *
  * BrowserStore in [PetalEngineStore] is the single source of truth for in-memory tab state.
  * Persistence to disk is handled by SessionStorage write on onStop/onPause.
@@ -250,7 +250,7 @@ object PetalSessionRestoreManager {
                             recordsToMigrate.add(
                                 LegacyTabRecord(
                                     persistentTabId = "tab_migrated_${System.currentTimeMillis()}_${UUID.randomUUID().toString().substring(0, 8)}",
-                                    title = "Petal",
+                                    title = "Prism",
                                     url = trimmed
                                 )
                             )
@@ -286,7 +286,7 @@ object PetalSessionRestoreManager {
                     }
 
                     val effectiveUrl = if (rec.url.isBlank() || isHomeUrl(rec.url)) "about:blank" else rec.url
-                    val effectiveTitle = if (rec.title.isBlank() || isHomeUrl(rec.url)) "Petal" else rec.title
+                    val effectiveTitle = if (rec.title.isBlank() || isHomeUrl(rec.url)) "Prism" else rec.title
 
                     tabs.add(
                         TabSessionState(
@@ -501,7 +501,7 @@ object PetalSessionRestoreManager {
                                 id = id,
                                 content = ContentState(
                                     url = if (rec.url.isBlank() || isHomeUrl(rec.url)) "about:blank" else rec.url,
-                                    title = if (rec.title.isBlank() || isHomeUrl(rec.url)) "Petal" else rec.title,
+                                    title = if (rec.title.isBlank() || isHomeUrl(rec.url)) "Prism" else rec.title,
                                     private = false
                                 )
                             )

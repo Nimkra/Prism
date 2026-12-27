@@ -185,7 +185,7 @@ object PetalAppIcons {
 
     /**
      * Enables [icon] and disables the others. The new alias is enabled first so there is never a moment
-     * without a launcher entry. DONT_KILL_APP keeps Petal running (and the current tabs alive).
+     * without a launcher entry. DONT_KILL_APP keeps Prism running (and the current tabs alive).
      */
     @JvmStatic
     fun apply(context: Context, icon: PetalAppIcon): Boolean {
@@ -219,14 +219,8 @@ object PetalAppIcons {
     @JvmOverloads
     fun syncSplashTheme(activity: Activity, icon: PetalAppIcon = current(activity), force: Boolean = false) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-        // The pref alone is not trusted: a restore/reinstall resets the system-side theme while the pref
-        // survives, so the theme is re-applied when forced or after an app update (SPLASH_VERSION).
-        if (!force && sp.getString(PREF_SPLASH_SYNCED, null) == icon.id &&
-            sp.getInt(PREF_SPLASH_VERSION, 0) == SPLASH_VERSION) return
         runCatching {
-            activity.splashScreen.setSplashScreenTheme(icon.splashTheme)
-            sp.edit().putString(PREF_SPLASH_SYNCED, icon.id).putInt(PREF_SPLASH_VERSION, SPLASH_VERSION).apply()
+            activity.splashScreen.setSplashScreenTheme(R.style.Theme_Petal_Splash)
         }
     }
 

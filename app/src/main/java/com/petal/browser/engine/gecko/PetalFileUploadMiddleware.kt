@@ -16,18 +16,18 @@ import java.lang.ref.WeakReference
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * Sends every website `<input type="file">` request to Petal's own pickers instead of the Android
+ * Sends every website `<input type="file">` request to Prism's own pickers instead of the Android
  * system chooser (the Camera / Video / Files / More sheet).
  *
  * Mozilla's flow stays intact: Gecko asks for files, GeckoEngineSession turns that into a
  * `PromptRequest.File` and dispatches `ContentAction.UpdatePromptRequestAction`. Mozilla's
  * PromptFeature would normally open the system chooser for it. This middleware sits in front of the
- * reducer, takes the file request, opens [PetalUploadChooser] (Petal media picker / file picker /
+ * reducer, takes the file request, opens [PetalUploadChooser] (Prism media picker / file picker /
  * two-choice sheet) and answers the request through Mozilla's own callbacks
  * (`onSingleFileSelected`, `onMultipleFilesSelected`, `onDismiss`), so Gecko receives the files
  * exactly as it would from the system picker.
  *
- * If no Petal activity is attached (for example in a background service) the request is passed on
+ * If no Prism activity is attached (for example in a background service) the request is passed on
  * unchanged, so Mozilla's PromptFeature still handles it.
  */
 class PetalFileUploadMiddleware : Middleware<BrowserState, BrowserAction> {

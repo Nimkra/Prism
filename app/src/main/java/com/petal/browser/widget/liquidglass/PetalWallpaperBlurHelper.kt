@@ -26,7 +26,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Wallpaper extraction, slicing, and caching helper for Petal Liquid Glass widgets.
+ * Wallpaper extraction, slicing, and caching helper for Prism Liquid Glass widgets.
  * Mirrors the solid wallpaper slicing and auto-rebake architecture from Liquid Glass Widgets.
  */
 object PetalWallpaperBlurHelper {
@@ -249,7 +249,7 @@ object PetalWallpaperBlurHelper {
         if (file.exists()) file.delete()
     }
 
-    // Checks if Petal's own Live Wallpaper service is the current system wallpaper.
+    // Checks if Prism's own Live Wallpaper service is the current system wallpaper.
     fun isWallpaperOwnsGlass(context: Context): Boolean {
         return try {
             val wm = WallpaperManager.getInstance(context)
@@ -454,7 +454,7 @@ object PetalWallpaperBlurHelper {
     private val rebakeAgain = AtomicBoolean(false)
 
     /**
-     * Rebakes every placed Petal liquid glass widget from stored captures. Calls that arrive while a
+     * Rebakes every placed Prism liquid glass widget from stored captures. Calls that arrive while a
      * bake is running are queued (previously they were silently dropped, so new positions were lost).
      */
     fun rebakeAllFromWallpaper(context: Context) {

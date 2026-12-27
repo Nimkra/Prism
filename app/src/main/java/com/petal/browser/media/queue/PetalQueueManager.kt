@@ -1,12 +1,12 @@
 /*
  * PetalQueueManager.kt
- * Media Queue & Playlist State Manager for Petal Browser.
+ * Media Queue & Playlist State Manager for Prism Browser.
  * Inspired by PixelPlayer's queue architecture:
  *   - Current playlist queue items with active index
  *   - Dynamic add, remove, reorder, and clear actions
  *   - Seamless traversal for next and previous tracks
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.media.queue

@@ -301,7 +301,7 @@ private fun BrowserPermissionSheet(
         items.add(
             PermissionEntry(
                 title = "Default Browser",
-                description = "Open links and in-app browsing with Petal first",
+                description = "Open links and in-app browsing with Prism first",
                 icon = Icons.Rounded.Language,
                 isGranted = isDefault,
                 actionText = "Set",

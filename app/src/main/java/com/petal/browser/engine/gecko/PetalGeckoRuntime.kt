@@ -62,7 +62,7 @@ object PetalGeckoRuntime {
     }
 
     @Deprecated(
-        message = "Dead fallback removed in Stage 2; GeckoView is the sole browser engine in Petal",
+        message = "Dead fallback removed in Stage 2; GeckoView is the sole browser engine in Prism",
         replaceWith = ReplaceWith("true")
     )
     @JvmStatic
@@ -167,7 +167,13 @@ object PetalGeckoRuntime {
         val userChangedFontSize = sp.contains("sp_font_size_scale")
         val fontScale = sp.getFloat("sp_font_size_scale", 1.0f)
 
-        val httpsOnly = sp.getBoolean("sp_https_only", sp.getBoolean("profileStandard_httpsOnly", false))
+        val privacyProfileForDefaults =
+            com.petal.browser.privacy.PetalPrivacyHardening.getPrivacyProfile(sp)
+        val httpsOnly = sp.getBoolean(
+            "sp_https_only",
+            privacyProfileForDefaults == com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STRICT ||
+                sp.getBoolean("profileStandard_httpsOnly", false)
+        )
         val insecureMode = if (httpsOnly) GeckoRuntimeSettings.HTTPS_ONLY else GeckoRuntimeSettings.ALLOW_ALL
 
         val settingsBuilder = GeckoRuntimeSettings.Builder()
@@ -216,6 +222,29 @@ object PetalGeckoRuntime {
         // Prevents native SIGSEGV in GMPThread ConditionVariableImpl::wait by disabling
         // unsupported desktop GMP plugins and directing media through native MediaCodec.
         configureMediaAndGmpStability(appContext, settingsBuilder)
+
+        // Optional Orbot/Tor SOCKS route. This is not a built-in Tor transport; it routes
+        // Gecko through a local Tor SOCKS proxy provided by Orbot or another trusted client.
+        if (sp.getBoolean("sp_tor_proxy_enabled", false)) {
+            val host = sp.getString("sp_tor_proxy_host", "127.0.0.1")?.trim().orEmpty().ifBlank { "127.0.0.1" }
+            val port = sp.getString("sp_tor_proxy_port", "9050")?.trim()?.toIntOrNull()?.coerceIn(1, 65535) ?: 9050
+            val cfg = java.io.File(appContext.filesDir, "petal-tor-autoconfig.cfg")
+            try {
+                cfg.writeText(
+                    """
+                    pref("network.proxy.type", 1);
+                    pref("network.proxy.socks", "$host");
+                    pref("network.proxy.socks_port", $port);
+                    pref("network.proxy.socks_remote_dns", true);
+                    pref("network.proxy.no_proxies_on", "");
+                    """.trimIndent()
+                )
+                settingsBuilder.configFilePath(cfg.absolutePath)
+            } catch (t: Throwable) {
+                Log.w(TAG, "Could not configure Tor SOCKS route: ${t.message}")
+                settingsBuilder.configFilePath("")
+            }
+        }
 
         // isolatedProcessEnabled(false) and lowMemoryDetection(true) are already set on the builder above
         // (isolated processes crash on Android 16 / some OEM ROMs due to ART image restrictions).
@@ -273,7 +302,7 @@ object PetalGeckoRuntime {
             Log.w(TAG, "Could not register GeckoRuntime.ActivityDelegate: ${t.message}")
         }
 
-        // Connect Petal's local password vault to GeckoView's autocomplete system.
+        // Connect Prism's local password vault to GeckoView's autocomplete system.
         // This allows the browser engine to:
         //   • fetch saved logins when a login form is detected (onLoginFetch)
         //   • save new credentials after form submission (onLoginSave)
@@ -470,7 +499,13 @@ object PetalGeckoRuntime {
                 }
 
                 // 8. HTTPS-Only / Insecure Connection Mode
-                val httpsOnly = sp.getBoolean("sp_https_only", sp.getBoolean("profileStandard_httpsOnly", false))
+                val privacyProfileForDefaults =
+                    com.petal.browser.privacy.PetalPrivacyHardening.getPrivacyProfile(sp)
+                val httpsOnly = sp.getBoolean(
+                    "sp_https_only",
+                    privacyProfileForDefaults == com.petal.browser.privacy.PetalPrivacyHardening.PrivacyProfile.STRICT ||
+                        sp.getBoolean("profileStandard_httpsOnly", false)
+                )
                 val insecureMode = if (httpsOnly) GeckoRuntimeSettings.HTTPS_ONLY else GeckoRuntimeSettings.ALLOW_ALL
                 try {
                     rt.settings.setAllowInsecureConnections(insecureMode)

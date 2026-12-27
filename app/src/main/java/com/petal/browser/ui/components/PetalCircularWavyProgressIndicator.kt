@@ -35,7 +35,7 @@ import kotlin.math.sin
  * Expressive Circular Wavy Progress Indicator (ported from komi-store).
  *
  * Implements the Material 3 Expressive circular wavy progress indicator (a ring with
- * a darker track and a wavy moving arc) used as the universal loading indicator throughout Petal.
+ * a darker track and a wavy moving arc) used as the universal loading indicator throughout Prism.
  *
  * Indeterminate when [progress] is null, determinate when a [progress] lambda is passed.
  * For sizes >= 24.dp, matches komi-store defaults (default stroke, track, and wavelength).

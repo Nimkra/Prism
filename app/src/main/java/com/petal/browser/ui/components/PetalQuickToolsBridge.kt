@@ -1,13 +1,13 @@
 /*
  * PetalQuickToolsBridge.kt
  * Quick Tools Bridge: coordinates UI bottom sheets, script injections, and
- * tool actions for Petal Browser matching Omni Browser reference.
+ * tool actions for Prism Browser matching Omni Browser reference.
  *
  * Uses com.google.android.material.bottomsheet.BottomSheetDialog to guarantee
  * clean window management, prevent decorView pollution, and eliminate activity freezes.
  * Universally supports PetalTabViewController tabs.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.components
@@ -442,7 +442,7 @@ object PetalQuickToolsBridge {
                     if (bitmap != null) {
                         try {
                             val picturesDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)
-                            val petalDir = java.io.File(picturesDir, "Petal")
+                            val petalDir = java.io.File(picturesDir, "Prism")
                             if (!petalDir.exists()) petalDir.mkdirs()
                             val file = java.io.File(petalDir, "Petal_${System.currentTimeMillis()}.png")
                             java.io.FileOutputStream(file).use { out ->
@@ -450,7 +450,7 @@ object PetalQuickToolsBridge {
                             }
                             android.media.MediaScannerConnection.scanFile(activity, arrayOf(file.absolutePath), arrayOf("image/png"), null)
                             PetalToast.show(activity, activity.getString(R.string.ui_screenshot_saved))
-                            com.petal.browser.live.PetalLiveActionBus.postSimple(com.petal.browser.live.LiveEventKind.SCREENSHOT_SAVED, "screenshot", "Screenshot saved", "Pictures/Petal")
+                            com.petal.browser.live.PetalLiveActionBus.postSimple(com.petal.browser.live.LiveEventKind.SCREENSHOT_SAVED, "screenshot", "Screenshot saved", "Pictures/Prism")
                         } catch (e: Exception) {
                             PetalToast.show(activity, activity.getString(R.string.ui_screenshot_captured))
                         }

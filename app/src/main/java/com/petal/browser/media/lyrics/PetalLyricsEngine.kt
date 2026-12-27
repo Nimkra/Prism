@@ -1,13 +1,13 @@
 /*
  * PetalLyricsEngine.kt
- * High-performance LRC and Synchronized Lyrics Parser & Loader for Petal Browser.
+ * High-performance LRC and Synchronized Lyrics Parser & Loader for Prism Browser.
  * Inspired by PixelPlayer's lyrics architecture:
  *   - Precision millisecond LRC parser ([mm:ss.xx] and [mm:ss.xxx])
  *   - Auto-detection of companion `.lrc` files in the same directory
  *   - Embedded ID3 USLT frame extraction from MP3/M4A/FLAC/OGG files
  *   - Clean text normalization and karaoke line pairing
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.media.lyrics

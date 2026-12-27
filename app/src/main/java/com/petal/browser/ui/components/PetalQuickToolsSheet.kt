@@ -28,7 +28,7 @@
  * - Working long-press drag-to-reorder & edit mode with tactile haptics
  * - Persistent ordering via SharedPreferences (sp_quick_tools_order_v1)
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.components

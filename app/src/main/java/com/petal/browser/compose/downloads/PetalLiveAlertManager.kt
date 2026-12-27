@@ -254,7 +254,7 @@ object PetalLiveAlertManager {
     }
 
     /**
-     * Builds the live notification for a running / pending / paused row. Used both for rows Petal
+     * Builds the live notification for a running / pending / paused row. Used both for rows Prism
      * posts itself (yt-dlp, streams, page data) and for Mozilla-owned rows, whose own notification
      * is swapped for this one by [com.petal.browser.download.PetalMozillaNotificationSwapper] so
      * the user only ever sees ONE notification per download.

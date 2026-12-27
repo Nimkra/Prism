@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
 /**
- * Unified solid-rounded icon registry and size tokens for Petal, modelled on SpectraIcons.
+ * Unified solid-rounded icon registry and size tokens for Prism, modelled on SpectraIcons.
  */
 val LocalPetalIconStyleSolid = compositionLocalOf { true }
 

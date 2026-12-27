@@ -116,8 +116,8 @@ fun ApiIntegrationsSettingsScreen(
 }
 
 /**
- * One Petal containment block: the same grouped surface the rest of Settings uses (group position
- * corners, live liquid glass, press-free), with a Petal icon badge + title header and free content below.
+ * One Prism containment block: the same grouped surface the rest of Settings uses (group position
+ * corners, live liquid glass, press-free), with a Prism icon badge + title header and free content below.
  * Stack several of them inside a [PetalGroup] and the corners join up like a single connected card.
  */
 @Composable
@@ -199,7 +199,7 @@ private fun HubNote(
     }
 }
 
-// Selectable chip with the Petal check mark on the selected one.
+// Selectable chip with the Prism check mark on the selected one.
 @Composable
 private fun HubChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit) {
     PetalFilterChip(
@@ -562,7 +562,7 @@ fun ApiIntegrationsSettingsScreenContent(
                                                 context = context,
                                                 pageTitle = "Test Page",
                                                 pageUrl = "https://petal.browser/test",
-                                                pageTextContent = "Petal Browser API key verification test",
+                                                pageTextContent = "Prism Browser API key verification test",
                                                 mode = ResearchMode.CUSTOM,
                                                 customPrompt = "Respond with 'OK' if API key is working cleanly.",
                                                 onResult = { res ->

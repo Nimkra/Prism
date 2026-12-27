@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-// Single chat message within a Petal AI conversation.
+// Single chat message within a Prism AI conversation.
 data class PetalChatMessage(
     val id: String = UUID.randomUUID().toString(),
     val role: AiRole,
@@ -21,7 +21,7 @@ data class PetalChatMessage(
 )
 
 /**
- * Manages per-tab conversation histories for Petal AI chat.
+ * Manages per-tab conversation histories for Prism AI chat.
  *
  * Responsibilities:
  * - Maintains 1 independent conversation history per tab ID.

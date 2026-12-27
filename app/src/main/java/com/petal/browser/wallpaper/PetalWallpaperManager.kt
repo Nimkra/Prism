@@ -1,10 +1,10 @@
 /*
  * PetalWallpaperManager.kt
- * Wallpaper management engine for Petal Browser (ported from OmniBrowser).
+ * Wallpaper management engine for Prism Browser (ported from OmniBrowser).
  * Supports profile-scoped home screen wallpapers, presets, live videos,
  * dim levels, and blur levels.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.wallpaper

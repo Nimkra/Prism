@@ -28,9 +28,9 @@ class BarScrollDecider(
 ) {
 
     companion object {
-        const val HIDE_AFTER_DP = 40f
-        const val SHOW_AFTER_DP = 24f
-        const val REVERSAL_SLOP_DP = 6f
+        const val HIDE_AFTER_DP = 72f
+        const val SHOW_AFTER_DP = 48f
+        const val REVERSAL_SLOP_DP = 10f
         const val TOP_ZONE_DP = 4f
         // After a flip, undoing it needs this many times the normal travel...
         const val REVERSE_DWELL_FACTOR = 2f

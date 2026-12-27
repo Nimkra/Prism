@@ -27,7 +27,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Headless GPU-accelerated liquid glass renderer for Petal widgets.
+ * Headless GPU-accelerated liquid glass renderer for Prism widgets.
  *
  * Implements the offscreen AGSL refraction pipeline adapted from Kyant0's AndroidLiquidGlass
  * and the offscreen HardwareRenderer baking engine used in Liquid Glass Widgets.

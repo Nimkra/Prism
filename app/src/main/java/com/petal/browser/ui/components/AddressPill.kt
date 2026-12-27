@@ -72,7 +72,7 @@ import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.view.PetalToast
 
 /**
- * Reusable URL Pill for Petal Browser address bars.
+ * Reusable URL Pill for Prism Browser address bars.
  *
  * Encapsulates:
  * - URL formatting (highlighted root domain, muted path, placeholder)

@@ -81,7 +81,7 @@ private val NAV_FIXED_WIDTH_COMPACT = (3 * 38 + 24 + 16 + 3 * 2 + 12 + 6).dp
 private val NAV_FIXED_WIDTH_COMPACT5 = (4 * 38 + 24 + 16 + 4 * 2 + 12 + 6).dp
 
 /**
- * Stride's floating nav bar, in Petal: a glass pill whose selected item opens its label
+ * Stride's floating nav bar, in Prism: a glass pill whose selected item opens its label
  * while a clear glass slab slides under it and magnifies it. The labels, the bar's width
  * and the slab are all driven by one PetalSpring.calm(), so they move as one.
  *

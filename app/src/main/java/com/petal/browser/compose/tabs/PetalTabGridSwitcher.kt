@@ -23,6 +23,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
@@ -756,9 +757,7 @@ fun PetalTabGridSwitcher(
                 hero.customOriginBounds = null
                 hero.customOriginRadius = null
                 hero.visible = true
-                if (hero.progress.value >= 1f) {
-                    hero.progress.snapTo(1f)
-                }
+                hero.progress.snapTo(1f)
                 // Switch tabs immediately so Gecko / Home prepares its first frame during the morph.
                 onTabSelect(tab)
                 try {
@@ -766,6 +765,8 @@ fun PetalTabGridSwitcher(
                         if (reduceMotion) {
                             hero.progress.snapTo(0f)
                         } else {
+                            hero.progress.animateTo(0.92f, tween(durationMillis = 80, easing = FastOutSlowInEasing))
+                            hero.progress.animateTo(0.45f, tween(durationMillis = 70, easing = FastOutSlowInEasing))
                             hero.progress.animateTo(0f, TabHeroState.spec())
                         }
                     }
@@ -869,150 +870,8 @@ fun PetalTabGridSwitcher(
             com.petal.browser.ui.components.PetalGlassHeaderLayout(
                 modifier = Modifier.fillMaxSize(),
                 pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "tabs_page", modifier = Modifier.fillMaxSize()) },
-                header = { headerModifier, headerBackdrop ->
-                ExpressiveHeader(
-                    modifier = headerModifier,
-                    backdrop = headerBackdrop,
-                    title = if (selectionMode) "${selectedTabIds.size} selected" else when (selectedCategory) {
-                        TabCategory.INCOGNITO -> "Incognito Tabs"
-                        TabCategory.GROUPS -> "Tab Groups"
-                        TabCategory.REGULAR -> "Tab Manager"
-                    },
-                    subtitle = if (selectionMode) "Choose an action for selected tabs" else when (selectedCategory) {
-                        TabCategory.INCOGNITO -> if (incognitoTabCount == 1) "1 private tab open" else "$incognitoTabCount private tabs open"
-                        TabCategory.GROUPS -> if (groupsCount == 1) "1 active group" else "$groupsCount active groups"
-                        TabCategory.REGULAR -> if (activeWorkspaceTabCount == 1) "1 active tab open" else "$activeWorkspaceTabCount active tabs open"
-                    },
-                    enableLiquidGlass = true,
-                    actions = {
-                        if (selectionMode) {
-                            // Select All / Deselect All toggle (Firefox parity)
-                            val allSelected = filteredTabs.isNotEmpty() &&
-                                filteredTabs.all { selectedTabIds.contains(it.id) }
-                            HeaderActionIcon(
-                                icon = if (allSelected) Icons.Rounded.Deselect else Icons.Rounded.SelectAll,
-                                contentDescription = if (allSelected) "Deselect all" else "Select all",
-                                onClick = {
-                                    if (allSelected) leaveSelectionMode()
-                                    else selectAll(filteredTabs)
-                                }
-                            )
-                            HeaderActionIcon(
-                                icon = Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.ui_close_selected_tabs),
-                                onClick = {
-                                    val selected = filteredTabs.filter { selectedTabIds.contains(it.id) }
-                                    requestBatchClose(selected)
-                                    leaveSelectionMode()
-                                }
-                            )
-                            HeaderActionIcon(
-                                icon = Icons.Rounded.Done,
-                                contentDescription = stringResource(R.string.ui_finish_selection),
-                                onClick = { leaveSelectionMode() }
-                            )
-                        }
-
-                        HeaderActionIcon(
-                            icon = if (displayMode == TabDisplayMode.GRID) Icons.Rounded.ViewList else Icons.Rounded.GridView,
-                            contentDescription = stringResource(R.string.ui_toggle_layout),
-                            onClick = {
-                                val nextMode = if (displayMode == TabDisplayMode.GRID) TabDisplayMode.LIST else TabDisplayMode.GRID
-                                displayMode = nextMode
-                                sp.edit().putString("sp_tab_display_mode", nextMode.name).apply()
-                            }
-                        )
-
-                        val headerMenuRotation by animateFloatAsState(
-                            targetValue = if (isOverflowMenuExpanded) 180f else 0f,
-                            animationSpec = PetalSpring.calm(),
-                            label = "tab_grid_header_menu_rot"
-                        )
-                        Box {
-                            IconButton(
-                                onClick = { isOverflowMenuExpanded = true },
-                                modifier = Modifier.graphicsLayer { rotationZ = headerMenuRotation }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.MoreVert,
-                                    contentDescription = stringResource(R.string.ui_more_options),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-
-                            com.petal.browser.ui.containment.PetalPopupMenu(
-                                expanded = isOverflowMenuExpanded,
-                                onDismissRequest = { isOverflowMenuExpanded = false }
-                            ) {
-                                PetalExpressiveMenuItem(
-                                    text = stringResource(R.string.ui_new_tab),
-                                    leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null, tint = accentColor) },
-                                    onClick = {
-                                        isOverflowMenuExpanded = false
-                                        selectedCategory = TabCategory.REGULAR
-                                        launchNewTab(false)
-                                    }
-                                )
-                                PetalExpressiveMenuItem(
-                                    text = stringResource(R.string.ui_new_incognito_tab),
-                                    leadingIcon = { Icon(Icons.Rounded.VisibilityOff, contentDescription = null, tint = accentColor) },
-                                    onClick = {
-                                        isOverflowMenuExpanded = false
-                                        withIncognitoAccess {
-                                            selectedCategory = TabCategory.INCOGNITO
-                                            launchNewTab(true)
-                                        }
-                                    }
-                                )
-                                com.petal.browser.ui.containment.PetalMenuDivider()
-                                val duplicateIds = com.petal.browser.browser.PetalTabDuplicates.idsToClose(
-                                    tabs.map {
-                                        com.petal.browser.browser.HygieneTab(
-                                            id = it.id, url = it.url, isPrivate = it.isIncognito,
-                                            isSelected = it.isSelected, isPinned = it.isPinned
-                                        )
-                                    }
-                                )
-                                if (duplicateIds.isNotEmpty()) {
-                                    PetalExpressiveMenuItem(
-                                        text = stringResource(R.string.ui_close_duplicate_tabs_count, duplicateIds.size),
-                                        leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = accentColor) },
-                                        onClick = {
-                                            isOverflowMenuExpanded = false
-                                            val idSet = duplicateIds.toSet()
-                                            val dupTabs = tabs.filter { it.id in idSet }
-                                            requestBatchClose(dupTabs, customLabel = "Closed ${dupTabs.size} duplicate tabs")
-                                        }
-                                    )
-                                }
-                                PetalExpressiveMenuItem(
-                                    text = stringResource(R.string.ui_tab_manager_settings),
-                                    leadingIcon = { Icon(Icons.Rounded.Settings, contentDescription = null, tint = accentColor) },
-                                    onClick = {
-                                        isOverflowMenuExpanded = false
-                                        onOpenSettings()
-                                    }
-                                )
-                                com.petal.browser.ui.containment.PetalMenuDivider()
-                                PetalExpressiveMenuItem(
-                                    text = if (selectedCategory == TabCategory.INCOGNITO) "Close all Incognito tabs" else stringResource(R.string.ui_close_all_tabs),
-                                    leadingIcon = { Icon(Icons.Rounded.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-                                    destructive = true,
-                                    onClick = {
-                                        isOverflowMenuExpanded = false
-                                        val needConfirm = sp.getBoolean("sp_close_tab_confirm", false) || sp.getBoolean("sp_close_browser_confirm", false)
-                                        if (needConfirm) {
-                                            showCloseAllConfirmDialog = true
-                                        } else {
-                                            commitPendingRemovals()
-                                            onCloseAllTabs(selectedCategory == TabCategory.INCOGNITO)
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                    }
-                )
+                header = { headerModifier, _ ->
+                    Box(modifier = headerModifier.statusBarsPadding().height(0.dp))
                 }
             ) { topInset ->
             Column(modifier = Modifier.fillMaxSize().padding(top = topInset)) {
@@ -1025,109 +884,7 @@ fun PetalTabGridSwitcher(
                         scaleX = 1f - 0.015f * newTabExitProgress
                         scaleY = 1f - 0.015f * newTabExitProgress
                     }) {
-                    // 3-Segment Switcher: Regular | Groups | Incognito
-                    TabCategorySwitcher(
-                        selected = selectedCategory,
-                        onSelect = { newCat ->
-                            if (newCat != selectedCategory) {
-                                val applyCategory = {
-                                    com.petal.browser.motion.MotionGate.withMotion("tab_category_switch") {
-                                        selectedCategory = newCat
-                                    }
-                                }
-                                if (newCat == TabCategory.INCOGNITO) withIncognitoAccess { applyCategory() } else applyCategory()
-                            }
-                        }
-                    )
-
-                    // Zen Browser Workspace Carousel (Regular Tabs)
-                    if (selectedCategory == TabCategory.REGULAR && showWorkspaceChips) {
-                        Spacer(Modifier.height(8.dp))
-                        PetalWorkspaceCarousel(
-                            workspaces = workspaces,
-                            activeWorkspaceId = effectiveWorkspaceId,
-                            tabCountsByWorkspace = tabCountsByWorkspace,
-                            onSelectWorkspace = { wsId ->
-                                PetalWorkspaceManager.setActiveWorkspace(context, wsId)
-                            },
-                            onEditWorkspace = { ws ->
-                                editingWorkspace = ws
-                            },
-                            onCreateWorkspace = {
-                                creatingWorkspace = true
-                            }
-                        )
-                    }
-
-                    Spacer(Modifier.height(10.dp))
-
-                    val sleepingCount = tabs.count { it.isSleeping }
-                    if (sleepingCount > 0) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Icon(Icons.Rounded.Memory, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    stringResource(R.string.ui_sleeping_tabs_badge, sleepingCount),
-                                    style = PetalText.badge,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                            }
-                        }
-                    }
-
-                    // Real-time tab & group search
-                    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_address_bar") || isLiquidGlassEnabled("sp_liquid_glass_containments")
-                    val tabSearchShape = RoundedCornerShape(24.dp)
-                    TextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        placeholder = {
-                            Text(
-                                if (selectedCategory == TabCategory.GROUPS) "Search tab groups..." else "Search open tabs...",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Rounded.Search,
-                                contentDescription = stringResource(R.string.ui_search),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        },
-                        trailingIcon = {
-                            if (searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(
-                                        Icons.Rounded.Close,
-                                        contentDescription = stringResource(R.string.ui_clear_search),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                        },
-                        singleLine = true,
-                        shape = tabSearchShape,
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
-                            unfocusedContainerColor = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
-                            focusedIndicatorColor = if (isGlass) Color.Transparent else accentColor,
-                            unfocusedIndicatorColor = Color.Transparent,
-                            disabledIndicatorColor = Color.Transparent,
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .liquidGlassChrome(shape = tabSearchShape, enabled = isGlass, sheenIntensity = 0.45f), glass = false
-                    )
+                    Spacer(Modifier.height(4.dp))
 
                     // Zen Essentials Pinned Tabs Shelf
                     if (selectedCategory == TabCategory.REGULAR && currentPinnedTabs.isNotEmpty()) {
@@ -1152,65 +909,10 @@ fun PetalTabGridSwitcher(
                             scaleX = 1f - 0.015f * newTabExitProgress
                             scaleY = 1f - 0.015f * newTabExitProgress
                         }
-                        .nestedScroll(vaultNestedScrollConnection)
                 ) {
-                    // Pull-to-reveal Vault indicator
-                    // Drawn above the tabs (zIndex) and centred in the gap the tabs leave when pulled down,
-                    // so it can never be hidden behind a tab card.
-                    if (animatedLockPullOffset > 4f) {
-                        val density = androidx.compose.ui.platform.LocalDensity.current
-                        val indicatorHeightPx = with(density) { 48.dp.toPx() }
-                        val gapPx = animatedLockPullOffset * 0.95f
-                        val lockProgress = (animatedLockPullOffset / maxRevealThreshold).coerceIn(0f, 1f)
-                        val isThresholdReached = animatedLockPullOffset >= maxRevealThreshold
-                        // Fade in only once the gap can hold the pill, so it never overlaps a tab card.
-                        val fit = ((gapPx - indicatorHeightPx * 0.6f) / (indicatorHeightPx * 0.6f)).coerceIn(0f, 1f)
-
-                        Surface(
-                            shape = ExpressiveButtonShape,
-                            color = if (isThresholdReached) accentColor else MaterialTheme.colorScheme.surfaceContainerHighest,
-                            contentColor = if (isThresholdReached) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                            shadowElevation = (lockProgress * 8f).dp,
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .zIndex(10f)
-                                .graphicsLayer {
-                                    translationY = ((gapPx - indicatorHeightPx) / 2f).coerceAtLeast(0f)
-                                    alpha = fit
-                                    val sc = 0.8f + 0.2f * fit
-                                    scaleX = sc
-                                    scaleY = sc
-                                }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .height(48.dp)
-                                    .padding(horizontal = 20.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (isThresholdReached) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
-                                    contentDescription = stringResource(R.string.ui_closed_tabs_vault_lock),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = if (isThresholdReached) "Release to open Vault" else "Pull to reveal Vault",
-                                    style = PetalText.chip,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-
                     // Tabs Container: Translated downwards when pulling so component is never covered
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                translationY = animatedLockPullOffset * 0.95f
-                            }
+                        modifier = Modifier.fillMaxSize()
                     ) {
                         val categoryTransition = updateTransition(targetState = selectedCategory, label = "tab_category_slide")
                         DisposableEffect(categoryTransition.isRunning) {
@@ -1727,9 +1429,13 @@ fun PetalTabGridSwitcher(
                 exit = slideOutVertically(targetOffsetY = { it * 2 }) + fadeOut(animationSpec = PetalSpring.calm()),
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 16.dp, bottom = 16.dp)
+                    .padding(end = 16.dp, bottom = 12.dp)
             ) {
                 var newTabMenuExpanded by remember { mutableStateOf(false) }
+                var torRouteEnabled by remember {
+                    mutableStateOf(androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                        .getBoolean("sp_tor_proxy_enabled", false))
+                }
                 val inIncognito = selectedCategory == TabCategory.INCOGNITO
                 Box {
                     com.petal.browser.ui.components.ExpressiveSplitButton(
@@ -1747,35 +1453,32 @@ fun PetalTabGridSwitcher(
                         isMenuExpanded = newTabMenuExpanded,
                         role = com.petal.browser.ui.components.PetalGroupRole.Primary,
                         menuExpandedRole = com.petal.browser.ui.components.PetalGroupRole.Tertiary,
-                        height = 56.dp
+                        height = 52.dp
                     )
                     com.petal.browser.ui.containment.PetalPopupMenu(
                         expanded = newTabMenuExpanded,
-                        onDismissRequest = { newTabMenuExpanded = false }
+                        onDismissRequest = { newTabMenuExpanded = false },
+                        offset = androidx.compose.ui.unit.DpOffset((-8).dp, (-116).dp)
                     ) {
-                        if (inIncognito) {
-                            PetalExpressiveMenuItem(
-                                text = stringResource(R.string.ui_new_tab),
-                                leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null, tint = accentColor) },
-                                onClick = {
-                                    newTabMenuExpanded = false
-                                    selectedCategory = TabCategory.REGULAR
-                                    launchNewTab(false)
-                                }
-                            )
-                        } else {
-                            PetalExpressiveMenuItem(
-                                text = stringResource(R.string.ui_new_incognito_tab),
-                                leadingIcon = { Icon(Icons.Rounded.VisibilityOff, contentDescription = null, tint = accentColor) },
-                                onClick = {
-                                    newTabMenuExpanded = false
-                                    withIncognitoAccess {
-                                        selectedCategory = TabCategory.INCOGNITO
-                                        launchNewTab(true)
+                        PetalExpressiveMenuItem(
+                            text = "Enable Tor route",
+                            leadingIcon = { Icon(Icons.Rounded.Security, contentDescription = null, tint = accentColor) },
+                            onClick = {
+                                torRouteEnabled = !torRouteEnabled
+                                val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                                sp.edit().putBoolean("sp_tor_proxy_enabled", torRouteEnabled).apply()
+                            },
+                            trailingIcon = {
+                                Switch(
+                                    checked = torRouteEnabled,
+                                    onCheckedChange = {
+                                        torRouteEnabled = it
+                                        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                                            .edit().putBoolean("sp_tor_proxy_enabled", it).apply()
                                     }
-                                }
-                            )
-                        }
+                                )
+                            }
+                        )
                     }
                 }
             }
@@ -2462,8 +2165,8 @@ private fun PetalTabCard(
     }
 
     val borderStroke = when {
-        isHoveredForMerge -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-        tab.isSelected -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        isHoveredForMerge -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+        tab.isSelected -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.78f))
         else -> null
     }
 
@@ -2604,7 +2307,7 @@ private fun PetalTabCard(
                 contentAlignment = Alignment.Center
             ) {
                 val preview = cachedPreview?.takeUnless { it.isRecycled }
-                val isHomeTile = tab.url == "Petal Home" || com.petal.browser.unit.PetalBrowserUtils.isHomePage(tab.url)
+                val isHomeTile = tab.url == "Prism Home" || com.petal.browser.unit.PetalBrowserUtils.isHomePage(tab.url)
                 val liveLayerReady = isHomeTile &&
                     tab.id == homeLiveLayerTabId &&
                     homeLiveLayer != null &&
@@ -2673,7 +2376,7 @@ private fun PetalHomePreviewCard(
 ) {
     // Every home form counts (about:home, petal://home, petal_home.html, bundled assets), not just
     // about:blank, otherwise a home tab was drawn as a "Website" card with a bogus domain.
-    val isHome = tab.url == "Petal Home" || com.petal.browser.unit.PetalBrowserUtils.isHomePage(tab.url)
+    val isHome = tab.url == "Prism Home" || com.petal.browser.unit.PetalBrowserUtils.isHomePage(tab.url)
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -2812,7 +2515,7 @@ private fun PetalHomePreviewCard(
                 }
 
                 Text(
-                    text = if (tab.isIncognito) "Incognito Tab" else "Petal Home",
+                    text = if (tab.isIncognito) "Incognito Tab" else "Prism Home",
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     maxLines = 1,
@@ -2883,7 +2586,7 @@ private fun PetalTabListItem(
         content = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = if (tab.title.isBlank() || tab.title.equals("about:blank", true) || tab.title.equals("Petal Start", true)) "Petal Home" else tab.title,
+                            text = if (tab.title.isBlank() || tab.title.equals("about:blank", true) || tab.title.equals("Prism Start", true)) "Prism Home" else tab.title,
                             style = PetalText.listItemTitle,
                             color = textColor,
                             maxLines = 1,
@@ -2895,7 +2598,7 @@ private fun PetalTabListItem(
                         }
                     }
                     Text(
-                        text = if (tab.url.isBlank() || tab.url.equals("about:blank", true)) "Petal Home" else tab.url,
+                        text = if (tab.url.isBlank() || tab.url.equals("about:blank", true)) "Prism Home" else tab.url,
                         style = PetalText.listItemMeta,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

@@ -83,7 +83,7 @@ class TabManagerAndVaultAuditTest {
         PetalRecentlyClosedManager.pushClosedTab("p1", "Secret", "https://secret.example", isIncognito = true)
         PetalRecentlyClosedManager.pushClosedTab("h1", "Home", "about:home", isIncognito = false)
         PetalRecentlyClosedManager.pushClosedTab("h2", "Blank", "about:blank", isIncognito = false)
-        PetalRecentlyClosedManager.pushClosedTab("h3", "Petal", "petal://home", isIncognito = false)
+        PetalRecentlyClosedManager.pushClosedTab("h3", "Prism", "petal://home", isIncognito = false)
         PetalRecentlyClosedManager.pushClosedTab("h4", "Asset", "file:///android_asset/petal_home.html", isIncognito = false)
         PetalRecentlyClosedManager.pushClosedTab(
             id = "t1",

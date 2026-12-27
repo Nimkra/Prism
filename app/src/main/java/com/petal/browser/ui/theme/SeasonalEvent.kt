@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Petal Browser & Morphe.
+ * Copyright (c) 2026 Prism Browser & Morphe.
  * https://github.com/MorpheApp/morphe-manager
  */
 

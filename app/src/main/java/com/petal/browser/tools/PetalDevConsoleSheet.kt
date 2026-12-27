@@ -4,7 +4,7 @@
  * Allows web designers and developers to execute snippets, inspect the DOM,
  * and test scripts directly on mobile without desktop USB tethering.
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.tools

@@ -115,7 +115,7 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val amoledMode: Flow<Boolean> = preferenceFlow("sp_amoled") {
-        sp.getBoolean("sp_amoled", false)
+        sp.getBoolean("sp_amoled", true)
     }
 
     override val themeConfig: Flow<ThemeConfig> = preferenceFlow("sp_theme_config") {
@@ -231,7 +231,7 @@ class SettingsRepositoryImpl @Inject constructor(
 
     // Search & Homepage
     override val searchEngineIndex: Flow<String> = preferenceFlow("sp_search_engine") {
-        sp.getString("sp_search_engine", "0") ?: "0"
+        sp.getString("sp_search_engine", "1") ?: "1"
     }
 
     override val homepageType: Flow<String> = preferenceFlow("sp_home_type") {
@@ -255,7 +255,7 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val enableLiveSuggestions: Flow<Boolean> = preferenceFlow("sp_enable_live_suggestions") {
-        sp.getBoolean("sp_enable_live_suggestions", true)
+        sp.getBoolean("sp_enable_live_suggestions", false)
     }
 
     override val searchSuggestionsPrivate: Flow<Boolean> = preferenceFlow("sp_search_suggestions_private") {
@@ -273,11 +273,11 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val blockThirdPartyCookies: Flow<Boolean> = preferenceFlow(setOf("sp_block_third_party_cookies", "profileStandard_cookiesThirdParty")) {
         if (sp.contains("sp_block_third_party_cookies")) {
-            sp.getBoolean("sp_block_third_party_cookies", false)
+            sp.getBoolean("sp_block_third_party_cookies", true)
         } else if (sp.contains("profileStandard_cookiesThirdParty")) {
             !sp.getBoolean("profileStandard_cookiesThirdParty", true)
         } else {
-            false
+            true
         }
     }
 
@@ -290,7 +290,7 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val etpStrict: Flow<Boolean> = preferenceFlow("sp_etp_strict") {
-        sp.getBoolean("sp_etp_strict", false)
+        sp.getBoolean("sp_etp_strict", true)
     }
 
     override val biometricTabLock: Flow<Boolean> = preferenceFlow("sp_biometric_incognito_tab_lock") {
@@ -302,7 +302,7 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val fingerprintProtection: Flow<Boolean> = preferenceFlow(setOf("sp_fingerprint_protection", "profileStandard_fingerPrintProtection")) {
-        sp.getBoolean("sp_fingerprint_protection", sp.getBoolean("profileStandard_fingerPrintProtection", false))
+        sp.getBoolean("sp_fingerprint_protection", sp.getBoolean("profileStandard_fingerPrintProtection", true))
     }
 
     override val webrtcProtection: Flow<Boolean> = preferenceFlow(setOf("sp_webrtc_protection", "profileStandard_webrtcProtection")) {
@@ -322,7 +322,7 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val httpsOnly: Flow<Boolean> = preferenceFlow(setOf("sp_https_only", "profileStandard_httpsOnly")) {
-        sp.getBoolean("sp_https_only", sp.getBoolean("profileStandard_httpsOnly", false))
+        sp.getBoolean("sp_https_only", sp.getBoolean("profileStandard_httpsOnly", true))
     }
 
     override val javaScriptEnabled: Flow<Boolean> = preferenceFlow(setOf("sp_javascript", "profileStandard_javascript")) {
@@ -338,11 +338,11 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val privacyProfile: Flow<String> = preferenceFlow("sp_privacy_profile") {
-        sp.getString("sp_privacy_profile", "STANDARD") ?: "STANDARD"
+        sp.getString("sp_privacy_profile", "STRICT") ?: "STRICT"
     }
 
     override val webglEnabled: Flow<Boolean> = preferenceFlow(setOf("sp_webgl_enabled", "sp_webgl_disabled")) {
-        sp.getBoolean("sp_webgl_enabled", !sp.getBoolean("sp_webgl_disabled", false))
+        sp.getBoolean("sp_webgl_enabled", !sp.getBoolean("sp_webgl_disabled", true))
     }
 
     override val privateDnsMode: Flow<String> = preferenceFlow("sp_private_dns_mode") {
@@ -358,27 +358,27 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val bounceTracking: Flow<Boolean> = preferenceFlow("sp_bounce_tracking") {
-        sp.getBoolean("sp_bounce_tracking", false)
+        sp.getBoolean("sp_bounce_tracking", true)
     }
 
     override val canvasLetterboxing: Flow<Boolean> = preferenceFlow("sp_canvas_letterboxing") {
-        sp.getBoolean("sp_canvas_letterboxing", false)
+        sp.getBoolean("sp_canvas_letterboxing", true)
     }
 
     override val drmEnabled: Flow<Boolean> = preferenceFlow("sp_drm") {
-        sp.getBoolean("sp_drm", true)
+        sp.getBoolean("sp_drm", false)
     }
 
     override val loginAutofillEnabled: Flow<Boolean> = preferenceFlow("sp_login_autofill_enabled") {
-        sp.getBoolean("sp_login_autofill_enabled", true)
+        sp.getBoolean("sp_login_autofill_enabled", false)
     }
 
     override val fetchShortcutFavicons: Flow<Boolean> = preferenceFlow("sp_fetch_shortcut_favicons") {
-        sp.getBoolean("sp_fetch_shortcut_favicons", true)
+        sp.getBoolean("sp_fetch_shortcut_favicons", false)
     }
 
     override val clearOnExit: Flow<Boolean> = preferenceFlow(setOf("sp_clear_quit", "sp_clear_on_exit")) {
-        sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)
+        sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
     }
 
     // Accessibility & Display
@@ -1045,34 +1045,36 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun resetPrivacyToRecommended() {
         sp.edit()
-            .putString("sp_privacy_profile", "HARDENED")
+            .putString("sp_privacy_profile", "STRICT")
             .putBoolean("sp_ad_block", true)
-            .putBoolean("sp_block_third_party_cookies", false)
+            .putBoolean("sp_block_third_party_cookies", true)
             .putBoolean("sp_total_cookie_protection", true)
             .putBoolean("sp_cookie_banner_auto_reject", true)
-            .putBoolean("sp_etp_strict", false)
+            .putBoolean("sp_etp_strict", true)
             .putBoolean("sp_biometric_incognito_tab_lock", false)
             .putBoolean("sp_session_partitioning", true)
-            .putBoolean("sp_fingerprint_protection", false)
+            .putBoolean("sp_fingerprint_protection", true)
             .putBoolean("sp_webrtc_protection", true)
             .putBoolean("sp_dnt_gpc", true)
             .putBoolean("sp_trim_referrers", true)
             .putBoolean("sp_webauthn_enabled", true)
-            .putBoolean("sp_https_only", false)
+            .putBoolean("sp_https_only", true)
             .putBoolean("sp_javascript", true)
             .putBoolean("sp_block_popups", true)
-            .putBoolean("sp_webgl_enabled", true)
-            .putBoolean("sp_webgl_disabled", false)
-            .putBoolean("sp_bounce_tracking", false)
-            .putBoolean("sp_canvas_letterboxing", false)
-            .putBoolean("sp_drm", true)
-            .putBoolean("sp_login_autofill_enabled", true)
-            .putBoolean("sp_fetch_shortcut_favicons", true)
+            .putBoolean("sp_webgl_enabled", false)
+            .putBoolean("sp_webgl_disabled", true)
+            .putBoolean("sp_bounce_tracking", true)
+            .putBoolean("sp_canvas_letterboxing", true)
+            .putBoolean("sp_drm", false)
+            .putBoolean("sp_login_autofill_enabled", false)
+            .putBoolean("sp_fetch_shortcut_favicons", false)
+            .putBoolean("sp_enable_live_suggestions", false)
+            .putBoolean("sp_tor_proxy_enabled", false)
             .putString("sp_private_dns_mode", "OFF")
             .putString("sp_custom_doh_url", "")
             .putString("sp_nextdns_profile_id", "")
-            .putBoolean("sp_clear_quit", false)
-            .putBoolean("sp_clear_on_exit", false)
+            .putBoolean("sp_clear_quit", true)
+            .putBoolean("sp_clear_on_exit", true)
             .apply()
         com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
     }

@@ -7,7 +7,7 @@ import com.petal.browser.unit.PetalCacheManager
 
 /**
  * ForgetfulBrowsingManager
- * Brave "Forgetful Browsing" implementation for Petal Browser.
+ * Brave "Forgetful Browsing" implementation for Prism Browser.
  * When enabled for specific domains, all site data (cookies, cache, indexedDB, localStorage)
  * is immediately expunged when all tabs for that domain are closed.
  */

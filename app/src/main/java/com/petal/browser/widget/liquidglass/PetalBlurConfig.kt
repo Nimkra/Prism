@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 
 /**
- * Configuration holder for the Petal Liquid Glass widget rendering engine.
+ * Configuration holder for the Prism Liquid Glass widget rendering engine.
  * Mirrors the physical parameters, specular highlights, and tint settings from the Liquid Glass engine.
  */
 data class PetalBlurConfig(

@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * PetalBuiltInExtensionManager
  *
- * Manages Petal's bundled GeckoView WebExtensions that ship inside the APK
+ * Manages Prism's bundled GeckoView WebExtensions that ship inside the APK
  * (as opposed to user-installed AMO extensions managed by PetalExtensionManager).
  *
  * Each built-in extension lives at assets/web_extensions/<assetPath>/ and is
@@ -452,14 +452,14 @@ object PetalBuiltInExtensionManager {
         BuiltInSpec(
             assetPath   = "web_extensions/petal_scriptlet_defuser/",
             extensionId = "petal-scriptlet-defuser@petalbrowser.app",
-            label       = "Petal Anti-Adblock Defuser",
+            label       = "Prism Anti-Adblock Defuser",
             description = "Brave-style scriptlets: neutralizes adblock detection, paywall blockers, and ephemeral iframe storage isolation.",
             prefKey     = "petal_builtin_scriptlet_defuser"
         ),
         BuiltInSpec(
             assetPath   = "web_extensions/media_grabber/",
             extensionId = "petal-media-grabber@petalbrowser.app",
-            label       = "Petal Resource Sniffer",
+            label       = "Prism Resource Sniffer",
             description = "Native engine-level sniffer capturing videos, audios, high-res images, and documents.",
             prefKey     = "petal_builtin_media_grabber"
         ),
@@ -473,21 +473,21 @@ object PetalBuiltInExtensionManager {
         BuiltInSpec(
             assetPath   = "web_extensions/petal_bionic_reading/",
             extensionId = "petal-bionic-reading@petalbrowser.app",
-            label       = "Petal Bionic Reader",
+            label       = "Prism Bionic Reader",
             description = "Guides eyes through reading with artificial fixation points.",
             prefKey     = "petal_builtin_bionic_reading"
         ),
         BuiltInSpec(
             assetPath   = "web_extensions/petal_boosts/",
             extensionId = "petal-boosts@petalbrowser.app",
-            label       = "Petal Arc Boosts",
+            label       = "Prism Arc Boosts",
             description = "Custom webpage themer, font replacer, and interactive element zapper.",
             prefKey     = "petal_builtin_boosts"
         ),
         BuiltInSpec(
             assetPath   = "web_extensions/petal_brave_news/",
             extensionId = "petal-brave-news@petalbrowser.app",
-            label       = "Petal Feeds & News",
+            label       = "Prism Feeds & News",
             description = "Brave-style privacy RSS news aggregator with custom sources and rich thumbnails.",
             prefKey     = "petal_builtin_brave_news"
         ),
@@ -502,7 +502,7 @@ object PetalBuiltInExtensionManager {
         BuiltInSpec(
             assetPath   = "web_extensions/petal_network_blocker/",
             extensionId = NETWORK_BLOCKER_ID,
-            label       = "Petal Network Shield & Blocker",
+            label       = "Prism Network Shield & Blocker",
             description = "High-performance network subresource blocker and early cosmetic filter for ads and trackers.",
             prefKey     = "sp_ad_block",
             defaultOn   = true
@@ -510,7 +510,7 @@ object PetalBuiltInExtensionManager {
     )
 
 
-    // Check if an extension ID belongs to a Petal built-in extension
+    // Check if an extension ID belongs to a Prism built-in extension
     @JvmStatic
     fun isBuiltIn(extensionId: String?): Boolean {
         if (extensionId.isNullOrBlank()) return false

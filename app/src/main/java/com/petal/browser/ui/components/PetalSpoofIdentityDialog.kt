@@ -2,7 +2,7 @@
  * PetalSpoofIdentityDialog.kt
  * Quick User-Agent & Client Hints Identity Spoofing Dialog.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.components
@@ -33,7 +33,7 @@ enum class IdentityPreset(
 ) {
     DEFAULT(
         "Default (Android Mobile)",
-        "Official Petal / Firefox Mobile UA",
+        "Official Prism / Firefox Mobile UA",
         Icons.Rounded.PhoneAndroid,
         null
     ),

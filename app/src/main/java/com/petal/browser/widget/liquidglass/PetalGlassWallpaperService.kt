@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 
 /**
  * Interactive Live Wallpaper engine providing Dynamic 60/120 Hz real-time glass rendering
- * underneath Petal Liquid Glass widgets.
+ * underneath Prism Liquid Glass widgets.
  *
  * When enabled, widgets switch to 100% transparent backgrounds while this engine renders
  * real-time glass panels and specular highlights directly on the wallpaper surface.

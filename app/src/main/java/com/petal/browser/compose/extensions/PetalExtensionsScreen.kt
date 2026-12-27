@@ -1,9 +1,9 @@
 /*
  * PetalExtensionsScreen.kt
- * Official Firefox/Fenix-grade Extensions Manager for Petal Browser.
+ * Official Firefox/Fenix-grade Extensions Manager for Prism Browser.
  *
  * Features:
- *  - Pure Firefox WebExtensions architecture: replaced legacy Petal faux-extensions.
+ *  - Pure Firefox WebExtensions architecture: replaced legacy Prism faux-extensions.
  *  - 3-Tab layout: Installed Add-ons, Explore Curated Catalog, Tweaks & Developer Mode.
  *  - Comprehensive Extension Details Sheet with granular permissions inspector,
  *    "Run in Private Windows" toggle, and options page navigation.
@@ -1706,7 +1706,7 @@ private fun ExtensionDetailSheet(
             onDismissRequest = { showUninstallConfirm = false },
             icon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
             title = { Text("Remove ${extension.name}?") },
-            text = { Text("This will completely remove the add-on and all its saved settings from Petal Browser.") },
+            text = { Text("This will completely remove the add-on and all its saved settings from Prism Browser.") },
             confirmButton = {
                 TextButton(
                     onClick = {

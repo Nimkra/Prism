@@ -48,7 +48,7 @@ class GridAdapter(
             try {
                 holder.iconMenu?.setImageResource(item.data)
             } catch (e: Exception) {
-                Log.i("Petal", "Exception:$e")
+                Log.i("Prism", "Exception:$e")
             }
 
             if (sp.getString("showFilterDialogX", "false") == "true") {

@@ -4,7 +4,7 @@ import android.net.Uri
 
 /**
  * PetalBounceTrackingProtection
- * Brave "Bounce Tracking Defense" for Petal Browser.
+ * Brave "Bounce Tracking Defense" for Prism Browser.
  * Detects redirect intermediary URLs that pass target destination URLs via query parameters,
  * and skips directly to the clean target URL before intermediary trackers can drop cookies.
  */

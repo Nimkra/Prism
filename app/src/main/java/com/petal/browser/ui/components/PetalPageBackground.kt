@@ -1,6 +1,6 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.components
@@ -66,7 +66,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * The 5 canonical background modes across Petal Browser:
+ * The 5 canonical background modes across Prism Browser:
  * - [HOME_WALLPAPER]: Homepage background (only PetalWallpaperManager wallpaper or seasonal/plain surface).
  * - [BLOOM_GLASS]: M3E morphing tonal shapes captured live into the liquid glass layer.
  * - [BLOOM]: Standalone M3E morphing tonal shapes (glass disabled, shapes enabled).
@@ -306,7 +306,7 @@ object BloomShapeCatalog {
 }
 
 /**
- * Pure color role resolver according to Petal's design system:
+ * Pure color role resolver according to Prism's design system:
  * - Largest shape: primaryContainer (alpha 35-55%)
  * - Second: secondaryContainer (alpha 35-55%)
  * - Third: tertiaryContainer (alpha 35-55%)

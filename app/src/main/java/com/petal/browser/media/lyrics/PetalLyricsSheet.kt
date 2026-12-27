@@ -8,7 +8,7 @@
  *   - Bottom integrated mini-player strip (Album art, Title/Artist, Play/Pause, Next/Prev)
  *   - Import .lrc companion file picker
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.media.lyrics

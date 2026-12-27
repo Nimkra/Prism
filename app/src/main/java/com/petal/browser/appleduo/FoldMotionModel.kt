@@ -1,6 +1,6 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  *
  * Adapted from Atomicx7/Duo-animation (FoldMotionModel.kt)
  */

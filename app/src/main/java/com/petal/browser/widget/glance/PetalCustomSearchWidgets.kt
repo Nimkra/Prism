@@ -46,12 +46,12 @@ import com.petal.browser.R
 import com.petal.browser.widget.PetalWidgetIntentRouter
 
 /*
- * Petal's three home-screen widgets, in Material 3 Expressive.
+ * Prism's three home-screen widgets, in Material 3 Expressive.
  *
- * - Petal #1: search pill with a cookie "P" badge and cookie action buttons; grows a row of cookie shortcut tiles
+ * - Prism #1: search pill with a cookie "P" badge and cookie action buttons; grows a row of cookie shortcut tiles
  *   when resized taller.
- * - Petal #2: a nested search field next to an island of cookie action buttons.
- * - Petal #3: a pill with a large cookie badge, an open search prompt and cookie buttons.
+ * - Prism #2: a nested search field next to an island of cookie action buttons.
+ * - Prism #3: a pill with a large cookie badge, an open search prompt and cookie buttons.
  *
  * Every color, shape, shortcut and corner is user-customizable per widget (see PetalWidgetModel.kt and
  * PetalWidgetSettingsActivity), and every widget lays itself out from planLayout() for its exact size.
@@ -335,7 +335,7 @@ private fun CookieTile(
     }
 }
 
-// Petal #1
+// Prism #1
 
 @Composable
 private fun Petal1Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLayoutPlan) {
@@ -383,7 +383,7 @@ private fun Petal1Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan:
     }
 }
 
-// Badge, hint and the cookie buttons that fit: the content of Petal #1's bar and of its nested field.
+// Badge, hint and the cookie buttons that fit: the content of Prism #1's bar and of its nested field.
 @Composable
 private fun SearchRow(
     cfg: PetalWidgetConfig,
@@ -413,7 +413,7 @@ private fun SearchRow(
     }
 }
 
-// Petal #2
+// Prism #2
 
 @Composable
 private fun Petal2Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLayoutPlan) {
@@ -453,7 +453,7 @@ private fun Petal2Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan:
     }
 }
 
-// Petal #3
+// Prism #3
 
 @Composable
 private fun Petal3Content(cfg: PetalWidgetConfig, pal: PetalWidgetPalette, plan: PetalLayoutPlan) {

@@ -314,7 +314,7 @@ class DownloadEngineV2Test {
     fun relativePathUsesCategoryFolderOnlyWhenSmartRoutingIsOn() {
         assertEquals("Download/", PetalDownloadStorage.relativePathFor(false, "a.mp4", "video/mp4"))
         val smart = PetalDownloadStorage.relativePathFor(true, "a.mp4", "video/mp4")
-        assertTrue(smart, smart.startsWith("Download/Petal/") && smart.endsWith("/"))
+        assertTrue(smart, smart.startsWith("Download/Prism/") && smart.endsWith("/"))
         assertEquals(smart, PetalDownloadStorage.relativePathFor(true, "b.mkv", "video/x-matroska"))
     }
 

@@ -18,7 +18,7 @@ import com.petal.browser.R
 import com.petal.browser.activity.MainActivity
 
 /**
- * Petal PiP Engine & Delegate
+ * Prism PiP Engine & Delegate
  * Rebuilt using mpvEx architecture:
  * - Precise aspect-ratio computation clamped strictly to Android PIP boundaries [0.418f..2.39f]
  * - Dynamic SourceRectHint letterbox/pillarbox calculation for smooth, flicker-free window morphing

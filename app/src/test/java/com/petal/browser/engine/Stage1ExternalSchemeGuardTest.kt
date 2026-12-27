@@ -14,7 +14,7 @@ import org.junit.Test
  * casing variations, and edge cases (null, empty, whitespace).
  *
  * Ensures web navigations (http, https, about, petal, data, blob, file, javascript, view-source,
- * resource, moz-extension, content, ws, wss, ftp) remain inside Petal Browser and never fire
+ * resource, moz-extension, content, ws, wss, ftp) remain inside Prism Browser and never fire
  * an external ACTION_VIEW intent to another browser.
  */
 class Stage1ExternalSchemeGuardTest {

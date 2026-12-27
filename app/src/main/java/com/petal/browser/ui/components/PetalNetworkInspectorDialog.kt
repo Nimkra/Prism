@@ -3,7 +3,7 @@
  * Network & Security Inspector: displays TLS, Protocol, Cipher, Host, and
  * IP address information for the active page.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.components

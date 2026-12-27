@@ -1,6 +1,6 @@
 /*
  * PetalBookmarksScreen.kt
- * Chrome Android-inspired Material 3 Expressive Bookmarks Page for Petal Browser.
+ * Chrome Android-inspired Material 3 Expressive Bookmarks Page for Prism Browser.
  * Features live search/filter, individual bookmark deletion, bookmark creation,
  * share actions, and 60fps smooth animations.
  */
@@ -276,129 +276,15 @@ fun PetalBookmarksScreen(
                     onClick = { searchExpanded = true },
                     onClear = { searchQuery = "" }
                 )
-
-                Spacer(Modifier.height(8.dp))
-
-                // All / Reading List: connected toggle group (secondary role, glass-aware).
-                val readingListCount = remember(rawBookmarks) {
-                    rawBookmarks?.count { it.isReadingList } ?: 0
-                }
-                com.petal.browser.ui.components.PetalChoiceButtonGroup(
-                    options = listOf(
-                        com.petal.browser.ui.components.PetalButtonGroupItem(false, "All", icon = Icons.Rounded.Bookmarks),
-                        com.petal.browser.ui.components.PetalButtonGroupItem(
-                            true,
-                            if (readingListCount > 0) "Reading List ($readingListCount)" else "Reading List",
-                            icon = Icons.Rounded.AutoStories
-                        ),
-                    ),
-                    selected = showReadingListOnly,
-                    onSelect = { showReadingListOnly = it },
-                    role = com.petal.browser.ui.components.PetalGroupRole.Secondary,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
             }
             com.petal.browser.ui.components.PetalGlassHeaderLayout(
                 modifier = Modifier.fillMaxSize(),
                 pageBackground = { com.petal.browser.ui.components.PetalPageBackground("bookmarks_page") },
-                header = { headerModifier, headerBackdrop ->
-                    ExpressiveHeader(
-                        modifier = headerModifier,
-                        backdrop = headerBackdrop,
-
-                    title = "Bookmarks",
-                    subtitle = "${filteredBookmarks.size} saved items",
-                    onBack = { if (hasSubOverlay) handleDismiss() else onDismiss() },
-                    actions = {
-                        HeaderActionIcon(
-                            icon = Icons.Rounded.Add,
-                            contentDescription = "Add Bookmark",
-                            onClick = { showAddDialog = true }
-                        )
-                        if (!rawBookmarks.isNullOrEmpty()) {
-                            val menuRotation by animateFloatAsState(
-                                targetValue = if (overflowMenuExpanded) 180f else 0f,
-                                animationSpec = PetalSpring.calm(),
-                                label = "bookmark_menu_rot"
-                            )
-                            Box {
-                                IconButton(
-                                    onClick = { overflowMenuExpanded = true },
-                                    modifier = Modifier.graphicsLayer { rotationZ = menuRotation }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.MoreVert,
-                                        contentDescription = "More Options",
-                                        tint = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                                com.petal.browser.ui.containment.PetalPopupMenu(
-                                    expanded = overflowMenuExpanded,
-                                    onDismissRequest = { overflowMenuExpanded = false }
-                                ) {
-                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
-                                        text = "Import Bookmarks (HTML / JSON)",
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Rounded.CloudDownload,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary
-                                            )
-                                        },
-                                        onClick = {
-                                            overflowMenuExpanded = false
-                                            importLauncher.launch(arrayOf("text/html", "application/json", "*/*"))
-                                        }
-                                    )
-                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
-                                        text = "Export Bookmarks (HTML)",
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Rounded.CloudUpload,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.secondary
-                                            )
-                                        },
-                                        onClick = {
-                                            overflowMenuExpanded = false
-                                            val list = rawBookmarks ?: emptyList()
-                                            if (list.isEmpty()) {
-                                                PetalToast.show(context, "No bookmarks to export")
-                                            } else {
-                                                val file = PetalBookmarkHtmlExporter.exportToDownloads(context, list)
-                                                if (file != null) {
-                                                    PetalToast.show(context, "Exported ${list.size} bookmarks to Downloads")
-                                                } else {
-                                                    PetalToast.show(context, "Failed to export bookmarks")
-                                                }
-                                            }
-                                        }
-                                    )
-                                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
-                                        text = stringResource(R.string.ui_clear_all_bookmarks),
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Rounded.DeleteSweep,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.error
-                                            )
-                                        },
-                                        destructive = true,
-                                        onClick = {
-                                            overflowMenuExpanded = false
-                                            showClearConfirm = true
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    },
-                        bottomContent = if (headerGlassPaneB) { { headerExtrasB() } } else null
-                    )
+                header = { headerModifier, _ ->
+                    Box(modifier = headerModifier.statusBarsPadding().height(0.dp))
                 }
             ) { topInset ->
-                Column(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize().background(Color.Black)) {
                     if (!headerGlassPaneB) headerExtrasB()
 
                 Spacer(Modifier.height(4.dp))

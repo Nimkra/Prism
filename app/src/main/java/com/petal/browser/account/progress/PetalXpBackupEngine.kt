@@ -17,7 +17,7 @@ import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * Encrypted Backup & Recovery Engine for Petal XP, Levels, Badges, and Stats.
+ * Encrypted Backup & Recovery Engine for Prism XP, Levels, Badges, and Stats.
  * Outputs and parses `.pt` files.
  *
  * File Structure (.pt format v1):
@@ -115,7 +115,7 @@ object PetalXpBackupEngine {
             // Verify Magic
             for (i in MAGIC.indices) {
                 if (bytes[i] != MAGIC[i]) {
-                    throw IllegalArgumentException("Not a valid Petal XP backup file (.pt)")
+                    throw IllegalArgumentException("Not a valid Prism XP backup file (.pt)")
                 }
             }
 
@@ -146,7 +146,7 @@ object PetalXpBackupEngine {
 
             // Apply restored state into PetalProgressStore
             PetalProgressStore.restoreFromBackupJson(context, json)
-            Log.d(TAG, "Successfully restored Petal XP backup from ${uri.path}")
+            Log.d(TAG, "Successfully restored Prism XP backup from ${uri.path}")
             json
         }
     }

@@ -247,7 +247,7 @@ private fun Modifier.liquidGlassChromeBase(
         .liquidGlassSheen(shape, effectiveSheen, tintColor)
 }
 
-// Specular highlight + rim stroke only (the original Petal "glass" look).
+// Specular highlight + rim stroke only (the original Prism "glass" look).
 private fun Modifier.liquidGlassSheen(
     shape: Shape,
     sheenIntensity: Float,

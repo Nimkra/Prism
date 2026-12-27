@@ -68,8 +68,8 @@ private fun themePrefs(): android.content.SharedPreferences {
 }
 
 /**
- * Petal Material 3 Theme with Android 12+ Dynamic Color, Stride Palettes, Custom Fonts (Width, Weight, Roundness), Color Styles & AMOLED Black support.
- * For Android 12+ devices, defaults to system Material You colors; for devices below Android 12, defaults to Petal Pinkish theme.
+ * Prism Material 3 Theme with Android 12+ Dynamic Color, Stride Palettes, Custom Fonts (Width, Weight, Roundness), Color Styles & AMOLED Black support.
+ * For Android 12+ devices, defaults to system Material You colors; for devices below Android 12, defaults to Prism Pinkish theme.
  */
 @Composable
 fun PetalExpressiveTheme(

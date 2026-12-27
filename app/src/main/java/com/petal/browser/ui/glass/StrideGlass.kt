@@ -31,10 +31,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.ceil
 
 /**
- * Stride's liquid glass, brought to Petal.
+ * Stride's liquid glass, brought to Prism.
  *
  * Stride's nav bar lives in the same Compose tree as the screens it floats over, so it can
- * record them into a layer. Petal's bar is its own ComposeView floating over `main_content`
+ * record them into a layer. Prism's bar is its own ComposeView floating over `main_content`
  * (GeckoView or the Compose home), so here the backdrop is that View, recorded into a
  * [RenderNode] — a list of references to its children's display lists, not a copy of
  * pixels, so recording it is cheap and it always shows their latest frame.

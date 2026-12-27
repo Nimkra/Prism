@@ -1,9 +1,9 @@
 /*
  * PetalLiveActionBus.kt
- * Unified State & Event Hub for Petal Live Actions.
+ * Unified State & Event Hub for Prism Live Actions.
  * Drives both:
  * 1. Android 16 Native Live Actions (Rich Ongoing Notifications / Status Bar Chips)
- * 2. Expressive Petal NowBar (In-App and Overlay for non-supported devices)
+ * 2. Expressive Prism NowBar (In-App and Overlay for non-supported devices)
  */
 
 package com.petal.browser.live
@@ -103,7 +103,7 @@ interface LiveActionActionListener {
     fun onOpenProfile() {}
     fun onOpenPasswords() {}
     fun onCopyText(text: String, label: String = "Text") {}
-    // Opens a finished download with the system/Petal file opener.
+    // Opens a finished download with the system/Prism file opener.
     fun onOpenDownloadedFile(localUri: String, fileName: String) { onOpenDownloads() }
     fun onDismiss(id: String) {
         PetalLiveActionBus.dismiss(id)
@@ -207,7 +207,7 @@ object PetalLiveActionBus {
         albumArt: Bitmap?
     ) {
         val cleanTitle = if (!title.isNullOrBlank()) title else "Web Media"
-        val cleanArtist = if (!artist.isNullOrBlank()) artist else "Petal Browser"
+        val cleanArtist = if (!artist.isNullOrBlank()) artist else "Prism Browser"
 
         val mediaAction = LiveActionItem.Media(
             title = cleanTitle,
@@ -266,7 +266,7 @@ object PetalLiveActionBus {
             destination = destination
         )
         promoteOrUpdate(achievement)
-        // Auto-dismiss transient achievement from Petal NowBar after 8 seconds
+        // Auto-dismiss transient achievement from Prism NowBar after 8 seconds
         scope.launch {
             delay(8_000L)
             dismiss(achievement.id)
@@ -287,7 +287,7 @@ object PetalLiveActionBus {
             isUpdate = isUpdate
         )
         promoteOrUpdate(cred)
-        // Auto-dismiss credential alert from Petal NowBar after 6 seconds
+        // Auto-dismiss credential alert from Prism NowBar after 6 seconds
         scope.launch {
             delay(6_000L)
             dismiss(cred.id)

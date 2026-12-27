@@ -6,7 +6,7 @@ import com.petal.browser.ui.components.PetalSnackbarDispatcher
 import com.petal.browser.ui.components.PetalSnackbarType
 
 /**
- * Petal's single source of truth for transient popup messages.
+ * Prism's single source of truth for transient popup messages.
  * All messages dispatch directly through PetalSnackbarDispatcher to be displayed
  * via the Material 3 Expressive PetalSnackbar component.
  */

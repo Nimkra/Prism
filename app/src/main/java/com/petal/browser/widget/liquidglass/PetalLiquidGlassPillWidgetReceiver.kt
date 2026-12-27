@@ -4,7 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.os.Bundle
 
-// Compact Petal Search Pill (Liquid Glass) widget provider. Logic lives in [PetalLiquidGlassWidgetBinder].
+// Compact Prism Search Pill (Liquid Glass) widget provider. Logic lives in [PetalLiquidGlassWidgetBinder].
 class PetalLiquidGlassPillWidgetReceiver : android.appwidget.AppWidgetProvider() {
 
     override fun onEnabled(context: Context) {

@@ -1,6 +1,6 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  *
  * Hardware-accelerated liquid displacement ripple effect using AGSL
  * (RuntimeShader and RenderEffect) for action confirmations and unlock feedback.

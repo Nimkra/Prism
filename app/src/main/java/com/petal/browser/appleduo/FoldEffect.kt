@@ -1,6 +1,6 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  *
  * Jetpack Compose modifier applying the Apple Duo fold frosted glass effect.
  */

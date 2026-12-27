@@ -9,7 +9,7 @@ import android.view.Display
 import android.view.RoundedCorner
 import android.view.View
 
-// Reads physical screen geometry — the front-camera cutout and rounded corners — from a live View or DisplayManager. Adapted from expressive-cutout for Petal.
+// Reads physical screen geometry — the front-camera cutout and rounded corners — from a live View or DisplayManager. Adapted from expressive-cutout for Prism.
 object CutoutMetrics {
 
     // The centre of the device's camera cutout in [view]'s pixel coordinates, or null when the device has no cutout.

@@ -4,7 +4,7 @@
  * Allows users to easily switch between profiles (Personal, Work, School, etc.),
  * view avatar status, edit names/colors, or add new profiles.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.components
@@ -252,20 +252,6 @@ fun PetalProfileSwitchSheet(
 
                 Spacer(Modifier.height(16.dp))
 
-                // Add Profile Button
-                com.petal.browser.ui.containment.PetalSheetPill(
-                    text = stringResource(R.string.ui_add_new_profile),
-                    icon = Icons.Rounded.Add,
-                    tone = com.petal.browser.ui.containment.PetalSheetTone.Primary,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = {
-                        isCreatingNew = true
-                        newProfileName = "Profile ${profiles.size + 1}"
-                        pendingCropImageUri = null
-                        pendingCustomAvatarUri = null
-                        pendingAvatarTargetProfileId = null
-                    }
-                )
             } else {
                 // Create New Profile Form
                 Column(

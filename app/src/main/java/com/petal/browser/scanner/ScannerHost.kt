@@ -101,7 +101,7 @@ enum class CameraErrorState {
     BIND_FAILED
 }
 
-// Universal Scanner Host Composable for Petal Browser. Powers PetalScannerActivity, PetalLensBottomSheet, Quick Settings scanner tile, and Quick Tools.
+// Universal Scanner Host Composable for Prism Browser. Powers PetalScannerActivity, PetalLensBottomSheet, Quick Settings scanner tile, and Quick Tools.
 @Composable
 fun ScannerHost(
     onDismiss: () -> Unit,
@@ -625,7 +625,7 @@ fun ScannerHost(
                                 Text(
                                     text = when {
                                         isPermanentlyDenied -> "Camera access was permanently disabled. Please allow camera permissions in App Settings to scan codes."
-                                        !hasCameraPermission -> "Petal Browser requires camera access to scan QR codes and barcodes."
+                                        !hasCameraPermission -> "Prism Browser requires camera access to scan QR codes and barcodes."
                                         cameraError == CameraErrorState.CAMERA_IN_USE -> "The camera is currently in use by another application. Please close other camera apps and retry."
                                         else -> "Failed to initialize the camera hardware."
                                     },

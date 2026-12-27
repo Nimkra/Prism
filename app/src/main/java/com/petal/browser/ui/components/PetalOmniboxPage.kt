@@ -516,7 +516,7 @@ fun PetalOmniboxPage(
     }
 
     var currentEngineIndexStr by remember {
-        mutableStateOf(sp.getString("sp_search_engine", "0") ?: "0")
+        mutableStateOf(sp.getString("sp_search_engine", "1") ?: "1")
     }
     val showEngineSelector = remember {
         sp.getBoolean("sp_show_search_engine_selector_in_omnibox", true)
@@ -623,37 +623,11 @@ fun PetalOmniboxPage(
     // Debounced search query handler with solid long multi-word query support
     LaunchedEffect(queryState.text, removedSuggestions, isIncognito, currentEngineIndexStr) {
         val currentText = queryState.text.trim()
-        val savedQueries = getSavedSearchHistory()
+        val savedQueries = emptyList<String>()
         if (currentText.isEmpty()) {
-            // Firefox-style: Recent Searches (MRU, exact order) come first, then
-            // Browsing History entries below — two visually separated groups.
-            val recentSearchItems = savedQueries
-                .filter { !removedSuggestions.contains(it) }
-                .take(5)
-                .map { OmniboxSuggestion(it, isHistory = true, source = SuggestionSource.RECENT_SEARCH) }
-
-            val recentSearchSet = recentSearchItems.map { it.query.lowercase() }.toSet()
-            val browsingHistoryItems = localHistoryList
-                .filter { rec ->
-                    val query = rec.title.ifBlank { rec.url }
-                    !removedSuggestions.contains(query) &&
-                    !removedSuggestions.contains(rec.url) &&
-                    !recentSearchSet.contains(query.lowercase()) &&
-                    !recentSearchSet.contains(rec.url.lowercase())
-                }
-                .take(8 - recentSearchItems.size)
-                .map { rec ->
-                    OmniboxSuggestion(
-                        query = rec.title.ifBlank { rec.url },
-                        isHistory = true,
-                        source = SuggestionSource.BROWSING_HISTORY,
-                        targetUrl = rec.url
-                    )
-                }
-
             com.petal.browser.motion.MotionGate.postAfterTransition {
                 if (queryState.text.trim().isNotEmpty()) return@postAfterTransition
-                suggestions = recentSearchItems + browsingHistoryItems
+                suggestions = emptyList()
             }
         } else {
             val queryTokens = currentText.lowercase().split("\\s+".toRegex()).filter { it.isNotBlank() }
@@ -733,7 +707,7 @@ fun PetalOmniboxPage(
                 } else null
             )
 
-            val liveSuggestionsEnabled = sp.getBoolean("sp_enable_live_suggestions", true)
+            val liveSuggestionsEnabled = sp.getBoolean("sp_enable_live_suggestions", false)
             val privateSuggestionsEnabled = sp.getBoolean("sp_search_suggestions_private", false)
             val shouldFetchRemote = liveSuggestionsEnabled && (!isIncognito || privateSuggestionsEnabled) && !isDirectUrl
 
@@ -947,27 +921,6 @@ fun PetalOmniboxPage(
                                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
-                                        } else {
-                                            IconButton(onClick = {
-                                                com.petal.browser.lens.PetalLensBridge.showPetalScannerDirectly(activity)
-                                            }) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.CenterFocusWeak,
-                                                    contentDescription = stringResource(R.string.ui_petal_qr_scanner),
-                                                    tint = MaterialTheme.colorScheme.primary
-                                                )
-                                            }
-                                            IconButton(onClick = {
-                                                PetalVoiceSearchBridge.showVoiceSearchSheet(activity) { result ->
-                                                    if (result.isNotBlank()) submitSearch(result.trim(), saveToHistory = true)
-                                                }
-                                            }) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.Mic,
-                                                    contentDescription = stringResource(R.string.ui_voice_search),
-                                                    tint = MaterialTheme.colorScheme.primary
-                                                )
-                                            }
                                         }
                                     }
                                 },
@@ -1145,7 +1098,7 @@ fun PetalOmniboxPage(
 
                         // Smart Paste & Search Action Pill (Detects URLs and text queries from clipboard when query is empty)
                         androidx.compose.animation.AnimatedVisibility(
-                            visible = clipboardText != null && queryState.text.isEmpty(),
+                            visible = false,
                             enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
                             exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()
                         ) {
@@ -1339,7 +1292,8 @@ fun PetalOmniboxPage(
                         }
 
                         // Suggestions List - fills the remaining space above the keyboard with Material 3 Expressive containment
-                        if (suggestions.isNotEmpty()) {
+                        val nonEngineSuggestions = suggestions.filter { it.source != SuggestionSource.SEARCH_ENGINE }
+                        if (false) {
                             val heroShape = com.petal.browser.ui.containment.PetalContainmentShapes.Hero
                             Surface(
                                 shape = heroShape,
@@ -1355,18 +1309,11 @@ fun PetalOmniboxPage(
                                         .fillMaxWidth()
                                         .padding(vertical = 4.dp)
                                 ) {
-                                    Text(
-                                        text = stringResource(R.string.ui_search_suggestions),
-                                        style = PetalText.sectionHeader,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
-                                    )
-
                                     // Build a flat list interleaving section header entries and suggestion row entries.
                                     // Grouped by source with strictly unique composite index keys to prevent Compose collision crashes.
-                                    val listEntries = remember(suggestions) {
+                                    val listEntries = remember(nonEngineSuggestions) {
                                         buildList {
-                                            val grouped = suggestions.groupBy { it.source }
+                                            val grouped = nonEngineSuggestions.groupBy { it.source }
                                             var globalIndex = 0
                                             grouped.forEach { (source, items) ->
                                                 add("header_${source.name}_${globalIndex++}" to OmniboxListEntry.Header(source))

@@ -111,7 +111,7 @@ data class FontAxes(
 }
 
 enum class GSFlexPreset(val label: String) {
-    PETAL_SIGNATURE("Petal Signature"),
+    PETAL_SIGNATURE("Prism Signature"),
     NEO("Neo"),
     COMPACT("Impact"),
     AIRY("Airy"),

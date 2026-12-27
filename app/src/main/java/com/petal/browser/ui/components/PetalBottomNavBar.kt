@@ -1,6 +1,6 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -282,7 +282,6 @@ fun PetalBottomNavBar(
     // AI lives on the home page only; the Search button is for every other page (unless hidden).
     val onHomePage = selectedTab == PetalNavTab.HOME || selectedTab == PetalNavTab.AI
     val searchAllowed = showSearch && !onHomePage && navSearchStyle != NavSearchButtonStyle.HIDDEN
-    val aiShift = if (onHomePage) 1 else 0
     val ambientGlassSource = com.petal.browser.ui.glass.LocalPetalGlassSource.current
     val resolvedGlassSource = if (isHomeTab || isPreview) null else (glassSource ?: ambientGlassSource ?: (context as? android.app.Activity)?.findViewById<android.view.View>(com.petal.browser.R.id.gecko_engine_content))
 
@@ -349,7 +348,7 @@ fun PetalBottomNavBar(
         PetalNewTabOrigin.mark(bounds, if (bounds != null) bounds.height / 2f else 24f)
     }
     val tabsDescription = stringResource(R.string.bar_tabs_count, tabCount)
-    val items = navOrder(onHomePage, centerSearch).map { tab ->
+    val items = navOrder(false, centerSearch).map { tab ->
         val label = when (tab) {
             PetalNavTab.HOME -> stringResource(R.string.bar_home)
             PetalNavTab.AI -> stringResource(R.string.bar_ai)
@@ -415,9 +414,9 @@ fun PetalBottomNavBar(
                 }
                 .fillMaxWidth()
                 .then(if (!isPreview) Modifier.navigationBarsPadding() else Modifier)
-                .padding(bottom = if (isPreview) 6.dp else 10.dp, start = 8.dp, end = 8.dp),
+                .padding(bottom = if (isPreview) 6.dp else 8.dp, start = 10.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Box(
                 modifier = Modifier

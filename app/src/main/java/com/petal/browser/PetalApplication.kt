@@ -22,7 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-// Custom Application class for Petal Browser written in Kotlin. Initializes predictive junctions and Gecko runtime during early app process launch.
+// Custom Application class for Prism Browser written in Kotlin. Initializes predictive junctions and Gecko runtime during early app process launch.
 @HiltAndroidApp
 class PetalApplication : Application(), androidx.work.Configuration.Provider {
 
@@ -140,7 +140,7 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
                 // shared Gecko runtime. PetalEngineStore owns the BrowserStore and
                 // AutoSave lifecycle; touching it here makes state persistence
                 // available before the first tab is materialized, while retaining
-                // the existing Petal tab/session UI as the source of truth.
+                // the existing Prism tab/session UI as the source of truth.
                 try {
                     com.petal.browser.engine.gecko.PetalEngineStore.getSessionStorage(this@PetalApplication)
                     // Fenix's three triggers (30 s foreground timer, background, tab/load changes).
@@ -156,7 +156,11 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
                 PreferenceManager.getDefaultSharedPreferences(this)
             )
             TabThumbnailCache.initDiskCache(this)
-            com.petal.browser.appleduo.AppleDuoManager.init(this)
+            // AppleDuo/fold motion is only needed by supported/foldable hardware.
+            if ((resources.configuration.screenLayout and android.content.res.Configuration.SCREENLAYOUT_SIZE_MASK) >=
+                android.content.res.Configuration.SCREENLAYOUT_SIZE_LARGE) {
+                com.petal.browser.appleduo.AppleDuoManager.init(this)
+            }
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     com.petal.browser.compose.tabs.PetalWorkspaceManager.migrateWorkspaceChipsVisibility(this@PetalApplication)
@@ -184,14 +188,6 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
         // If Liquid Glass widgets are enabled but the wallpaper copy is missing (fresh install, or the
         // file was cleared), extract the current system wallpaper now so placed widgets can render
         // their glass on first compose, without requiring the user to open the aligner first.
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                com.petal.browser.widget.liquidglass.PetalWallpaperBlurHelper.rebakeAllFromWallpaper(this@PetalApplication)
-            } catch (t: Throwable) {
-                Log.w(TAG, "Liquid glass cold-start rebake skipped", t)
-            }
-        }
-
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
                 if (activity is com.petal.browser.activity.MainActivity) {

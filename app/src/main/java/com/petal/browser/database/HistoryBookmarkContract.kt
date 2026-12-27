@@ -1,9 +1,9 @@
 package com.petal.browser.database
 
 /**
- * SQLite database contract for Petal Browser.
+ * SQLite database contract for Prism Browser.
  * Defines table names, column names, and SQL schema strings for bookmarks, history, and domain profiles.
- * Modernized from legacy Petal Browser RecordUnit.
+ * Modernized from legacy Prism Browser RecordUnit.
  */
 open class HistoryBookmarkContract {
     companion object {

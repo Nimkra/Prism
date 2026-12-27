@@ -14,7 +14,7 @@ import java.lang.reflect.Method
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Makes Mozilla's download service show Petal's live notification instead of its own plain one,
+ * Makes Mozilla's download service show Prism's live notification instead of its own plain one,
  * so each download has exactly ONE notification (the "hide the original" rule).
  *
  * How: [PetalNotificationChannelOptimizer] already sits in front of the system notification

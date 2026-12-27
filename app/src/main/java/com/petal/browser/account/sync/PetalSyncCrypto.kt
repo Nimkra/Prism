@@ -39,17 +39,17 @@ object PetalSyncCrypto {
         return MAGIC + salt + iv + cipher.doFinal(plain)
     }
 
-    // Cheap check that [blob] looks like a Petal sync file (right header and a plausible size).
+    // Cheap check that [blob] looks like a Prism sync file (right header and a plausible size).
     fun isPetalFile(blob: ByteArray): Boolean =
         blob.size > MAGIC.size + SALT_LEN + IV_LEN + 16 && blob.copyOfRange(0, MAGIC.size).contentEquals(MAGIC)
 
     /**
      * @return the plaintext, or null when the passphrase is wrong or the data was tampered with.
-     * @throws IllegalArgumentException when the bytes are not a Petal sync file at all.
+     * @throws IllegalArgumentException when the bytes are not a Prism sync file at all.
      */
     fun decrypt(blob: ByteArray, passphrase: CharArray): ByteArray? {
         require(blob.size > MAGIC.size + SALT_LEN + IV_LEN + 16 && blob.copyOfRange(0, MAGIC.size).contentEquals(MAGIC)) {
-            "Not a Petal sync file"
+            "Not a Prism sync file"
         }
         val salt = blob.copyOfRange(MAGIC.size, MAGIC.size + SALT_LEN)
         val iv = blob.copyOfRange(MAGIC.size + SALT_LEN, MAGIC.size + SALT_LEN + IV_LEN)

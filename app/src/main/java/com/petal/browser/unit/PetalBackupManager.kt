@@ -281,7 +281,7 @@ object PetalBackupManager {
             container.put("values", valuesObj)
             container.put("types", typesObj)
         } catch (e: Exception) {
-            Log.e("Petal", "serializePreferences error", e)
+            Log.e("Prism", "serializePreferences error", e)
         }
         return container
     }
@@ -357,7 +357,7 @@ object PetalBackupManager {
             }
             editor.apply()
         } catch (e: Exception) {
-            Log.e("Petal", "restorePreferencesFromJsonObject error", e)
+            Log.e("Prism", "restorePreferencesFromJsonObject error", e)
         }
     }
 
@@ -397,7 +397,7 @@ object PetalBackupManager {
                     }
                     backupJson.put("bookmarks", bookmarksArray)
                 } catch (e: Exception) {
-                    Log.e("Petal", "Error extracting bookmarks for JSON backup", e)
+                    Log.e("Prism", "Error extracting bookmarks for JSON backup", e)
                 }
             }
 
@@ -418,7 +418,7 @@ object PetalBackupManager {
                     }
                     backupJson.put("history", historyArray)
                 } catch (e: Exception) {
-                    Log.e("Petal", "Error extracting history for JSON backup", e)
+                    Log.e("Prism", "Error extracting history for JSON backup", e)
                 }
             }
 
@@ -440,7 +440,7 @@ object PetalBackupManager {
                     }
                     backupJson.put("start_sites", startArray)
                 } catch (e: Exception) {
-                    Log.e("Petal", "Error extracting start sites for JSON backup", e)
+                    Log.e("Prism", "Error extracting start sites for JSON backup", e)
                 }
             }
 
@@ -451,7 +451,7 @@ object PetalBackupManager {
                         backupJson.put("tab_sessions", sessionJson)
                     }
                 } catch (e: Exception) {
-                    Log.e("Petal", "Error extracting tab sessions for JSON backup", e)
+                    Log.e("Prism", "Error extracting tab sessions for JSON backup", e)
                 }
             }
 
@@ -482,7 +482,7 @@ object PetalBackupManager {
                     }
                     backupJson.put("protected_sites", protectArray)
                 } catch (e: Exception) {
-                    Log.e("Petal", "Error extracting saved sites for JSON backup", e)
+                    Log.e("Prism", "Error extracting saved sites for JSON backup", e)
                 }
             }
 
@@ -500,24 +500,24 @@ object PetalBackupManager {
                                 customPrefsObj.put(prefName, serializePreferences(customSp))
                             }
                         } catch (ex: Exception) {
-                            Log.w("Petal", "Failed to backup SharedPreferences namespace: $prefName", ex)
+                            Log.w("Prism", "Failed to backup SharedPreferences namespace: $prefName", ex)
                         }
                     }
                     if (customPrefsObj.length() > 0) {
                         backupJson.put("custom_preferences", customPrefsObj)
                     }
                 } catch (e: Exception) {
-                    Log.e("Petal", "Error extracting settings for JSON backup", e)
+                    Log.e("Prism", "Error extracting settings for JSON backup", e)
                 }
                 try {
                     val filesObj = collectBackupFiles(context)
                     if (filesObj.length() > 0) backupJson.put("files", filesObj)
                 } catch (e: Exception) {
-                    Log.e("Petal", "Error extracting files for JSON backup", e)
+                    Log.e("Prism", "Error extracting files for JSON backup", e)
                 }
             }
         } catch (e: Exception) {
-            Log.e("Petal", "buildBackupJson failed", e)
+            Log.e("Prism", "buildBackupJson failed", e)
         }
         return backupJson
     }
@@ -587,7 +587,7 @@ object PetalBackupManager {
                             directWriteSuccess = true
                         }
                     } catch (writeEx: Throwable) {
-                        Log.w("Petal", "Direct Downloads folder write failed, falling back to MediaStore or app directory: " + writeEx.message)
+                        Log.w("Prism", "Direct Downloads folder write failed, falling back to MediaStore or app directory: " + writeEx.message)
                         directWriteSuccess = false
                     }
                 }
@@ -608,7 +608,7 @@ object PetalBackupManager {
                             }
                         }
                     } catch (msEx: Throwable) {
-                        Log.w("Petal", "MediaStore Downloads write failed: " + msEx.message)
+                        Log.w("Prism", "MediaStore Downloads write failed: " + msEx.message)
                     }
                 }
 
@@ -630,7 +630,7 @@ object PetalBackupManager {
                     com.petal.browser.live.PetalLiveActionBus.postBackupResult(true, "Saved to Downloads: $fileName")
                 }
             } catch (e: Exception) {
-                Log.e("Petal", "backupToDownloadManager error", e)
+                Log.e("Prism", "backupToDownloadManager error", e)
                 handler.post {
                     PetalToast.show(context, "Backup failed: ${e.message}")
                     com.petal.browser.live.PetalLiveActionBus.postBackupResult(false, e.message ?: "Unknown error")
@@ -699,14 +699,14 @@ object PetalBackupManager {
                 finalStream.use { stream ->
                     val backupJson = buildBackupJson(context, backupBookmarks, backupHistory, backupStartSites, backupTabSessions, backupSavedSites, backupSettings)
                     val dataBytes = backupJson.toString(2).toByteArray(StandardCharsets.UTF_8)
-                    Log.i("Petal", "Writing backup payload: ${dataBytes.size} bytes to URI: $uri")
+                    Log.i("Prism", "Writing backup payload: ${dataBytes.size} bytes to URI: $uri")
 
                     BufferedOutputStream(stream, 65536).use { bos ->
                         bos.write(dataBytes)
                         bos.flush()
                     }
 
-                    Log.i("Petal", "Backup written successfully (${dataBytes.size} bytes)")
+                    Log.i("Prism", "Backup written successfully (${dataBytes.size} bytes)")
                     handler.post {
                         PetalToast.show(
                             context,
@@ -716,7 +716,7 @@ object PetalBackupManager {
                     }
                 }
             } catch (e: Exception) {
-                Log.e("Petal", "backupToUri error", e)
+                Log.e("Prism", "backupToUri error", e)
                 handler.post {
                     PetalToast.show(context, "Backup failed: ${e.message}")
                     com.petal.browser.live.PetalLiveActionBus.postBackupResult(false, e.message ?: "Unknown error")
@@ -781,7 +781,7 @@ object PetalBackupManager {
                 target.writeBytes(bytes)
                 n++
             } catch (e: Exception) {
-                Log.w("Petal", "Skipped restoring file $rel", e)
+                Log.w("Prism", "Skipped restoring file $rel", e)
             }
         }
         return n
@@ -874,7 +874,7 @@ object PetalBackupManager {
                             repo.setBookmarkReadingList(url, true)
                         }
                     }
-                } catch (e: Exception) { Log.e("Petal", "restore bookmarks", e); problems.add("bookmarks") }
+                } catch (e: Exception) { Log.e("Prism", "restore bookmarks", e); problems.add("bookmarks") }
             }
 
             if (restoreHistory) backupJson.optJSONArray("history")?.let { arr ->
@@ -896,7 +896,7 @@ object PetalBackupManager {
                             historyAdded++
                         }
                     }
-                } catch (e: Exception) { Log.e("Petal", "restore history", e); problems.add("history") }
+                } catch (e: Exception) { Log.e("Prism", "restore history", e); problems.add("history") }
             }
 
             if (restoreStartSites) backupJson.optJSONArray("start_sites")?.let { arr ->
@@ -913,7 +913,7 @@ object PetalBackupManager {
                         repo.addStartSite(rec)
                         startAdded++
                     }
-                } catch (e: Exception) { Log.e("Petal", "restore start sites", e); problems.add("home shortcuts") }
+                } catch (e: Exception) { Log.e("Prism", "restore start sites", e); problems.add("home shortcuts") }
             }
 
             if (restoreSavedSites) {
@@ -924,7 +924,7 @@ object PetalBackupManager {
                             val d = arr.optString(i, "")
                             if (d.isNotEmpty() && !repo.checkDomain(d, table)) { repo.addDomain(d, table); sitesAdded++ }
                         }
-                    } catch (e: Exception) { Log.e("Petal", "restore $key", e); problems.add(key) }
+                    } catch (e: Exception) { Log.e("Prism", "restore $key", e); problems.add(key) }
                 }
                 domains("saved_sites", HistoryBookmarkContract.TABLE_STANDARD)
                 domains("trusted_sites", HistoryBookmarkContract.TABLE_TRUSTED)
@@ -946,7 +946,7 @@ object PetalBackupManager {
                     PetalSessionRestoreManager.importSessionFromBackup(context, json)
                     tabsRestored = true
                 }
-            } catch (e: Exception) { Log.e("Petal", "restore tabs", e); problems.add("tabs") }
+            } catch (e: Exception) { Log.e("Prism", "restore tabs", e); problems.add("tabs") }
         }
 
         if (restoreSettings) {
@@ -969,7 +969,7 @@ object PetalBackupManager {
                         prefsFiles++
                     }
                 }
-            } catch (e: Exception) { Log.e("Petal", "restore settings", e); problems.add("settings") }
+            } catch (e: Exception) { Log.e("Prism", "restore settings", e); problems.add("settings") }
         }
 
         val parts = ArrayList<String>()
@@ -981,7 +981,7 @@ object PetalBackupManager {
         if (restoreSettings) parts.add("settings" + if (filesRestored > 0) " + $filesRestored files" else "")
         val head = "Restored: " + parts.joinToString(", ")
         val tail = if (problems.isEmpty()) "" else " (could not restore: ${problems.joinToString()})"
-        val hint = if (restoreSettings && prefsFiles > 0) ". Restart Petal to apply all settings." else "."
+        val hint = if (restoreSettings && prefsFiles > 0) ". Restart Prism to apply all settings." else "."
         return head + tail + hint
     }
 
@@ -1059,7 +1059,7 @@ object PetalBackupManager {
                     }
                 }
             } catch (e: Exception) {
-                Log.e("Petal", "restoreFromUri error", e)
+                Log.e("Prism", "restoreFromUri error", e)
                 handler.post {
                     PetalToast.show(context, "Restore failed: ${e.message}")
                     com.petal.browser.live.PetalLiveActionBus.postBackupResult(false, e.message ?: "Unknown error", null, "Restore failed")
@@ -1140,7 +1140,7 @@ object PetalBackupManager {
                     }
                 }
             } catch (e: Exception) {
-                Log.e("Petal", "restoreFromJson error", e)
+                Log.e("Prism", "restoreFromJson error", e)
                 handler.post {
                     PetalToast.show(context, "Restore failed: ${e.message}")
                 }
@@ -1257,7 +1257,7 @@ object PetalBackupManager {
                             customPrefsObj.put(prefName, serializePreferences(customSp))
                         }
                     } catch (ex: Exception) {
-                        Log.w("Petal", "Failed to backup custom pref namespace in auto backup: $prefName", ex)
+                        Log.w("Prism", "Failed to backup custom pref namespace in auto backup: $prefName", ex)
                     }
                 }
                 if (customPrefsObj.length() > 0) {
@@ -1275,9 +1275,9 @@ object PetalBackupManager {
                         fos.fd.sync()
                     } catch (ignored: Exception) {}
                 }
-                Log.i("Petal", "Automatic downgrade protection backup saved: ${jsonFile.absolutePath}")
+                Log.i("Prism", "Automatic downgrade protection backup saved: ${jsonFile.absolutePath}")
             } catch (e: Exception) {
-                Log.e("Petal", "Failed to save automatic version snapshot: ${e.message}")
+                Log.e("Prism", "Failed to save automatic version snapshot: ${e.message}")
             }
         }
     }

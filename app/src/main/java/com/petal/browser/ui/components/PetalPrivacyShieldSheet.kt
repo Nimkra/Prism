@@ -1,6 +1,6 @@
 /*
  * PetalPrivacyShieldSheet.kt
- * Material 3 Expressive Privacy & Tracker Shield HUD bottom sheet for Petal Browser.
+ * Material 3 Expressive Privacy & Tracker Shield HUD bottom sheet for Prism Browser.
  * Hosted in PetalRootApp via PetalSheet and backed by official Mozilla
  * Android Components APIs (TrackingProtectionUseCases, SecurityInfo,
  * BrowserIcons, ContentBlocking database, and SitePermissions).

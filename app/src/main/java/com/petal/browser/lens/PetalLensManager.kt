@@ -6,7 +6,7 @@ import androidx.core.content.FileProvider
 import java.io.File
 import java.io.FileOutputStream
 
-// Petal Lens Manager Provides file handling for camera capture and sharable image caching.
+// Prism Lens Manager Provides file handling for camera capture and sharable image caching.
 object PetalLensManager {
 
     // Prepares an image URI so that external apps or sub-components have guaranteed read access via our FileProvider.

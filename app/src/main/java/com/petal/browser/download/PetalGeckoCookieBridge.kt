@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * PetalGeckoCookieBridge
- * Authoritative cookie provider for Petal downloads, media extractors, yt-dlp,
+ * Authoritative cookie provider for Prism downloads, media extractors, yt-dlp,
  * and external managers.
  *
  * Problem Solved:

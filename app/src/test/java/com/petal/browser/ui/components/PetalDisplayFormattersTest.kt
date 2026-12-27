@@ -1,6 +1,6 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.components
@@ -18,7 +18,7 @@ class PetalDisplayFormattersTest {
         assertTrue(looksLikeFileName("archive-build.tar.gz"))
         assertFalse(looksLikeFileName("github.com"))
         assertFalse(looksLikeFileName("objects.githubusercontent.com"))
-        assertFalse(looksLikeFileName("Download Petal Browser v4.9 Release Notes"))
+        assertFalse(looksLikeFileName("Download Prism Browser v4.9 Release Notes"))
     }
 
     @Test

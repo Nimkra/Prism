@@ -1,10 +1,10 @@
 /*
  * SafeLockerManager.kt
- * Biometric Safe Locker Manager for Petal Browser.
+ * Biometric Safe Locker Manager for Prism Browser.
  * Securely stores private files in isolated app storage protected by
  * hardware-backed Biometric authentication (Fingerprint, Face, Device PIN).
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.privacy

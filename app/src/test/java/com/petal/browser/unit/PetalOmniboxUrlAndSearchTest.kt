@@ -75,7 +75,7 @@ class PetalOmniboxUrlAndSearchTest {
         assertTrue(isUrlCandidate("192.168.1.1:8080"))
         assertTrue(isUrlCandidate("10.0.0.1/admin"))
 
-        // Custom Petal, about and internal schemes
+        // Custom Prism, about and internal schemes
         assertTrue(isUrlCandidate("petal://bookmarks"))
         assertTrue(isUrlCandidate("petal://history"))
         assertTrue(isUrlCandidate("about:blank"))

@@ -23,7 +23,7 @@ data class SavedChatSession(
 )
 
 /**
- * Local persistent store for saved Petal AI chat conversations.
+ * Local persistent store for saved Prism AI chat conversations.
  *
  * Safety & Privacy:
  * - Saved strictly on explicit user request.

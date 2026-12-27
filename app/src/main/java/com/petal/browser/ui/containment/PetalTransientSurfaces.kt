@@ -114,6 +114,7 @@ fun PetalPopupMenu(
     shadowElevation: Dp = 6.dp,
     border: BorderStroke? = null,
     transformOrigin: androidx.compose.ui.graphics.TransformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f),
+    offset: androidx.compose.ui.unit.DpOffset = androidx.compose.ui.unit.DpOffset.Zero,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
@@ -137,6 +138,7 @@ fun PetalPopupMenu(
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
+        offset = offset,
         modifier = modifier
             .padding(vertical = 4.dp)
             .graphicsLayer {

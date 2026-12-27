@@ -74,7 +74,7 @@ object PetalAiSearchManager {
         val isThinking = isThinkingEnabled(context)
 
         val systemPromptBuilder = StringBuilder()
-        systemPromptBuilder.append("You are Petal AI Search, a helpful real-time AI search assistant integrated into Petal Browser.")
+        systemPromptBuilder.append("You are Prism AI Search, a helpful real-time AI search assistant integrated into Prism Browser.")
         systemPromptBuilder.append("\nProvide clear, accurate, and structured answers formatted nicely in Markdown.")
         if (personalContext.isNotBlank()) {
             systemPromptBuilder.append("\nUser Personal Context: ").append(personalContext)

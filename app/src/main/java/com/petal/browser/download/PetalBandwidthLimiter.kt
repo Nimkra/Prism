@@ -3,7 +3,7 @@ package com.petal.browser.download
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Global download speed cap (token bucket) shared by every fetch pipeline Petal runs itself:
+ * Global download speed cap (token bucket) shared by every fetch pipeline Prism runs itself:
  * the parallel range client and the HLS/DASH segment engine. 0 = unlimited.
  *
  * Burst is one second of budget. [acquire] blocks the calling worker thread (never the main

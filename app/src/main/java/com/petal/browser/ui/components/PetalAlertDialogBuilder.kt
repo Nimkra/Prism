@@ -19,7 +19,7 @@ import com.petal.browser.ui.theme.PetalViewThemeBridge
  * Drop-in replacement for [MaterialAlertDialogBuilder] used by every legacy View-system dialog.
  *
  * It keeps the AlertDialog type (so existing Java call sites compile unchanged) but renders it
- * with the Petal Material 3 Expressive language, using colours that follow the live Compose
+ * with the Prism Material 3 Expressive language, using colours that follow the live Compose
  * theme through [com.petal.browser.ui.theme.PetalViewThemeBridge]:
  *  - flat 28dp `surfaceContainerHigh` container, no border, soft scrim
  *  - primary-tinted icon, `onSurface` title, `onSurfaceVariant` message

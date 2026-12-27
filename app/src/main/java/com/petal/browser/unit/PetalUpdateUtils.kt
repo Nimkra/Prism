@@ -28,7 +28,7 @@ import java.util.Random
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-// Petal Browser Update Engine with Material 3 Expressive UI. Strictly tracks and notifies the user only when a newer update version is available.
+// Prism Browser Update Engine with Material 3 Expressive UI. Strictly tracks and notifies the user only when a newer update version is available.
 object PetalUpdateUtils {
 
     private const val TAG = "PetalUpdateUtils"
@@ -169,7 +169,7 @@ object PetalUpdateUtils {
                                 activity,
                                 PetalUpdateInfo(
                                     getAppVersion(activity),
-                                    "You are currently running the latest build of Petal Browser.",
+                                    "You are currently running the latest build of Prism Browser.",
                                     "",
                                     GITHUB_RELEASES_PAGE,
                                     false
@@ -189,7 +189,7 @@ object PetalUpdateUtils {
                             activity,
                             PetalUpdateInfo(
                                 getAppVersion(activity),
-                                "You are currently running the latest build of Petal Browser.",
+                                "You are currently running the latest build of Prism Browser.",
                                 "",
                                 GITHUB_RELEASES_PAGE,
                                 false
@@ -213,7 +213,7 @@ object PetalUpdateUtils {
                     "App Updates",
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
-                    description = "Notifications for new Petal Browser updates and releases"
+                    description = "Notifications for new Prism Browser updates and releases"
                 }
                 nm.createNotificationChannel(channel)
             }
@@ -241,7 +241,7 @@ object PetalUpdateUtils {
 
             val builder = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("Petal Browser $latestTag Available!")
+                .setContentTitle("Prism Browser $latestTag Available!")
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -294,7 +294,7 @@ object PetalUpdateUtils {
         return null
     }
 
-    // Petal versioning: 4.6, 4.7 = stable. 4.6.1, 4.7.1 (any patch number above 0) or tags with -beta / -alpha / -rc = pre-release.
+    // Prism versioning: 4.6, 4.7 = stable. 4.6.1, 4.7.1 (any patch number above 0) or tags with -beta / -alpha / -rc = pre-release.
     @JvmStatic
     fun isPreReleaseVersion(version: String?): Boolean {
         if (version.isNullOrBlank()) return false

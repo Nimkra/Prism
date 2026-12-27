@@ -1,6 +1,6 @@
 /*
  * PetalPdfViewerScreen.kt
- * Built-in native Material 3 Expressive PDF viewer & editor for Petal Browser.
+ * Built-in native Material 3 Expressive PDF viewer & editor for Prism Browser.
  * Features:
  *   • Smooth multi-page continuous vertical viewing with LazyColumn
  *   • Full Pinch-to-zoom (0.5x - 6.0x), zoom in / zoom out buttons & fit-to-width
@@ -16,7 +16,7 @@
  *   • Native Android PrintManager integration for instant direct printing / PDF export
  *   • Share sheet, document info sheet (page count, dimensions, file size, path)
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.compose.pdf
@@ -1164,7 +1164,7 @@ private fun PetalPdfViewerScreenImpl(
         )
     }
 
-    // Reading Options Sheet (Petal sheet language, M3 Expressive / Liquid Glass / background blur)
+    // Reading Options Sheet (Prism sheet language, M3 Expressive / Liquid Glass / background blur)
     if (showReadingToneDialog) {
         PdfReadingOptionsSheet(
             viewMode = viewMode,
@@ -2763,7 +2763,7 @@ private fun printPdfDocument(context: Context, uri: Uri, title: String) {
             }
         }
 
-        printManager.print("Petal PDF - $title", adapter, PrintAttributes.Builder().build())
+        printManager.print("Prism PDF - $title", adapter, PrintAttributes.Builder().build())
     } catch (e: Exception) {
         e.printStackTrace()
         PetalToast.show(context, "Unable to print: " + (e.localizedMessage ?: "Unknown error"))

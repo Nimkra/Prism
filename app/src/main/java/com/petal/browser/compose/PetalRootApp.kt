@@ -123,7 +123,7 @@ import com.petal.browser.unit.TabThumbnailCache
 
 /**
  * PetalRootApp
- * The 100% Jetpack Compose Root Application Shell for Petal Browser.
+ * The 100% Jetpack Compose Root Application Shell for Prism Browser.
  *
  * Replaces the legacy 450 KB MainActivity and provides unified back-navigation,
  * Material 3 Expressive motion curves, and Liquid Glass composition over the
@@ -146,7 +146,7 @@ fun PetalRootApp(
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val storeCanGoBack by viewModel.canGoBack.collectAsStateWithLifecycle()
     // The live tab controller knows about Gecko history the store can lag behind on (restored
-    // sessions, SPA pushState, Petal-owned GeckoSession), so it is the source of truth for Back.
+    // sessions, SPA pushState, Prism-owned GeckoSession), so it is the source of truth for Back.
     val liveTabController = (activity as? MainActivity)?.currentAlbumController
         as? com.petal.browser.browser.PetalTabViewController
     val canGoBack = storeCanGoBack || (liveTabController?.canGoBack() == true)
@@ -281,7 +281,7 @@ fun PetalRootApp(
                     }
                 }.first { it }
             }
-            switcherAlpha.animateTo(0f, tween(durationMillis = 90))
+            switcherAlpha.animateTo(0f, tween(durationMillis = 140, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)))
             switcherMounted = false
             switcherHold.snapshot = null
             switcherHold.pendingSnapshot = null
@@ -509,7 +509,7 @@ fun PetalRootApp(
     }
 
     // Single Authoritative Predictive Back Handler
-    // At the home root with nothing to close, Petal steps aside so Android plays its own back-to-launcher
+    // At the home root with nothing to close, Prism steps aside so Android plays its own back-to-launcher
     // animation (API 34+). With "double back to exit" on, the first Back is still ours (toast); once armed,
     // the second Back within 2s goes to the system. Everything observable here, so the handler re-registers.
     var exitArmed by remember { mutableStateOf(false) }
@@ -616,7 +616,7 @@ fun PetalRootApp(
                 val wasAnimatedSheet = isOmniboxOpen || isAiSheetOpen
                 if (overlayMode) {
                     // Finish the sheet's own dismiss pose before the state flips so there is no jump.
-                    // Settle with the selected style's own commit curve (spring for Petal).
+                    // Settle with the selected style's own commit curve (spring for Prism).
                     if (junctionPredictiveEnabled && poseEnabledState.value) {
                         overlayRelease = overlayBackProgress.value
                         overlayCommitting = true
@@ -1284,21 +1284,6 @@ fun PetalRootApp(
             }
 
             // Fullscreen Overlay Screens
-
-            // First-run setup. Topmost layer; only composed while the gate says so (fresh installs / replay).
-            if (activity != null) {
-                androidx.compose.runtime.LaunchedEffect(Unit) {
-                    com.petal.browser.setup.PetalSetupGate.evaluate(activity)
-                }
-                if (com.petal.browser.setup.PetalSetupGate.visible) {
-                    Box(Modifier.fillMaxSize().zIndex(100f)) {
-                        com.petal.browser.setup.PetalSetupFlow(
-                            activity = activity,
-                            onFinished = { com.petal.browser.setup.PetalSetupGate.complete(activity) }
-                        )
-                    }
-                }
-            }
 
             // Omnibox Query Page with smooth Enter/Exit Transition
             if (activity != null) {
@@ -2110,7 +2095,7 @@ fun PetalRootApp(
             )
         }
 
-        // Offer clipboard link import when Petal opens/resumes with links on the clipboard (opt-in setting).
+        // Offer clipboard link import when Prism opens/resumes with links on the clipboard (opt-in setting).
         var rootImportLinks by remember { mutableStateOf<List<com.petal.browser.download.PetalLinkImport.ImportLink>?>(null) }
         var lastAutoOfferedClipboard by remember { mutableStateOf<String?>(null) }
         val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current

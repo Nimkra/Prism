@@ -19,7 +19,7 @@ data class PageContextData(
     val timestamp: Long = System.currentTimeMillis()
 )
 
-// Manages background readable text extraction, character capping, untrusted prompt formatting, and per-tab caching for Petal AI.
+// Manages background readable text extraction, character capping, untrusted prompt formatting, and per-tab caching for Prism AI.
 object PetalAiPageContextManager {
 
     const val MAX_CHARS_CLOUD = 12000
@@ -209,7 +209,7 @@ object PetalAiPageContextManager {
         videoTranscript: String? = null,
         activeTabIsPrivate: Boolean = false
     ): String {
-        val basePrompt = "You are Petal AI, a helpful, thoughtful, and precise browser assistant."
+        val basePrompt = "You are Prism AI, a helpful, thoughtful, and precise browser assistant."
         val builder = StringBuilder(basePrompt)
 
         val hasPageContext = pageContext != null && pageContext.text.isNotBlank() && !pageContext.hasPasswordInput

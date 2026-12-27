@@ -178,7 +178,7 @@ object PetalBrowserUtils {
             } else if (sp.getBoolean("searchEngineSwitch", false) && customSearchEngine.isNotEmpty()) {
                 customSearchEngine + encodedQuery
             } else {
-                val selectedEngine = sp.getString("sp_search_engine", "0") ?: "0"
+                val selectedEngine = sp.getString("sp_search_engine", "1") ?: "1"
                 var i = 0
                 try {
                     i = selectedEngine.toInt()
@@ -239,7 +239,7 @@ object PetalBrowserUtils {
         if (customSearches.isNotEmpty() || (sp.getBoolean("searchEngineSwitch", false) && customSearchEngine.isNotEmpty())) {
             return customSearches.contains("google.") || customSearchEngine.contains("google.")
         }
-        val selectedEngine = sp.getString("sp_search_engine", "0")
+        val selectedEngine = sp.getString("sp_search_engine", "1")
         return "0" == selectedEngine
     }
 

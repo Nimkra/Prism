@@ -10,7 +10,7 @@ import android.service.quicksettings.TileService
 import androidx.preference.PreferenceManager
 
 /**
- * Base Quick Settings TileService for all Petal Browser tiles.
+ * Base Quick Settings TileService for all Prism Browser tiles.
  *
  * Implements:
  * 1. Safe intent launching across API levels (PendingIntent on API 34+, deprecated Intent below 34).

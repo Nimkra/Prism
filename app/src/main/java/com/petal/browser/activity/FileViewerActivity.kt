@@ -1,10 +1,10 @@
 /*
  * FileViewerActivity.kt
- * Standalone activity for Petal File Viewer.
+ * Standalone activity for Prism File Viewer.
  * Declared with android:label="@string/petal_file_viewer_name" so Android's
- * system chooser shows "Petal File Viewer" explicitly when opening files.
+ * system chooser shows "Prism File Viewer" explicitly when opening files.
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.activity

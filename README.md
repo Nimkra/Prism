@@ -1,338 +1,155 @@
-<div align="center">
+# Prism Browser — modifications from the upstream Petal Browser
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-m3e-dark.png">
-  <img src="docs/readme/banner-m3e-light.png" alt="Petal Browser" width="100%">
-</picture>
+Prism is a heavily customized derivative of [Petal Browser](https://github.com/shreyagarwal72/petal), an Android browser built on Firefox GeckoView and Jetpack Compose. It preserves the upstream browser engine and most core browsing features, but this fork has a different brand, privacy defaults, permission set, and simplified UI.
 
-<br><br>
+> Status: this is a development build/experimental fork. Several screens and features were removed or disabled, and runtime behavior should be verified on a clean install.
 
-<img src="docs/readme/app-icon.png" alt="Petal app icon" width="128" height="128">
+## Branding
 
-# Petal
+- Visible app name changed from **Petal** to **Prism**.
+- Launcher artwork replaced with the supplied Prism image.
+- Default and alternate launcher aliases/resources were updated toward the Prism icon.
+- Several visible resource strings and comments were renamed.
+- Internal package names, classes, resources, assets and extensions that still contain `Petal` are legacy identifiers and may not match the visible brand.
 
-**An open-source Android browser on Firefox's GeckoView engine, with a Material 3 Expressive interface.**
+## UI and navigation changes
 
-<br>
+- Removed the Petal/Prism home header in the targeted home-screen layout.
+- Removed the home greeting/tagline block.
+- Removed News/Top Stories from the home screen.
+- Removed visible AI sparkle/search controls and the AI bottom-navigation entry.
+- Removed several AI address-bar/menu/settings entry points.
+- Simplified bottom navigation spacing.
+- Simplified Tab Manager:
+  - Removed the top Tab Manager header/title and the upper Regular/Groups/Incognito/search controls.
+  - Removed pull-to-reveal Closed Tabs Vault UI.
+  - Added a split-button menu for the Incognito and Tor-route actions where implemented.
+- Simplified Settings:
+  - Removed support/development carousel and categories heading.
+  - Removed category descriptions and some header/search actions.
+- Simplified Overflow Menu:
+  - Removed top icon row.
+  - Removed New Tab/New Incognito and shield/HUD entries.
+  - Removed History and Delete Browsing Data entries.
+- Simplified Bookmarks:
+  - Solid-black background.
+  - Header removed.
+  - Reading List selector removed.
+  - Search retained; empty-state retained.
+- Simplified Downloads:
+  - Solid-black background.
+  - Header replaced with a back arrow and “Downloads” text.
+  - Paste-links/import UI removed.
+  - Sort/settings/top tab controls removed.
+- Removed startup launch splash/overlay behavior and launch ripple from the normal app-start path.
+- Changed splash themes/icons toward a static/no-animation launcher presentation.
 
-<p align="center">
-  <a href="https://play.google.com/store/apps/details?id=com.petal.browser"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-playstore.svg"><img src="docs/readme/light/btn-playstore.svg" alt="Google Play Store" width="31%"></picture></a>
-  <a href="https://github.com/shreyagarwal72/petal/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-download.svg"><img src="docs/readme/light/btn-download.svg" alt="Download APK" width="31%"></picture></a>
-  <a href="https://my-petal-browser.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-website.svg"><img src="docs/readme/light/btn-website.svg" alt="Petal Website" width="31%"></picture></a>
-  <br>
-  <a href="https://t.me/championworkspace"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-telegram.svg"><img src="docs/readme/light/btn-telegram.svg" alt="Telegram Channel" width="31%"></picture></a>
-  <a href="https://github.com/shreyagarwal72/petal/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-issues.svg"><img src="docs/readme/light/btn-issues.svg" alt="Report an Issue" width="31%"></picture></a>
-  <a href="#more-downloads"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-more-downloads.svg"><img src="docs/readme/light/btn-more-downloads.svg" alt="More downloads" width="31%"></picture></a>
-</p>
+## Search and browsing behavior
 
-<p align="center">
-  <img src="docs/readme/m3-badges/android.svg" alt="Android 8.0+" height="30">
-  <a href="https://kotlinlang.org/"><img src="docs/readme/m3-badges/kotlin.svg" alt="Kotlin and Jetpack Compose" height="30"></a>
-  <a href="LICENSE.md"><img src="docs/readme/m3-badges/licencegplv3.svg" alt="GPL-3.0 licence" height="30"></a>
-  <br>
-  <a href="https://mozilla.github.io/geckoview/"><img src="docs/readme/m3-badges/geckoview.svg" alt="GeckoView 161" height="30"></a>
-  <a href="https://m3.material.io/"><img src="docs/readme/m3-badges/m3e.svg" alt="Material 3 Expressive" height="30"></a>
-  <a href="https://addons.mozilla.org/android/"><img src="docs/readme/m3-badges/addons.svg" alt="Firefox add-ons ready" height="30"></a>
-  <br>
-  <a href="https://github.com/shreyagarwal72/petal/pulls"><img src="docs/readme/m3-badges/prs.svg" alt="Pull requests welcome" height="30"></a>
-</p>
+- DuckDuckGo is the source default in the modified preference fallbacks.
+- Live/remote search suggestions default to off.
+- Search-suggestion UI and related engine-suggestion presentation are removed/disabled in targeted omnibox code.
+- Clipboard-paste action and browsing-history/recent-search sections were removed or disabled from the targeted omnibox surface.
+- Automatic home shortcuts synthesized from browsing history/top-visited sites were removed.
+- Searches/pages are no longer used to synthesize home-screen shortcuts in this pass.
 
-<br>
+## Privacy and security defaults
 
-[Docs](https://my-petal-browser.vercel.app/docs) · [Changelog](CHANGELOG.md) · [Features](#features) · [Screenshots](#screenshots) · [Quick Facts](#quick-facts) · [Permissions](#permissions) · [Build](#building) · [FAQ](FAQs.md)
+The development fork includes a strict/default-hardened privacy configuration:
 
-</div>
+- Strict privacy profile default.
+- Ad/tracker blocking enabled.
+- Strict Enhanced Tracking Protection.
+- Third-party cookie blocking and Total Cookie Protection/session partitioning enabled.
+- Fingerprinting protection enabled.
+- Canvas letterboxing enabled.
+- Bounce-tracking protection enabled.
+- Referrer trimming and query stripping.
+- GPC/DNT enabled.
+- WebRTC protection enabled.
+- HTTPS-only enabled in strict-profile defaults.
+- RFP/resist-fingerprinting preferences and hardware/sensor API restrictions.
+- Tracking/cryptomining protections.
+- Live remote search suggestions disabled.
+- WebGL disabled in strict/reset defaults.
+- DRM and login autofill disabled in recommended/reset defaults.
+- Shortcut/favicon fetching disabled in recommended/reset defaults.
+- Clear-on-exit enabled in recommended/reset defaults.
+- Private DNS remains off by default.
+- Tor/Orbot route remains off by default.
 
-<br>
+These are preferences and application code, not a guarantee of anonymity or of every preference being supported/applied by the installed GeckoView build.
 
-Petal is an open-source Android browser built on Mozilla's GeckoView engine and Mozilla Android Components, not the system WebView. Pages render like Firefox, Firefox add-ons work, and a built-in blocker cancels ad and tracker requests before they load. The interface is 100% Kotlin and Jetpack Compose in Material 3 Expressive.
+## Tor/Orbot
 
-**Latest release: v4.8.0** · GeckoView 159.0 · Android Components 159.0.1 · [Changelog](CHANGELOG.md)
+- An optional local SOCKS/Orbot route was added to settings/tab surfaces.
+- Tor routing is disabled by default.
+- This is an external proxy route, not a bundled Tor transport and not equivalent to Tor Browser anonymity/isolation.
+- Requires an external Tor SOCKS provider and runtime validation.
 
-<br>
+## Permissions
 
-<p align="center">
-  <a href="https://youtu.be/QGAt-E2j6y8">
-    <img src="docs/readme/showcase-preview.gif" alt="Petal Material 3 Expressive showcase (click to watch the full video)" width="100%">
-  </a>
-  <br>
-  <sub><a href="https://youtu.be/QGAt-E2j6y8">▶ Watch the full video</a></sub>
-</p>
+The manifest was narrowed compared with upstream. This build removes declarations for:
 
-<br>
+- Camera
+- Microphone/record audio and modify-audio settings
+- Fine/coarse location
+- System-alert overlay
+- Broad external-storage/all-files access
+- Wi-Fi/Bluetooth
+- Battery optimization override
+- Samsung Internet blocker permission
 
-<a id="more-downloads"></a>
+Browser-essential permissions retained include network access, notifications and selected download/media/biometric/update-related permissions.
 
-### More downloads
+Camera/lens, voice search, geolocation and all-files workflows may be unavailable or require graceful fallbacks.
 
-- [Appteka](https://appteka.store/app/4ccr317199)
-- [APKPure](https://apkpure.com/petal-browser-fast-private/com.petal.browser)
-- [Petal Store](https://rookieenough.github.io/Orion-Data/app/?id=petal-browser)
+## Setup
 
-<br>
+- The in-app first-run/setup overlay was removed from the root app composition.
+- Setup-related code remains in the repository but is no longer mounted on normal startup.
+- Any one-time setup/preferences previously set by that overlay may not run.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-    <img src="docs/readme/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
+## Engine
 
-## <img src="docs/readme/shape-1.svg" height="26" align="top"> Quick Facts
+- Still uses Mozilla GeckoView/Android Components, not Chromium.
+- No Rust rewrite was performed.
+- The fork remains Kotlin/Jetpack Compose/Android.
 
-<table width="100%">
-<thead><tr><th align="left" width="28%">Attribute</th><th align="left">Details</th></tr></thead>
-<tbody>
-<tr><td><b>App</b></td><td>Petal Browser (<code>com.petal.browser</code>), latest release v4.8.0</td></tr>
-<tr><td><b>Platform</b></td><td>Android 8.0 and above (API 26+), compile and target SDK 36</td></tr>
-<tr><td><b>Engine</b></td><td>Mozilla GeckoView 159.0 with Mozilla Android Components 159.0.1</td></tr>
-<tr><td><b>Language</b></td><td>100% Kotlin 2.4 (about 660 source files, no Java), JVM 17 target</td></tr>
-<tr><td><b>UI</b></td><td>Jetpack Compose (BOM 2026.09) and Material 3 Expressive (<code>material3 1.5.0-alpha22</code>)</td></tr>
-<tr><td><b>Ad &amp; tracker blocking</b></td><td>Built-in <code>petal_network_blocker</code> WebExtension with EasyList, uBlock uAssets and Hagezi lists, plus Gecko Enhanced Tracking Protection (Strict by default)</td></tr>
-<tr><td><b>Extensions</b></td><td>Firefox WebExtensions: add-on manager, AMO, .xpi import, 10 built-in add-ons</td></tr>
-<tr><td><b>Sync</b></td><td>Optional encrypted sync through a folder you own (bookmarks, history, passwords, tabs, Send to device)</td></tr>
-<tr><td><b>Builds</b></td><td>GitHub (in-app updater), Google Play, F-Droid (no ads, no Google code)</td></tr>
-<tr><td><b>Languages</b></td><td>28 translations</td></tr>
-<tr><td><b>License</b></td><td>GNU GPL v3.0</td></tr>
-</tbody>
-</table>
+## Animation and performance work
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-    <img src="docs/readme/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
+- Increased bar-collapse reveal/show thresholds to require more deliberate scrolling.
+- Changed tab hero morph timing toward shorter deterministic curves.
+- Added staged tab-close/fade work intended to reduce the tab return glitch.
+- Gated/removed some startup-heavy work:
+  - Liquid-glass cold-start wallpaper rebake removed.
+  - Fold/AppleDuo startup gated by large-screen/foldable use.
+  - Remote search suggestions disabled.
+- Startup splash/overlay animation removed or disabled in normal app-start code.
+- Full runtime performance and animation verification is still needed.
 
-## <img src="docs/readme/shape-2.svg" height="26" align="top"> Screenshots
+## Known caveats
 
-<div align="center">
-  <img src="docs/readme/petal_mockup_home.png" width="100%" alt="Petal home">
-  <br><br>
-  <img src="docs/readme/petal_mockup_tabs.png" width="100%" alt="Petal tabs">
-  <br><br>
-  <img src="docs/readme/petal_mockup_shield.png" width="100%" alt="Petal shield">
-</div>
+- Existing saved preferences can override fresh defaults.
+- Android launcher caches/alternate app-icon aliases may require a clean install/re-add/reboot.
+- Internal package/class/resource names and many comments/assets still use `Petal`.
+- Removing permissions can break features not guarded for permission denial.
+- Privacy settings may depend on GeckoView preference support and profile/user.js application.
+- Tab, splash and icon behavior should be verified from a clean install on the target phone.
+- No complete bug sweep or independent privacy/security audit was completed.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-    <img src="docs/readme/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
+## Building
 
-## <img src="docs/readme/shape-3.svg" height="26" align="top"> Features
-
-<table width="100%">
-<tr>
-<td width="50%" valign="top">
-<h4><img src="docs/readme/shape-4.svg" height="18" align="top"> Firefox engine</h4>
-GeckoView 159 and Mozilla Android Components handle rendering, tabs, downloads, prompts and sync. One active tab is mounted at a time; background tabs live in <code>BrowserStore</code>.
-</td>
-<td width="50%" valign="top">
-<h4><img src="docs/readme/shape-5.svg" height="18" align="top"> Built-in blocking</h4>
-A bundled WebExtension cancels ad and tracker requests before they are sent, with early cosmetic filtering. A 7-section Privacy &amp; Security page covers HTTPS-only, DNS-over-HTTPS, fingerprinting and more.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<h4><img src="docs/readme/shape-6.svg" height="18" align="top"> Material 3 Expressive</h4>
-35 expressive shapes, spring motion, predictive back, dynamic colour from your wallpaper, a true-black AMOLED theme and an optional Liquid Glass look.
-</td>
-<td width="50%" valign="top">
-<h4><img src="docs/readme/shape-7.svg" height="18" align="top"> Tab organisation</h4>
-Workspaces, collapsible tab folders, pinned tabs and a Glance peek sheet, with a Chrome-style tab grid transition.
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<h4><img src="docs/readme/shape-8.svg" height="18" align="top"> Downloads &amp; media</h4>
-Downloads use Mozilla's download service, so cookies and private mode carry over. Media3 ExoPlayer with picture-in-picture, a reader mode with read-aloud, and a yt-dlp based media grabber.
-</td>
-<td width="50%" valign="top">
-<h4><img src="docs/readme/shape-9.svg" height="18" align="top"> Sync &amp; optional AI</h4>
-Sync and send tabs through a folder you own, with no account needed. An optional assistant uses your own key for Gemini, OpenAI, Anthropic, Groq or a local Ollama.
-</td>
-</tr>
-</table>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-    <img src="docs/readme/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
-
-## <img src="docs/readme/shape-4.svg" height="26" align="top"> Permissions
-
-Petal asks only when a feature is actively invoked:
-
-| Permission | Purpose |
-| :--- | :--- |
-| `INTERNET` & `ACCESS_NETWORK_STATE` | Loading web pages and detecting connection state. |
-| `CAMERA` & `RECORD_AUDIO` | Requested only when a web page prompts for camera/mic access or QR code scanning. |
-| `ACCESS_FINE_LOCATION` | Optional; prompted strictly per site with granular allow/block toggles. |
-| `READ_MEDIA_*` & storage | Uploading files, viewing downloaded PDFs, and local storage management. |
-| `POST_NOTIFICATIONS` & foreground | Foreground services for ongoing downloads and background media playback. |
-| `USE_BIOMETRIC` | Unlocking your local password safe with biometric authentication. |
-| `VIBRATE` | Material 3 Expressive spring motion haptics and touch feedback. |
-| `REQUEST_INSTALL_PACKAGES` | Optional built-in seamless updater for GitHub releases. |
-| `SYSTEM_ALERT_WINDOW` | Optional floating island on devices running versions without Android 16 Live Updates. |
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-    <img src="docs/readme/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
-
-## <img src="docs/readme/shape-5.svg" height="26" align="top"> Tech Stack
-
-<table width="100%">
-<thead><tr><th align="left" width="25%">Layer</th><th align="left" width="35%">Library / Tool</th><th align="left">Role</th></tr></thead>
-<tbody>
-<tr><td><b>Language</b></td><td>Kotlin 2.4 (Compose compiler 2.4.21)</td><td>All app code. KSP 2.3.13 for annotation processing.</td></tr>
-<tr><td><b>Build</b></td><td>Android Gradle Plugin 9.4.0 · Gradle wrapper</td><td>Flavors for GitHub, Play and F-Droid, with ABI splits for arm64-v8a, armeabi-v7a, x86 and x86_64.</td></tr>
-<tr><td><b>UI</b></td><td>Jetpack Compose BOM 2026.09 · Material 3 1.5.0-alpha22</td><td>Expressive components, springs and shape morphing (<code>graphics-shapes</code>), Liquid Glass via <code>backdrop</code>.</td></tr>
-<tr><td><b>Engine</b></td><td>GeckoView 159.0.20261102144711</td><td>Rendering and the WebExtension runtime.</td></tr>
-<tr><td><b>Browser components</b></td><td>Mozilla Android Components 159.0.1</td><td>Engine bridge, <code>BrowserStore</code>, downloads, prompts, site permissions, local bookmark, history and password storage.</td></tr>
-<tr><td><b>DI &amp; navigation</b></td><td>Hilt 2.60.1 · Navigation Compose 2.10</td><td>Dependency injection and screen routing.</td></tr>
-<tr><td><b>Media</b></td><td>Media3 1.11 (ExoPlayer, HLS, session) · yt-dlp library</td><td>Playback, background audio and the media grabber.</td></tr>
-<tr><td><b>Storage</b></td><td>SQLite (<code>SQLiteOpenHelper</code>) · Android Keystore · Biometrics</td><td>History, bookmarks and the local password vault.</td></tr>
-<tr><td><b>Optional tools</b></td><td>Shizuku API 13 · ML Kit · CameraX + ZXing</td><td>Privileged installs, on-device recognition and the QR scanner.</td></tr>
-<tr><td><b>Platform</b></td><td>Min SDK 26 · Target SDK 36</td><td>Android 8.0 and newer.</td></tr>
-</tbody>
-</table>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-    <img src="docs/readme/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
-
-## <img src="docs/readme/shape-6.svg" height="26" align="top"> Architecture
-
-Petal is a single Android app written in Kotlin. Mozilla's GeckoView renders pages, Mozilla Android Components keep tab, download and sync state in a `BrowserStore`, and Jetpack Compose draws the interface. The full write-up is in [architecture.md](architecture.md).
-
-```mermaid
-graph TD
-    classDef core fill:#b81d63,stroke:#ffd9e3,stroke-width:2px,color:#ffffff
-    classDef ui fill:#463647,stroke:#cfb8ce,stroke-width:1.5px,color:#fed7ff
-    classDef engine fill:#224466,stroke:#78b3f0,stroke-width:1.5px,color:#e1f0ff
-    classDef sec fill:#2b4c38,stroke:#85d6a4,stroke-width:1.5px,color:#e8f8ee
-
-    Petal["Petal Browser (Kotlin)"]:::core
-    Petal --> UI["Material 3 Expressive UI<br/>compose / ui"]:::ui
-    Petal --> Engine["GeckoView 159 + Android Components 159.0.1<br/>engine / browser"]:::engine
-    Petal --> Privacy["Privacy and sync<br/>privacy / passwords / account"]:::sec
-    Petal --> Media["Media and downloads<br/>media / download"]:::ui
-
-    UI --> U1["Shape morphing and spring motion"]:::ui
-    UI --> U2["Liquid Glass, predictive back"]:::ui
-    UI --> U3["Tab grid, workspaces, folders"]:::ui
-
-    Engine --> E1["WebExtension runtime and add-on manager"]:::engine
-    Engine --> E2["BrowserStore and PetalTabViewController"]:::engine
-    Engine --> E3["Total Cookie Protection, Strict ETP"]:::engine
-
-    Privacy --> P1["petal_network_blocker WebExtension"]:::sec
-    Privacy --> P2["Biometric password vault"]:::sec
-    Privacy --> P3["Folder sync"]:::sec
-
-    Media --> M1["Media3 ExoPlayer, PiP"]:::ui
-    Media --> M2["Mozilla AbstractFetchDownloadService"]:::ui
-    Media --> M3["yt-dlp media grabber"]:::ui
-```
-
-<details>
-<summary><b>Package map</b></summary>
-<br>
-
-Paths are inside `app/src/main/java/com/petal/browser/` unless noted:
-
-| Area | Package path | Responsibility |
-| :--- | :--- | :--- |
-| **UI components** | `ui/` | Shared Material 3 Expressive components, glass effects, theme and haptics. |
-| **Screens** | `compose/` | Home, tabs, settings, downloads, PDF and image viewers, extensions, AI. |
-| **Engine** | `engine/` `browser/` | GeckoView runtime, `PetalTabViewController`, store bridge, cookie bridge. |
-| **Media** | `media/` | Player, picture-in-picture, playback service. |
-| **Downloads** | `download/` | Download state and UI on top of Mozilla's download service. |
-| **Privacy and vault** | `privacy/` `passwords/` `security/` | Blocking settings, biometric vault and app lock. |
-| **Account** | `account/` | Profile and sync through a folder you own. |
-| **Built-in add-ons** | `app/src/main/assets/web_extensions/` | Ten bundled WebExtensions, including `petal_network_blocker`. |
-| **Startup profile** | `baselineprofile/` (repo root) | Baseline Profile for faster cold starts. |
-| **Website** | `site/` (repo root) | Static project site, changelog and docs. |
-
-</details>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-    <img src="docs/readme/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
-
-## <img src="docs/readme/shape-7.svg" height="26" align="top"> Building
-
-You need **JDK 17 or newer** and the Android SDK.
+Open the repository in Android Studio or use:
 
 ```bash
-git clone https://github.com/shreyagarwal72/petal.git
-cd petal
-
-./gradlew assembleDebug      # debug APK
-./gradlew assembleRelease    # release APK
+export ANDROID_HOME=/path/to/Android/Sdk
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+./gradlew :app:assembleDebug
 ```
 
-The release APK is written to `app/build/outputs/apk/release/`. Or open the folder in Android Studio and run the `app` configuration on a device.
+The ARM64 debug APK is typically produced at:
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-    <img src="docs/readme/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
-
-## <img src="docs/readme/shape-8.svg" height="26" align="top"> Contributing
-
-Bug reports, ideas and pull requests are welcome, especially for browsing reliability, interface polish, privacy and documentation. Read the [code of conduct](CODE_OF_CONDUCT.md) first, and open an issue before starting a large change. For the visual rules, start with [design.md](design.md).
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-    <img src="docs/readme/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
-
-## <img src="docs/readme/shape-3.svg" height="26" align="top"> Collaborators &amp; Family Projects
-
-Petal shares its Material 3 Expressive design language with these apps and sites. See the full [Collaborations page](https://my-petal-browser.vercel.app/collab) on the website.
-
-- **[Spectra](https://github.com/shreyagarwal72/spectra)**: my own custom Control Center for Android.
-- **[Switcher 5G](https://github.com/shreyagarwal72/switcher5G)**: my own Android app, built in the same Petal style.
-- **[Ever Haptics](https://github.com/hari161008/Ever-Haptics)** by [hari161008](https://github.com/hari161008): system-wide haptic feedback for taps, scrolling, charging and alerts, built in collaboration with Petal.
-- **[Torrays](https://torrays.vercel.app/)**: an open-source, ad-free search aggregator with a Petal theme.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-    <img src="docs/readme/divider-light.svg" alt="" width="100%">
-  </picture>
-</p>
-
-## <img src="docs/readme/shape-9.svg" height="26" align="top"> Credits
-
-- **[Mozilla GeckoView](https://mozilla.github.io/geckoview/)** and Mozilla Android Components for the engine and browser components.
-- **[Hagezi](https://github.com/hagezi/dns-blocklists)** and **[uBlock Origin uAssets](https://github.com/uBlockOrigin/uAssets)** for the filter lists. Their licences are in `site/assets/licenses/`.
-- **[Shizuku](https://github.com/RikkaApps/Shizuku)** by RikkaApps for the optional privileged API.
-- **[Material 3 Expressive](https://m3.material.io/)** for the design language.
-- **[m3-Markdown-Badges](https://github.com/ziadOUA/m3-Markdown-Badges)** by ziadOUA (GPL-3.0) for the Material You badge style, as used by [Zenith](https://github.com/1372Slash/Zenith).
-
-## <img src="docs/readme/shape-1.svg" height="26" align="top"> License
-
-Petal is free software under the [GNU General Public License v3.0](LICENSE.md).
-
-<p align="center">
-  Made by <strong>Vanshu Agarwal</strong> From India 🇮🇳
-</p>
+```text
+app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+```

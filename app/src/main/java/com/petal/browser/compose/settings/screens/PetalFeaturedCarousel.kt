@@ -1,11 +1,11 @@
 /*
  * PetalFeaturedCarousel.kt
- * Expressive Featured Banner Carousel adapted from Zenith for Petal Browser.
+ * Expressive Featured Banner Carousel adapted from Zenith for Prism Browser.
  * Features:
  * - Fluid weighted step card transitions with spring physics (Spring.DampingRatioLowBouncy)
  * - Auto-scrolling carousel with lifecycle pause/resume
  * - Animated progress indicators with animated width and fill
- * - Dynamic redirection to popular Petal browser features & highlight targets
+ * - Dynamic redirection to popular Prism browser features & highlight targets
  */
 
 package com.petal.browser.compose.settings.screens
@@ -102,7 +102,7 @@ import androidx.compose.material3.Icon
 
 private val FeaturedCarouselHeight = 84.dp
 
-// Data model for an item displayed in the Petal feature carousel.
+// Data model for an item displayed in the Prism feature carousel.
 data class PetalFeaturedItem(
     val title: String,
     val description: String,
@@ -112,7 +112,7 @@ data class PetalFeaturedItem(
 )
 
 /**
- * Featured Banner Carousel for Petal Browser Settings.
+ * Featured Banner Carousel for Prism Browser Settings.
  * Matches Zenith's signature animated card morphing, auto-scrolling with progress bar indicators,
  * and redirects directly to famous browser features.
  */
@@ -123,7 +123,7 @@ fun PetalFeaturedCarousel(
 ) {
     val context = LocalContext.current
 
-    // Suggestions curated from Petal's most popular browser settings & features
+    // Suggestions curated from Prism's most popular browser settings & features
     val suggestions = remember {
         listOf(
             PetalFeaturedItem(
@@ -149,12 +149,6 @@ fun PetalFeaturedCarousel(
                 description = "Lock 120Hz/144Hz peak display smoothness",
                 icon = Icons.Rounded.Speed,
                 onClick = { onCategoryClick(SettingsCategory.APPEARANCE, "appearance_refresh") }
-            ),
-            PetalFeaturedItem(
-                title = "Deep Research AI",
-                description = "Connect Gemini, GPT-4o, Claude or Ollama",
-                icon = Icons.Rounded.AutoAwesome,
-                onClick = { onCategoryClick(SettingsCategory.API_INTEGRATIONS, "ai") }
             ),
             PetalFeaturedItem(
                 title = "Private DNS Protection",
@@ -220,7 +214,7 @@ fun PetalFeaturedCarousel(
         list.add(
             PetalFeaturedItem(
                 title = "Star on GitHub",
-                description = "Love Petal? Give us a star on GitHub!",
+                description = "Love Prism? Give us a star on GitHub!",
                 icon = Icons.Rounded.Star,
                 isTertiary = true,
                 onClick = {

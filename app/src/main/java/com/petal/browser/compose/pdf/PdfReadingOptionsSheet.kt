@@ -73,7 +73,7 @@ import com.petal.browser.ui.theme.SmoothRoundedShape
 import java.util.Locale
 
 /**
- * PDF "Reading options" sheet in the Petal sheet language (same building blocks as the tab glance sheet):
+ * PDF "Reading options" sheet in the Prism sheet language (same building blocks as the tab glance sheet):
  * 80dp rounded header visual, light title, tonal pills, cookie check badges and a bottom segmented bar.
  *
  *  - Material 3 Expressive: filled tonal containers.

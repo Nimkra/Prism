@@ -224,9 +224,9 @@ fun PetalPlayUpdatePopupContent(
             // Subtitle
             Text(
                 text = if (isDownloaded)
-                    "The update was downloaded in the background. Restart Petal to finish applying the latest updates."
+                    "The update was downloaded in the background. Restart Prism to finish applying the latest updates."
                 else
-                    "A new release of Petal Browser is available on Google Play with enhanced performance and security upgrades.",
+                    "A new release of Prism Browser is available on Google Play with enhanced performance and security upgrades.",
                 style = PetalText.dialogBody,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -282,7 +282,7 @@ fun PetalPlayUpdatePopupContent(
                         Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Restart Petal",
+                            text = "Restart Prism",
                             style = PetalText.button
                         )
                     }

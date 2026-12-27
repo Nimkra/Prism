@@ -31,7 +31,7 @@ import java.util.regex.Pattern
 /**
  * PetalAutofillService
  *
- * Petal's system AutofillService.
+ * Prism's system AutofillService.
  *  - Shows saved logins in the keyboard's top bar (inline suggestions, Android 11+),
  *    and as a Material 3 Expressive dropdown on older Android.
  *  - Never exposes passwords directly in the response. Every suggestion requires
@@ -119,7 +119,7 @@ class PetalAutofillService : AutofillService() {
          * Web domains are cleaned of protocols and www, NEVER treated as package names.
          */
         fun cleanDisplayLabel(context: Context, rawTarget: String): String {
-            if (rawTarget.isBlank()) return "Petal"
+            if (rawTarget.isBlank()) return "Prism"
             if (rawTarget.startsWith("app://")) {
                 val pkg = rawTarget.removePrefix("app://").trim()
                 try {
@@ -128,7 +128,7 @@ class PetalAutofillService : AutofillService() {
                     val label = pm.getApplicationLabel(appInfo).toString()
                     if (label.isNotBlank()) return label
                 } catch (_: Exception) {}
-                if (pkg == context.packageName) return "Petal Browser"
+                if (pkg == context.packageName) return "Prism Browser"
                 val readable = pkg.substringAfterLast('.').replaceFirstChar { it.uppercaseChar() }
                 if (readable.isNotBlank()) return readable
                 return pkg
@@ -139,13 +139,13 @@ class PetalAutofillService : AutofillService() {
 
         /**
          * Checks whether a package or activity structure corresponds to App Lock
-         * or internal Petal security overlays, which must NEVER be offered autofill
+         * or internal Prism security overlays, which must NEVER be offered autofill
          * or have passcodes saved.
          */
         fun isAppLockOrInternalSecurity(context: Context, pkg: String?, domain: String?, activityName: String? = null): Boolean {
             val ownPkg = context.packageName
             val p = pkg.orEmpty().lowercase()
-            // Internal Petal activities that are NOT web browsing content or are auth screens
+            // Internal Prism activities that are NOT web browsing content or are auth screens
             if (p == ownPkg.lowercase()) {
                 if (domain.isNullOrBlank()) return true
                 val act = activityName.orEmpty().lowercase()
@@ -174,7 +174,7 @@ class PetalAutofillService : AutofillService() {
             isUpdate: Boolean = false
         ): CustomDescription {
             val displayDomain = if (context != null) cleanDisplayLabel(context, domain) else domain
-            val titleText = if (isUpdate) "Update password?" else "Save to Petal Vault?"
+            val titleText = if (isUpdate) "Update password?" else "Save to Prism Vault?"
             val views = try {
                 RemoteViews(packageName, R.layout.petal_autofill_save_dialog).apply {
                     setTextViewText(R.id.petal_save_title, titleText)

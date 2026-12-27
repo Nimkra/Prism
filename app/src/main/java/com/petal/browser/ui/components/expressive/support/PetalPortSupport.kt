@@ -50,13 +50,13 @@ import com.petal.browser.ui.theme.layout.pillShape
 
 /*
  * Thin compatibility layer so the ImageToolbox switch / slider sources (Apache-2.0, (c) T8RIN) can
- * run inside Petal with their original structure. Everything here maps an ImageToolbox helper onto
- * Petal's own theme, shape engine and layout state.
+ * run inside Prism with their original structure. Everything here maps an ImageToolbox helper onto
+ * Prism's own theme, shape engine and layout state.
  */
 
 // Settings access
 
-// Mirrors ImageToolbox's `LocalSettingsState.current` on top of Petal's live layout settings.
+// Mirrors ImageToolbox's `LocalSettingsState.current` on top of Prism's live layout settings.
 object LocalSettingsState {
     val current: PetalLayoutSettings
         @Composable get() {

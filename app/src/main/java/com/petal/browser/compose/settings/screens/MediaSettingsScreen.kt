@@ -1,9 +1,9 @@
 /*
  * MediaSettingsScreen.kt
- * Material 3 Expressive Media & Sniffer Settings Screen for Petal Browser.
+ * Material 3 Expressive Media & Sniffer Settings Screen for Prism Browser.
  * Implements MEDIA ENGINE management suite.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.compose.settings.screens
@@ -192,7 +192,7 @@ fun MediaSettingsScreen(
                     PetalSettingsToggleRow(
                         position = PetalGroupPosition.MIDDLE,
                         title = "Background Media Playback",
-                        subtitle = "Keep audio playing when switching apps, minimizing Petal, or locking the device",
+                        subtitle = "Keep audio playing when switching apps, minimizing Prism, or locking the device",
                         icon = Icons.Rounded.GraphicEq,
                         checked = backgroundPlay,
                         onCheckedChange = { checked ->

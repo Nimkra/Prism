@@ -39,7 +39,7 @@ class Stage2DownloadCoreTest {
             PetalSmartDownloadRouter.getCategory("photo.jpg", "image/jpeg")
         )
         assertEquals(
-            "Download/Petal/Images/",
+            "Download/Prism/Images/",
             PetalSmartDownloadRouter.getRelativePath("photo.jpg", "image/jpeg")
         )
 
@@ -48,7 +48,7 @@ class Stage2DownloadCoreTest {
             PetalSmartDownloadRouter.getCategory("movie.mp4", "video/mp4")
         )
         assertEquals(
-            "Download/Petal/Video/",
+            "Download/Prism/Video/",
             PetalSmartDownloadRouter.getRelativePath("movie.mp4", "video/mp4")
         )
 
@@ -57,7 +57,7 @@ class Stage2DownloadCoreTest {
             PetalSmartDownloadRouter.getCategory("app.apk", "application/vnd.android.package-archive")
         )
         assertEquals(
-            "Download/Petal/Apps/",
+            "Download/Prism/Apps/",
             PetalSmartDownloadRouter.getRelativePath("app.apk", null)
         )
     }

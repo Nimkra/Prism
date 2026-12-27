@@ -16,7 +16,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import java.util.concurrent.Executors
 
 /**
- * Finds Petal's liquid glass widgets on the launcher and photographs the REAL pixels behind them.
+ * Finds Prism's liquid glass widgets on the launcher and photographs the REAL pixels behind them.
  *
  * How it works:
  *  1. Each glass widget tags its background view with "petal-lg:<widgetId>" (content description),

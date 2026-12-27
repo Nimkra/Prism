@@ -4,7 +4,7 @@ import android.content.Context
 
 /**
  * DownloadSource
- * Authoritative classification for all download origins and plugins in Petal.
+ * Authoritative classification for all download origins and plugins in Prism.
  * Every download source coordinates with or delegates to the unified download subsystem.
  */
 enum class DownloadSource(val identifier: String, val displayName: String) {
@@ -23,7 +23,7 @@ enum class DownloadSource(val identifier: String, val displayName: String) {
     // The built-in self-updater (GitHub flavor). Bytes still move through the Mozilla pipeline; this tag only classifies the row.
     UPDATE("update", "App Update"),
 
-    // blob:/data: payloads that exist only inside the page and are written out by Petal itself.
+    // blob:/data: payloads that exist only inside the page and are written out by Prism itself.
     BLOB("blob", "Page Data"),
 
     // Reconstructed and remuxed streams (HLS / DASH TS-to-MP4) managed by PetalStreamDownloadEngine.
@@ -43,7 +43,7 @@ enum class DownloadSource(val identifier: String, val displayName: String) {
 
 /**
  * PetalDownloadPlugin
- * Interface for secondary download sources plugging into Petal's unified core.
+ * Interface for secondary download sources plugging into Prism's unified core.
  */
 interface PetalDownloadPlugin {
     val source: DownloadSource

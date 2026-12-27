@@ -145,8 +145,8 @@ fun PetalPasswordImportSheet(
         ImportSource(Icons.Rounded.VpnKey, "Dashlane", "CSV export (*.csv)", PetalBadgeVariant.SECONDARY, "DASHLANE", csvMimes),
     )
     val petalSources = listOf(
-        ImportSource(Icons.Rounded.Backup, "Petal Vault Backup", "Petal backup JSON (*.json)", PetalBadgeVariant.PRIMARY, "PETAL_JSON", jsonMimes),
-        ImportSource(Icons.Rounded.EnhancedEncryption, "Encrypted Petal Vault", "Petal backup (*.petal), password asked if needed", PetalBadgeVariant.TERTIARY, "PETAL_ENC", anyMimes),
+        ImportSource(Icons.Rounded.Backup, "Prism Vault Backup", "Prism backup JSON (*.json)", PetalBadgeVariant.PRIMARY, "PETAL_JSON", jsonMimes),
+        ImportSource(Icons.Rounded.EnhancedEncryption, "Encrypted Prism Vault", "Prism backup (*.petal), password asked if needed", PetalBadgeVariant.TERTIARY, "PETAL_ENC", anyMimes),
     )
 
     PetalSheet(onDismissRequest = onDismiss) {
@@ -178,7 +178,7 @@ fun PetalPasswordImportSheet(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Pick a source format, then choose the file with Petal File Picker",
+                        text = "Pick a source format, then choose the file with Prism File Picker",
                         style = PetalText.pageSubtitle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -212,7 +212,7 @@ fun PetalPasswordImportSheet(
                     ImportSourceGroup(otherSources, ::pickFile)
                 }
                 Column {
-                    PetalSectionLabel("Petal backups")
+                    PetalSectionLabel("Prism backups")
                     ImportSourceGroup(petalSources, ::pickFile)
                 }
             }

@@ -1,6 +1,6 @@
 /*
  * PetalFilterSubscriptionManager.kt
- * Filter List Subscription & Custom Choice Manager for Petal Browser (Cromite-style).
+ * Filter List Subscription & Custom Choice Manager for Prism Browser (Cromite-style).
  * Manages curated lists (EasyList, EasyPrivacy, Fanboy, uBlock, Peter Lowe) and user custom URLs.
  */
 

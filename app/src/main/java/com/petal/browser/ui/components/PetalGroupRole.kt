@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * Which Material 3 color role a button group / split button uses for its "active" colors.
- * Because Petal's palette mixing can source secondary and tertiary from different palettes,
+ * Because Prism's palette mixing can source secondary and tertiary from different palettes,
  * using all three roles makes the mix visible in everyday controls.
  *
  * Suggested use: Primary = main filter or action, Secondary = sort / view options,

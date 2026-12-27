@@ -8,10 +8,10 @@ import org.mozilla.geckoview.GeckoSession
 
 /**
  * PetalPromptDelegateWrapper
- * Wraps Petal's prompt UI with the same re-bind pattern as PetalContentDelegateWrapper.
+ * Wraps Prism's prompt UI with the same re-bind pattern as PetalContentDelegateWrapper.
  *
  * GeckoEngineSession (android-components) does NOT install a promptDelegate — the slot
- * is null until the app fills it. Petal takes sole ownership of every prompt method.
+ * is null until the app fills it. Prism takes sole ownership of every prompt method.
  * The only correctness requirement is that after an Activity recreation the delegate's
  * [activityProvider] and [incognitoProvider] lambdas point at the NEW activity/view
  * instead of the destroyed one. [rebind] updates those without replacing the delegate

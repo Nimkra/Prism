@@ -8,13 +8,13 @@ import org.mozilla.geckoview.GeckoResult
 /**
  * PetalAutofillGeckoDelegate
  *
- * Bridges Mozilla GeckoView's Autocomplete.StorageDelegate to Petal's local
+ * Bridges Mozilla GeckoView's Autocomplete.StorageDelegate to Prism's local
  * AES-256 credential vault, enabling:
  *
  *  • onLoginFetch  – returns matching credentials when GeckoView loads a login form,
  *                    so Gecko can offer them in the browser's own suggestion UI.
  *  • onLoginSave   – called by Gecko after the user fills in and submits a form;
- *                    saves or updates the credential directly in Petal's secure AES-256 vault.
+ *                    saves or updates the credential directly in Prism's secure AES-256 vault.
  *  • onLoginUsed   – updates the credential's lastUsed timestamp via debounced write.
  *
  * Register with: GeckoRuntime.autocompleteStorageDelegate = PetalAutofillGeckoDelegate(ctx)

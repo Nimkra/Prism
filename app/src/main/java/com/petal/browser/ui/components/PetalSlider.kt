@@ -36,11 +36,11 @@ import com.petal.browser.ui.theme.layout.PetalSliderType
 import com.petal.browser.ui.theme.layout.pillShape
 
 /**
- * Petal's slider. Draws the style the user picked ([PetalSliderType]) with the real ImageToolbox
+ * Prism's slider. Draws the style the user picked ([PetalSliderType]) with the real ImageToolbox
  * implementations, live: change the choice and every slider on screen restyles immediately.
  * When Liquid Glass is active every slider is automatically seated in a live glass track.
  *
- * [drawContainer] adds ImageToolbox's own tonal container; leave it off inside Petal rows/cards,
+ * [drawContainer] adds ImageToolbox's own tonal container; leave it off inside Prism rows/cards,
  * which already provide the containment surface.
  */
 @Composable

@@ -1,6 +1,6 @@
 /*
  * PetalNewsCard.kt
- * Brave News-style privacy RSS cards for the Petal home screen.
+ * Brave News-style privacy RSS cards for the Prism home screen.
  * Displays high-quality article images, category tags, source branding,
  * and a customizable popup button to configure feeds.
  * Full Liquid Glass + Material 3 Expressive support.

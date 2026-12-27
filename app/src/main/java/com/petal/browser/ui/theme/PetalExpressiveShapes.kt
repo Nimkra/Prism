@@ -50,7 +50,7 @@ import kotlin.math.min
 import androidx.compose.material3.Icon
 
 // ============================================================================
-// Petal expressive shape engine.
+// Prism expressive shape engine.
 //
 // Mirrors the shape system of the Expressive Keyboard app:
 //   * shapes are the OFFICIAL androidx.compose.material3.MaterialShapes polygons
@@ -242,7 +242,7 @@ fun Modifier.expressiveBackground(
 // Buttons
 // ----------------------------------------------------------------------------
 
-// The Petal version of the keyboard's CookieButton: an expressive shape that squashes and turns on press, then springs back.
+// The Prism version of the keyboard's CookieButton: an expressive shape that squashes and turns on press, then springs back.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ExpressiveShapeButton(

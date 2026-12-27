@@ -481,7 +481,7 @@ object PetalAiResearchEngine {
             """.trimIndent()
         }
 
-        val systemPrompt = "You are Petal AI Research, an elite real-time Web & Research Assistant embedded in Petal Browser. Analyze the provided webpage content accurately, objectively, and concisely using Markdown formatting."
+        val systemPrompt = "You are Prism AI Research, an elite real-time Web & Research Assistant embedded in Prism Browser. Analyze the provided webpage content accurately, objectively, and concisely using Markdown formatting."
 
         val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
         Thread {

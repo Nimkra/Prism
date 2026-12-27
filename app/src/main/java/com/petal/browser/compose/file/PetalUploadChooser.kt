@@ -4,13 +4,13 @@
  * It fully replaces the Android system chooser (Camera / Video / Files / More).
  *
  * Routing:
- *  - Site asks only for images/videos (or camera capture) -> Petal photo/video picker, no question asked.
- *  - Site asks only for documents / other files            -> Petal file picker, no question asked.
+ *  - Site asks only for images/videos (or camera capture) -> Prism photo/video picker, no question asked.
+ *  - Site asks only for documents / other files            -> Prism file picker, no question asked.
  *  - Site asks for anything (empty accept, star/star, or a mix of media and documents)
  *                                                          -> small sheet with two choices:
- *                                                             1) Petal file picker  2) Petal photo/video picker
+ *                                                             1) Prism file picker  2) Prism photo/video picker
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.compose.file
@@ -102,7 +102,7 @@ object PetalUploadChooser {
 
     /**
      * Called from MainActivity.showFileChooser(). [onFatalFallback] runs only if BOTH
-     * Petal pickers throw while opening (should never happen); it lets the caller cancel cleanly.
+     * Prism pickers throw while opening (should never happen); it lets the caller cancel cleanly.
      */
     @JvmStatic
     fun show(
@@ -120,7 +120,7 @@ object PetalUploadChooser {
             val capture = params?.isCaptureEnabled == true
 
             when {
-                // Camera capture is only offered by the Petal photo/video picker.
+                // Camera capture is only offered by the Prism photo/video picker.
                 capture && kind != RequestKind.FILES ->
                     openMedia(activity, safeCallback, params, onFatalFallback)
                 kind == RequestKind.MEDIA ->
@@ -158,7 +158,7 @@ object PetalUploadChooser {
         onFatalFallback: () -> Unit
     ) {
         try {
-            // The "Files" button inside the media picker opens the Petal file picker.
+            // The "Files" button inside the media picker opens the Prism file picker.
             PetalMediaPickerBridge.showMediaPicker(activity, cb, params) {
                 openFiles(activity, cb, params, onFatalFallback, allowMediaFallback = false)
             }

@@ -52,7 +52,7 @@ import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * MainActivity
- * The modern, lightweight 100% Jetpack Compose Entry Point for Petal Browser.
+ * The modern, lightweight 100% Jetpack Compose Entry Point for Prism Browser.
  *
  * Fully replaces the legacy 8,560-line BrowserActivity. All UI rendering,
  * window insets, Material 3 Expressive theme tokens, and Liquid Glass composition
@@ -217,37 +217,11 @@ class MainActivity : FragmentActivity(), BrowserController {
             try {
                 provider.view.isClickable = false
                 provider.view.isFocusable = false
-                if (playQuantumSplash) {
-                    // Dissolve the system splash right away into PetalSplashOverlay beneath it.
-                    provider.view.animate().alpha(0f).setDuration(180L)
-                        .withEndAction { runCatching { provider.remove() } }
-                        .start()
-                } else {
-                    // Intro style: let the animated icon finish its run, then fade out normally.
-                    val remaining = (provider.iconAnimationStartMillis + provider.iconAnimationDurationMillis -
-                        System.currentTimeMillis()).coerceIn(0L, 1000L)
-                    provider.view.postDelayed({
-                        try {
-                            provider.view.animate().alpha(0f).setDuration(180L)
-                                .withEndAction {
-                                    runCatching { provider.remove() }
-                                    com.petal.browser.compose.splash.PetalSplashState.hasShownThisSession = true
-                                    triggerLaunchRippleOnce()
-                                }
-                                .start()
-                        } catch (_: Throwable) {
-                            runCatching { provider.remove() }
-                            com.petal.browser.compose.splash.PetalSplashState.hasShownThisSession = true
-                            triggerLaunchRippleOnce()
-                        }
-                    }, remaining)
-                }
+                runCatching { provider.remove() }
+                com.petal.browser.compose.splash.PetalSplashState.hasShownThisSession = true
             } catch (_: Throwable) {
                 runCatching { provider.remove() }
-                if (!playQuantumSplash) {
-                    com.petal.browser.compose.splash.PetalSplashState.hasShownThisSession = true
-                    triggerLaunchRippleOnce()
-                }
+                com.petal.browser.compose.splash.PetalSplashState.hasShownThisSession = true
             }
         }
         super.onCreate(savedInstanceState)
@@ -308,24 +282,8 @@ class MainActivity : FragmentActivity(), BrowserController {
             }
         }
 
-        if (com.petal.browser.compose.splash.PetalSplashState.shouldPlayLaunchSplash(sp)) {
-            com.petal.browser.compose.splash.PetalSplashOverlay.show(this) {
-                triggerLaunchRippleOnce()
-                maybeShowAppLockOnForeground()
-            }
-        } else {
-            window.decorView.post { maybeShowAppLockOnForeground() }
-            if (!com.petal.browser.compose.splash.PetalSplashState.hasTriggeredLaunchRippleThisSession) {
-                androidx.core.view.OneShotPreDrawListener.add(window.decorView) {
-                    window.decorView.postDelayed({
-                        if (!splashExitHandled) {
-                            com.petal.browser.compose.splash.PetalSplashState.hasShownThisSession = true
-                            triggerLaunchRippleOnce()
-                        }
-                    }, 450L)
-                }
-            }
-        }
+        window.decorView.post { maybeShowAppLockOnForeground() }
+        com.petal.browser.compose.splash.PetalSplashState.splashActive.value = false
 
         // Allow the first browser frame to render before attaching optional engine features.
         // These initializers can trigger Gecko extension scans and service/store setup.
@@ -340,7 +298,6 @@ class MainActivity : FragmentActivity(), BrowserController {
             if (!newIntentReceived && !launchHandled) {
                 handleIncomingIntent(launchIntent)
             }
-            com.petal.browser.unit.PetalUpdateUtils.checkForUpdates(this, isLaunchCheck = true)
         }, 250L)
 
         // Check Play Store + GitHub stars engagement cadence only after splash, ripple, welcome,
@@ -816,7 +773,7 @@ class MainActivity : FragmentActivity(), BrowserController {
             savePageOffline()
             return
         }
-        val jobName = "${curTitle.ifBlank { "Petal Web Document" }} Document"
+        val jobName = "${curTitle.ifBlank { "Prism Web Document" }} Document"
         val adapter = object : android.print.PrintDocumentAdapter() {
             override fun onLayout(
                 oldAttributes: android.print.PrintAttributes?,
@@ -1181,7 +1138,7 @@ class MainActivity : FragmentActivity(), BrowserController {
     override fun showFileChooser(filePathCallback: ValueCallback<Array<Uri>>?, fileChooserParams: WebChromeClient.FileChooserParams?) {
         this.filePathCallback = filePathCallback
         this.mFilePathCallback = filePathCallback
-        // Always Petal's own picker, never the Android system chooser.
+        // Always Prism's own picker, never the Android system chooser.
         com.petal.browser.compose.file.PetalUploadChooser.show(this, filePathCallback, fileChooserParams) {
             filePathCallback?.onReceiveValue(null)
         }
@@ -1284,7 +1241,7 @@ class MainActivity : FragmentActivity(), BrowserController {
             return
         }
 
-        // Handle Petal sync files (.psync): decrypt with the passphrase and add their contents here
+        // Handle Prism sync files (.psync): decrypt with the passphrase and add their contents here
         if (dataUri != null && com.petal.browser.account.sync.PetalSyncImport.isSyncFile(this, dataUri, intent.type)) {
             // One-shot: clear it so a rotation or recreate doesn't open the dialog again.
             intent.data = null
@@ -1391,7 +1348,7 @@ class MainActivity : FragmentActivity(), BrowserController {
                     val text = intent.getStringExtra(Intent.EXTRA_TEXT)
                     if (!text.isNullOrBlank()) {
                         viewModel.dismissAllOverlays()
-                        com.petal.browser.live.PetalLiveActionBus.postSimple(com.petal.browser.live.LiveEventKind.SHARED_TO_PETAL, "shared", "Shared to Petal", text.take(60))
+                        com.petal.browser.live.PetalLiveActionBus.postSimple(com.petal.browser.live.LiveEventKind.SHARED_TO_PETAL, "shared", "Shared to Prism", text.take(60))
                         viewModel.loadUrl(text)
                     }
                 }

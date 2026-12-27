@@ -50,7 +50,7 @@ import java.io.File
 /**
  * PetalPwaActivity
  *
- * Dedicated standalone application shell for Progressive Web Apps installed from Petal
+ * Dedicated standalone application shell for Progressive Web Apps installed from Prism
  * or launched via external Web App intents. Runs isolated in its own task window (documentLaunchMode="intoExisting"),
  * with full GeckoView rendering, service worker offline persistence, adaptive status/nav bar coloring,
  * and zero browser UI chrome for a true native-app experience.
@@ -355,7 +355,7 @@ class PetalPwaActivity : AppCompatActivity() {
                 }
             }
         }
-        // The tab view's default spinner is never drawn; show Petal's Compose pull indicator instead.
+        // The tab view's default spinner is never drawn; show Prism's Compose pull indicator instead.
         com.petal.browser.compose.composable.PetalRefreshBarBridge.attachTo(frame, this, gv)
 
         if (!"about:blank".equals(effectiveUrl, ignoreCase = true)) {
@@ -391,7 +391,7 @@ class PetalPwaActivity : AppCompatActivity() {
         val options = arrayOf(
             "Refresh",
             "Share App Link",
-            "Open in Petal Browser",
+            "Open in Prism Browser",
             "Close App"
         )
 

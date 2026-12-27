@@ -55,7 +55,7 @@ data class FontState(
 
 /**
  * Single source of truth for loading, migrating, and updating typography preferences across
- * every screen, sheet, dialog, activity, view bridge, and widget in Petal.
+ * every screen, sheet, dialog, activity, view bridge, and widget in Prism.
  */
 object PetalFontPrefs {
     const val KEY_APP_FONT = "sp_app_font"

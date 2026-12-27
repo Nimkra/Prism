@@ -1,6 +1,6 @@
 /*
  * PetalAppLockScreen.kt
- * Material 3 Expressive App Lock & Security Passcode Screen for Petal Browser.
+ * Material 3 Expressive App Lock & Security Passcode Screen for Prism Browser.
  * Features PetalShapedPasswordInput with stable MaterialShapes per character.
  */
 
@@ -107,7 +107,7 @@ fun PetalAppLockScreen(
         if (activity != null) {
             com.petal.browser.security.BiometricLockManager.authenticate(
                 activity,
-                "Petal App Lock",
+                "Prism App Lock",
                 "Authenticate with fingerprint to unlock",
                 Runnable {
                     errorMessage = null

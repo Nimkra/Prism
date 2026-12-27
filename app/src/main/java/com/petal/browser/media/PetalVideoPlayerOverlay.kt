@@ -83,7 +83,7 @@ import kotlin.math.abs
 import androidx.compose.material3.Icon
 
 /**
- * Petal Video Player Overlay (Completely Rebuilt)
+ * Prism Video Player Overlay (Completely Rebuilt)
  * Features:
  * - Dynamic Style switching (Material 3 Expressive vs Liquid Glass) via Settings (`sp_native_player_style`)
  * - REX-Player Inspired Controls: Slide-to-Unlock, Animated Double-Tap Seek Waves, Spring Volume/Brightness Vertical Sliders

@@ -14,7 +14,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * Android Keystore-backed AES-256-GCM secure storage for Petal AI API keys.
+ * Android Keystore-backed AES-256-GCM secure storage for Prism AI API keys.
  *
  * Replaces plain SharedPreferences storage (`sp_ai_key_<id>`) with hardware/Keystore
  * authenticated encryption. Includes an atomic one-time migration that securely transfers

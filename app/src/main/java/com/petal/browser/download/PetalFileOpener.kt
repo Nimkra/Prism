@@ -11,12 +11,12 @@ import com.petal.browser.activity.PdfViewerActivity
 import java.util.Locale
 
 /**
- * Universal dispatcher for opening files directly using Petal's built-in features:
+ * Universal dispatcher for opening files directly using Prism's built-in features:
  * - APK packages -> Android system package installer
- * - PDF documents -> PdfViewerActivity ("Petal PDF Viewer")
- * - Video & Audio -> MediaPlayerActivity ("Petal Media Player" with wavy controls)
- * - Images -> ImageViewerActivity ("Petal Image Viewer")
- * - Text, Code, Documents & Archives -> FileViewerActivity ("Petal File Viewer")
+ * - PDF documents -> PdfViewerActivity ("Prism PDF Viewer")
+ * - Video & Audio -> MediaPlayerActivity ("Prism Media Player" with wavy controls)
+ * - Images -> ImageViewerActivity ("Prism Image Viewer")
+ * - Text, Code, Documents & Archives -> FileViewerActivity ("Prism File Viewer")
  * - Fallback -> Android system ACTION_VIEW
  */
 object PetalFileOpener {
@@ -42,7 +42,7 @@ object PetalFileOpener {
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
             }
-            // 2. HTML & XHTML local files -> Petal Browser (MainActivity)
+            // 2. HTML & XHTML local files -> Prism Browser (MainActivity)
             mime in setOf("text/html", "application/xhtml+xml") || ext in setOf("html", "htm", "xhtml") -> {
                 Intent(context, com.petal.browser.activity.MainActivity::class.java).apply {
                     action = Intent.ACTION_VIEW
@@ -50,7 +50,7 @@ object PetalFileOpener {
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
             }
-            // 3. PDF Documents -> Petal PDF Viewer
+            // 3. PDF Documents -> Prism PDF Viewer
             ext == "pdf" || mime == "application/pdf" -> {
                 Intent(context, PdfViewerActivity::class.java).apply {
                     action = Intent.ACTION_VIEW
@@ -58,7 +58,7 @@ object PetalFileOpener {
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or newTaskFlag)
                 }
             }
-            // 4. Media (Audio & Video) -> Petal Media Player
+            // 4. Media (Audio & Video) -> Prism Media Player
             mime.startsWith("video/") || mime.startsWith("audio/") ||
             ext in setOf("mp4", "mkv", "webm", "avi", "mov", "3gp", "flv", "ts", "m4v", "wmv",
                          "mp3", "wav", "ogg", "flac", "m4a", "aac", "opus", "mid", "midi") -> {
@@ -69,7 +69,7 @@ object PetalFileOpener {
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_DOCUMENT or newTaskFlag)
                 }
             }
-            // 5. Images -> Petal Image Viewer
+            // 5. Images -> Prism Image Viewer
             mime.startsWith("image/") || ext in setOf("jpg", "jpeg", "png", "webp", "gif", "bmp", "svg", "ico", "heic", "heif", "avif") -> {
                 Intent(context, ImageViewerActivity::class.java).apply {
                     action = Intent.ACTION_VIEW
@@ -78,7 +78,7 @@ object PetalFileOpener {
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or newTaskFlag)
                 }
             }
-            // 6. Text, Code, Documents, Archives -> Petal File Viewer
+            // 6. Text, Code, Documents, Archives -> Prism File Viewer
             mime.startsWith("text/") || mime in setOf(
                 "application/json", "application/xml", "application/javascript", "application/x-javascript",
                 "application/zip", "application/x-zip-compressed", "application/x-tar", "application/x-7z-compressed",

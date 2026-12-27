@@ -1,6 +1,6 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -42,7 +42,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
- * Builtin App Logger & Crash Reporting Engine for Petal Browser.
+ * Builtin App Logger & Crash Reporting Engine for Prism Browser.
  *
  * Features:
  * 1. Thread-safe in-memory ring buffer for runtime diagnostic logs.
@@ -134,8 +134,8 @@ object PetalAppLogger {
         val latestAbnormalExit = exitReasons.firstOrNull { exitInfo ->
             // ActivityManager can return records for transient Android/ART helper
             // processes alongside the app's processes. For example,
-            // "gpu_disable_art_image_" is not Petal and must never be surfaced as
-            // a Petal crash report.
+            // "gpu_disable_art_image_" is not Prism and must never be surfaced as
+            // a Prism crash report.
             val processName = exitInfo.processName.orEmpty()
             val belongsToPetal = processName == context.packageName ||
                     processName.startsWith(context.packageName + ":")
@@ -387,7 +387,7 @@ object PetalAppLogger {
     // Simulates a test crash for Developer & Debug validation (like Essentials).
     @JvmStatic
     fun simulateCrash() {
-        throw RuntimeException("Simulated test crash from Petal Browser Developer Options")
+        throw RuntimeException("Simulated test crash from Prism Browser Developer Options")
     }
 
     // Generates a GitHub Issue URL pre-filled with the crash trace and device diagnostics.
@@ -504,8 +504,8 @@ object PetalAppLogger {
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "application/zip"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Petal Browser Diagnostic Logs (${zipFile.name})")
-                putExtra(Intent.EXTRA_TEXT, "Attached Petal Browser diagnostic logs ZIP bundle.")
+                putExtra(Intent.EXTRA_SUBJECT, "Prism Browser Diagnostic Logs (${zipFile.name})")
+                putExtra(Intent.EXTRA_TEXT, "Attached Prism Browser diagnostic logs ZIP bundle.")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             val chooser = Intent.createChooser(shareIntent, "Export Diagnostic Logs (.zip)")

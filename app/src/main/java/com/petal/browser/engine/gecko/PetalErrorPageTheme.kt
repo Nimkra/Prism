@@ -13,7 +13,7 @@ import java.net.URLDecoder
 
 /**
  * Themes Mozilla's error pages (DNS, certificate, connection refused, blocked content, ...) with the
- * live Petal Material theme (dark, AMOLED, dynamic color), keeping Mozilla's markup, localized text
+ * live Prism Material theme (dark, AMOLED, dynamic color), keeping Mozilla's markup, localized text
  * and the certificate "Advanced" details untouched: only a <style> block and a small retry script
  * are injected. Falls back to Mozilla's own page whenever anything goes wrong.
  *

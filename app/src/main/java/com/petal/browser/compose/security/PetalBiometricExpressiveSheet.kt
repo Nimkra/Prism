@@ -1,6 +1,6 @@
 /*
  * PetalBiometricExpressiveSheet.kt
- * Material 3 Expressive Biometric Authentication Dialog/Overlay for Petal Browser.
+ * Material 3 Expressive Biometric Authentication Dialog/Overlay for Prism Browser.
  * Enhances the system biometric unlock experience with:
  * - Material 3 Expressive dynamic container styling & variable background
  * - Expressive Sunny shape badge with breathing pulse animation
@@ -77,7 +77,7 @@ import com.petal.browser.R
 @Composable
 fun PetalBiometricExpressiveSheet(
     title: String = "Biometric Authentication",
-    subtitle: String = "Confirm your fingerprint to access Petal Browser",
+    subtitle: String = "Confirm your fingerprint to access Prism Browser",
     allowPasswordFallback: Boolean = true,
     onSuccess: () -> Unit,
     onCancel: () -> Unit,

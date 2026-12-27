@@ -24,7 +24,7 @@ import com.petal.browser.ui.theme.toShape
 import androidx.compose.material3.Icon
 
 /**
- * Material 3 Expressive Shaped Hero Art Component for Petal Setup.
+ * Material 3 Expressive Shaped Hero Art Component for Prism Setup.
  * Displays a playful composition with an expressive scalloped center badge,
  * satellite shaped icon badges (controller, music note), and four interior tiles.
  */

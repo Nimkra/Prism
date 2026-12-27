@@ -1,6 +1,6 @@
 /*
  * PetalPipController.kt
- * Universal Picture-in-Picture (PiP) Controller for Petal Browser.
+ * Universal Picture-in-Picture (PiP) Controller for Prism Browser.
  * Unified architecture supporting:
  *   - Standalone Video Player (PetalVideoPlayerScreen / MediaPlayerActivity)
  *   - Standalone Audio Player (PetalAudioPlayerScreen)
@@ -12,7 +12,7 @@
  *   - Seamless Auto-Enter on Android 12+ (API 31+)
  *   - SourceRectHint letterbox/pillarbox geometry for flicker-free window morphing
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.media

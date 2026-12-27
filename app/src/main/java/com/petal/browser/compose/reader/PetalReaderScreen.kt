@@ -1,6 +1,6 @@
 /*
  * PetalReaderScreen.kt
- * Material 3 Expressive Distraction-Free Reader Mode Screen for Petal Browser.
+ * Material 3 Expressive Distraction-Free Reader Mode Screen for Prism Browser.
  * Features:
  * 1. Clean extracted article title, byline, reading time estimate, and body
  * 2. Customizable Reader Themes: Light (Paper), Sepia, Dark (Slate), AMOLED (Pure Black)
@@ -417,7 +417,7 @@ fun PetalReaderScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Text(
-                                                text = "Follow Petal app font",
+                                                text = "Follow Prism app font",
                                                 style = PetalText.rowSubtitle,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )

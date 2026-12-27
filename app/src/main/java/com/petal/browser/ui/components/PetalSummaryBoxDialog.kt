@@ -62,7 +62,7 @@ fun PetalSummaryBoxDialog(
     fun generateSummary() {
         if (apiKey.isBlank()) {
             isLoading = false
-            errorMessage = "Please set an API key for ${selectedProvider.displayName} in Petal AI Settings."
+            errorMessage = "Please set an API key for ${selectedProvider.displayName} in Prism AI Settings."
             return
         }
         isLoading = true

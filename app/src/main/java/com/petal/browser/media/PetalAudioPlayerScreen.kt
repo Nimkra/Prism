@@ -11,7 +11,7 @@
  * - Bottom connected segmented compartment pill bar (Shuffle, Repeat, Favorite with heart pop)
  * - Options and Lyrics bottom sheets
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.media

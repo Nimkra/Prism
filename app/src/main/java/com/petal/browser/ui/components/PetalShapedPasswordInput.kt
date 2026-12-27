@@ -1,6 +1,6 @@
 /*
  * PetalShapedPasswordInput.kt
- * Material 3 Expressive Masked-Password & Passcode Input Component for Petal Browser.
+ * Material 3 Expressive Masked-Password & Passcode Input Component for Prism Browser.
  *
  * Replaces plain dot-masking with deterministic, stable polygon/blob shapes
  * (cookie, clover, pentagon, sunny, pill, arch, flower, gem, etc.) from the

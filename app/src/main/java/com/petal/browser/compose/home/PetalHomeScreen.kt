@@ -1,6 +1,6 @@
 /*
  * PetalHomeScreen.kt
- * Material 3 professional home screen for Petal Browser — Chrome/Edge-style
+ * Material 3 professional home screen for Prism Browser — Chrome/Edge-style
  * squircle shortcut grid with merged frequently-visited sites, slim top bar,
  * and existing search bar / edit dialog / persistence intact.
  *
@@ -554,7 +554,7 @@ fun ComposeView.setupExpressiveHomeScreen(
     }
 }
 
-// 4. Main Petal Home Screen Composable
+// 4. Main Prism Home Screen Composable
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -576,22 +576,10 @@ fun PetalHomeScreen(
     var editingItem by remember { mutableStateOf<Pair<PetalShortcut, Boolean>?>(null) }
     var isAddingNewShortcut by remember { mutableStateOf(false) }
 
-    // Fix (Bug 3): fetchTopVisitedShortcuts() opens SQLite on the composition (main) thread,
-    // blocking the first Compose frame by 100–500ms and leaving contentFrame visually black.
-    // Use LaunchedEffect + Dispatchers.IO so the screen renders immediately with an empty list
-    // that is then populated once the DB query completes off-thread.
-    var autoVisitedSites by remember { mutableStateOf<List<PetalShortcut>>(emptyList()) }
-    LaunchedEffect(removedUrls) {
-        val sites = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            try { fetchTopVisitedShortcuts(context).take(8) } catch (_: Throwable) { emptyList() }
-        }
-        autoVisitedSites = sites
-    }
-    val mergedItems: List<Pair<PetalShortcut, Boolean>> = remember(shortcuts, autoVisitedSites) {
-        val savedUrls = shortcuts.map { it.url }.toSet()
-        val extraVisited = autoVisitedSites.filter { it.url !in savedUrls }
-        // true = user-editable saved shortcut; false = auto-visited
-        shortcuts.map { it to true } + extraVisited.map { it to false }
+    // Do not synthesize shortcuts from browsing/history data. This keeps searches from silently
+    // becoming bookmarks or home-screen tiles.
+    val mergedItems: List<Pair<PetalShortcut, Boolean>> = remember(shortcuts) {
+        shortcuts.map { it to true }
     }
 
     val coroutineScope = rememberCoroutineScope()
@@ -612,7 +600,7 @@ fun PetalHomeScreen(
         }
     }
 
-    // Petal browser profile transition function
+    // Prism browser profile transition function
     fun switchProfile(targetProfileId: String) {
         if (targetProfileId == com.petal.browser.profile.PetalProfileManager.activeProfile.id) return
         coroutineScope.launch {
@@ -690,7 +678,7 @@ fun PetalHomeScreen(
                             glassWallpaper = glassWallpaper
                         )
                     } else {
-                        val isAmoled = homeSp.getBoolean("sp_amoled", false)
+                        val isAmoled = homeSp.getBoolean("sp_amoled", true)
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -711,77 +699,11 @@ fun PetalHomeScreen(
                     com.petal.browser.ui.components.PetalGlassHeaderLayout(
                         modifier = Modifier.fillMaxSize(),
                         pageBackground = homePageBackground,
-                        header = { headerModifier, headerBackdrop ->
-                    com.petal.browser.ui.components.ExpressiveHeader(
-                        modifier = headerModifier,
-                        backdrop = headerBackdrop,
-                        title = "Petal",
-                        subtitle = "Personal Window to the Web",
-                        hasWallpaper = !activeWallpaperUri.isNullOrBlank(),
-                        actions = {
-                                // Wallpaper Customizer Action Button (expressive cookie)
-                                com.petal.browser.ui.components.HeaderActionIcon(
-                                    icon = Icons.Rounded.Palette,
-                                    contentDescription = stringResource(R.string.ui_customize_wallpaper),
-                                    onClick = { showWallpaperSheet = true },
-                                    emphasized = true,
-                                )
-
-                                Spacer(Modifier.width(4.dp))
-
-                                // Expressive Profile Switcher Pill Button (Issue #23)
-                                val currentProfile = com.petal.browser.profile.PetalProfileManager.activeProfile
-                                val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
-                                val profilePillShape = RoundedCornerShape(20.dp)
-                                // Inside the real-glass header the pill is a neutral frosted chip (no Material colours).
-                                val headerGlass = com.petal.browser.ui.components.LocalHeaderGlassStyle.current
-                                Surface(
-                                    shape = profilePillShape,
-                                    color = headerGlass?.chip
-                                        ?: if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
-                                    border = when {
-                                        headerGlass != null -> BorderStroke(0.75.dp, headerGlass.content.copy(alpha = 0.16f))
-                                        else -> null
-                                    },
-                                    modifier = Modifier
-                                        .height(34.dp)
-                                        .liquidGlassChrome(shape = profilePillShape, enabled = isGlass && headerGlass == null)
-                                        .clickable { showProfileSwitchSheet = true }
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.padding(horizontal = 8.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(20.dp)
-                                                .clip(CircleShape)
-                                                .background(currentProfile.getComposeColor().copy(alpha = 0.25f)),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            PetalProfileAvatar(
-                                                profile = currentProfile,
-                                                size = 20.dp,
-                                                shape = CircleShape
-                                            )
-                                        }
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(
-                                            text = currentProfile.name,
-                                            style = PetalText.chip,
-                                            color = headerGlass?.content ?: MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.widthIn(max = 84.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        )
-
+                        header = { headerModifier, _ ->
+                            Box(headerModifier.statusBarsPadding())
                         }
                     ) { topInset ->
-                        // Main home scrolling column wrapped with Petal profile switch animation
+                        // Main home scrolling column wrapped with Prism profile switch animation
                         val homeScrollState = rememberScrollState()
                         Column(
                             modifier = Modifier
@@ -806,11 +728,6 @@ fun PetalHomeScreen(
                             ) {
                                 Spacer(Modifier.height(20.dp))
 
-                                // Greeting Tagline (replaces removed quick shortcuts row)
-                                PetalGreetingTagline(profile = profile)
-
-                                Spacer(Modifier.height(18.dp))
-
                                 // Hero Search Bar (moved down into former quick-actions slot)
                                 PetalSearchBar(onSearch = onSearch)
 
@@ -822,13 +739,6 @@ fun PetalHomeScreen(
                                     onOpenShortcut = { shortcut -> onOpenShortcutUrl(shortcut.url) },
                                     onEditShortcutItem = { item -> editingItem = item },
                                     onAddShortcutClick = { isAddingNewShortcut = true }
-                                )
-
-                                // Brave News: Privacy RSS Top Stories
-                                Spacer(Modifier.height(24.dp))
-                                com.petal.browser.home.news.PetalNewsSection(
-                                    onArticleClick = { url -> onOpenShortcutUrl(url) },
-                                    modifier = Modifier.fillMaxWidth()
                                 )
 
                                 // Tab Collections Section (Firefox-style persistent groups)
@@ -1343,37 +1253,6 @@ private fun PetalSearchBar(onSearch: (String) -> Unit) {
                 )
                 Spacer(Modifier.width(2.dp))
 
-                IconButton(
-                    onClick = {
-                        if (activity != null) {
-                            com.petal.browser.ui.components.PetalAiSearchBridge.showAiSearchResult(activity, "")
-                        }
-                    },
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        Icons.Rounded.AutoAwesome,
-                        contentDescription = stringResource(R.string.ui_petal_ai),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                IconButton(
-                    onClick = {
-                        if (activity != null) {
-                            com.petal.browser.ui.components.PetalVoiceSearchBridge.showVoiceSearchSheet(activity) { result ->
-                                if (result.isNotBlank()) onSearch(result)
-                            }
-                        }
-                    },
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        Icons.Rounded.Mic,
-                        contentDescription = stringResource(R.string.ui_voice_search_2),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
             }
     }
 }
@@ -1437,61 +1316,7 @@ private object PetalSessionGreeting {
 
 @Composable
 private fun PetalGreetingTagline(profile: com.petal.browser.account.PetalUserProfile) {
-    val context = LocalContext.current
-    val username = profile.displayName.ifBlank { "Petal Explorer" }
-
-    var updateWelcomeMessage by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(Unit) {
-        try {
-            val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-            val currentVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName
-            val lastSeenVersion = sp.getString("sp_last_seen_welcome_version", "")
-            if (!currentVersion.isNullOrBlank() && currentVersion != lastSeenVersion) {
-                sp.edit().putString("sp_last_seen_welcome_version", currentVersion).apply()
-                updateWelcomeMessage = "Welcome to Petal v$currentVersion! 🎉 Enjoy the latest updates."
-            }
-        } catch (e: Throwable) {
-            e.printStackTrace()
-        }
-    }
-
-    val tagline = remember(username, updateWelcomeMessage) {
-        if (!updateWelcomeMessage.isNullOrBlank()) {
-            updateWelcomeMessage!!
-        } else {
-            PetalSessionGreeting.getGreeting(username)
-        }
-    }
-
-    PetalHeroCard(
-        shape = RoundedCornerShape(32.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp)
-            .homeLaunchEntrance(1)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            PetalGroupIconBadge(Icons.Rounded.AutoAwesome, modifier = Modifier.size(36.dp), size = 36.dp, iconSize = 20.dp)
-
-            Spacer(Modifier.width(14.dp))
-
-            Text(
-                text = tagline,
-                style = PetalText.rowTitle,
-                color = if (updateWelcomeMessage != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.weight(1f)
-            )
-        }
-    }
+    Spacer(Modifier.height(0.dp))
 }
 
 // 7. Site Brand Icons

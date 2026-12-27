@@ -129,7 +129,7 @@ fun MiscSettingsScreenContent(
                     )
                 }
 
-                // Petal Hop: offline mini-game shown when a page can't load because of connectivity
+                // Prism Hop: offline mini-game shown when a page can't load because of connectivity
                 val offlineGameContext = LocalContext.current
                 val offlineGamePrefs = remember(offlineGameContext) {
                     androidx.preference.PreferenceManager.getDefaultSharedPreferences(offlineGameContext)

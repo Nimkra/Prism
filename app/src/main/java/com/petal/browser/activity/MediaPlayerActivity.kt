@@ -1,8 +1,8 @@
 /*
  * MediaPlayerActivity.kt
- * Standalone activity for Petal Media Player.
+ * Standalone activity for Prism Media Player.
  * Declared with android:label="@string/petal_media_player_name" so Android's
- * system chooser shows "Petal Media Player" explicitly when opening media files.
+ * system chooser shows "Prism Media Player" explicitly when opening media files.
  *
  * Automatically detects whether the opened URI is audio or video:
  *   - Video formats -> PetalVideoPlayerScreen (ExoPlayer + M3 Wavy HUD)
@@ -13,7 +13,7 @@
  *   - Fluid Picture-in-Picture (PiP) mode for both video and music
  *   - Android 12+ (API 31+) gesture Auto-Enter PiP
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.activity

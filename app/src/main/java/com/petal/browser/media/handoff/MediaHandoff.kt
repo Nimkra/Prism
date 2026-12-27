@@ -1,10 +1,10 @@
 /*
  * MediaHandoff.kt
- * Seamless Media Handoff model for Petal Browser.
+ * Seamless Media Handoff model for Prism Browser.
  * Captures the live playback state of a webpage's HTML5 <video> element
  * so playback transitions into the native player without losing position.
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.media.handoff

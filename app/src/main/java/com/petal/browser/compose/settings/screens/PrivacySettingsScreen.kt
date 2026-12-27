@@ -48,7 +48,7 @@ import java.text.NumberFormat
 
 /**
  * Unified Privacy & Security Screen (Stage 5 Consolidation)
- * Single coherent page in Petal containment style organized into 7 core pillars:
+ * Single coherent page in Prism containment style organized into 7 core pillars:
  * 1. Ad & Tracker Blocking (live counter, master switch, filter lists, site exceptions whitelist)
  * 2. Tracking Protection (Standard/Strict segmented control, Total Cookie Protection, Unlinkable Session Partitioning)
  * 3. Fingerprinting Protection (Gecko RFP / FPP primary defense, Canvas/Audio randomization)
@@ -158,7 +158,7 @@ fun PrivacySettingsScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PrivacySettingsScreenContent(
-    privacyProfile: String = "STANDARD",
+    privacyProfile: String = "STRICT",
     adBlockEnabled: Boolean,
     blockThirdPartyCookies: Boolean,
     totalCookieProtection: Boolean = true,
@@ -230,6 +230,9 @@ fun PrivacySettingsScreenContent(
     var showResetPrivacyDialog by remember { mutableStateOf(false) }
     var whitelistDomainInput by remember { mutableStateOf("") }
     var whitelistedDomainsState by remember { mutableStateOf(PetalAdBlockEngine.getWhitelistedDomains()) }
+    var torEnabled by remember { mutableStateOf(sp.getBoolean("sp_tor_proxy_enabled", false)) }
+    var torHost by remember { mutableStateOf(sp.getString("sp_tor_proxy_host", "127.0.0.1") ?: "127.0.0.1") }
+    var torPort by remember { mutableStateOf(sp.getString("sp_tor_proxy_port", "9050") ?: "9050") }
 
     val advancedHighlightIds = remember {
         listOf(
@@ -432,69 +435,85 @@ fun PrivacySettingsScreenContent(
                         .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // 1. Privacy Profile (Standard / Hardened / Strict)
+                    // 1. Fixed maximum-protection mode (profiles are consolidated).
                     PetalSettingsSection(
-                        title = "Privacy Profile",
+                        title = "Maximum Privacy",
                         icon = Icons.Rounded.Security,
                         cardId = "privacy_profile",
                         targetHighlightId = targetHighlightItemId
                     ) {
-                        val profileOptions = listOf(
-                            Triple(
-                                "STANDARD",
-                                "Standard",
-                                "Balanced privacy protections with maximum website compatibility"
-                            ),
-                            Triple(
-                                "HARDENED",
-                                "Hardened (Recommended)",
-                                "Arkenfox baseline with WebRTC leak defense and referrer trimming"
-                            ),
-                            Triple(
-                                "STRICT",
-                                "Strict",
-                                "Tor-style resist fingerprinting, strict origin rules, and hardware API blocks"
-                            )
+                        LaunchedEffect(Unit) { onPrivacyProfileChange("STRICT") }
+                        PetalGroupListRow(
+                            position = PetalGroupPosition.SINGLE,
+                            onClick = {},
+                            selected = true,
+                            leading = {
+                                PetalGroupIconBadge(
+                                    icon = Icons.Rounded.PrivacyTip,
+                                    variant = PetalBadgeVariant.PRIMARY
+                                )
+                            },
+                            content = {
+                                Text("Strict resist-fingerprinting", style = PetalText.rowTitle)
+                                Text(
+                                    "Tor-style fingerprint defenses, strict tracking protection, WebRTC leak blocking, and hardware API restrictions.",
+                                    style = PetalText.rowSubtitle,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            },
+                            trailing = {
+                                Icon(
+                                    Icons.Rounded.CheckCircle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
                         )
-                        PetalGroup(rowCount = profileOptions.size) { index, position ->
-                            val (key, title, subtitle) = profileOptions[index]
-                            val isSelected = privacyProfile.equals(key, ignoreCase = true)
-                            PetalGroupListRow(
-                                position = position,
-                                selected = isSelected,
-                                onClick = { onPrivacyProfileChange(key) },
-                                leading = {
-                                    PetalGroupIconBadge(
-                                        icon = when (key) {
-                                            "STRICT" -> Icons.Rounded.PrivacyTip
-                                            "HARDENED" -> Icons.Rounded.Security
-                                            else -> Icons.Rounded.Shield
-                                        },
-                                        variant = if (isSelected) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SURFACE_TONAL
-                                    )
+                    }
+
+                    PetalSettingsSection(
+                        title = "Tor / Orbot",
+                        icon = Icons.Rounded.Router,
+                        cardId = "privacy_tor",
+                        targetHighlightId = targetHighlightItemId
+                    ) {
+                        PetalSettingsToggleRow(
+                            variant = privacyRowVariants[0],
+                            position = PetalGroupPosition.SINGLE,
+                            title = "Route traffic through Tor",
+                            subtitle = "Requires Orbot or another local Tor SOCKS proxy. Prism must restart after changing this.",
+                            icon = Icons.Rounded.Security,
+                            checked = torEnabled,
+                            onCheckedChange = {
+                                torEnabled = it
+                                sp.edit().putBoolean("sp_tor_proxy_enabled", it).apply()
+                            }
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = torHost,
+                                onValueChange = {
+                                    torHost = it
+                                    sp.edit().putString("sp_tor_proxy_host", it.trim()).apply()
                                 },
-                                content = {
-                                    Text(
-                                        text = title,
-                                        style = PetalText.rowTitle,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = subtitle,
-                                        style = PetalText.rowSubtitle,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                label = { Text("SOCKS host") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                            OutlinedTextField(
+                                value = torPort,
+                                onValueChange = {
+                                    torPort = it.filter(Char::isDigit).take(5)
+                                    sp.edit().putString("sp_tor_proxy_port", torPort).apply()
                                 },
-                                trailing = {
-                                    if (isSelected) {
-                                        Icon(
-                                            Icons.Rounded.CheckCircle,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
-                                }
+                                label = { Text("Port") },
+                                singleLine = true,
+                                modifier = Modifier.width(96.dp)
                             )
                         }
                     }
@@ -625,7 +644,7 @@ fun PrivacySettingsScreenContent(
                             variant = privacyRowVariants[0],
                             position = PetalGroupPosition.MIDDLE,
                             title = "Clear Data on Exit",
-                            subtitle = "Automatically purge cache, cookies, and browsing sessions when closing Petal",
+                            subtitle = "Automatically purge cache, cookies, and browsing sessions when closing Prism",
                             icon = Icons.Rounded.DeleteSweep,
                             checked = clearOnExit,
                             onCheckedChange = onClearOnExitChange
@@ -634,7 +653,7 @@ fun PrivacySettingsScreenContent(
                         PetalGroupNavigationRow(
                             variant = privacyRowVariants[1],
                             title = "App Lock",
-                            subtitle = "Fingerprint or passcode protection for Petal",
+                            subtitle = "Fingerprint or passcode protection for Prism",
                             position = PetalGroupPosition.MIDDLE,
                             onClick = onNavigateToAppLock,
                             leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) }

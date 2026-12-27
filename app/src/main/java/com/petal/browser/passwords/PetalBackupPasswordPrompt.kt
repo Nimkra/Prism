@@ -82,7 +82,7 @@ import androidx.compose.material3.Icon
 
 /**
  * Popup that asks for the password of a V2 .petal backup.
- * Same popup style as Petal's other expressive dialogs (own window, blurred backdrop,
+ * Same popup style as Prism's other expressive dialogs (own window, blurred backdrop,
  * 32dp surface) with a settings-style containment section for the field.
  * Must be called on the main thread. Returns null if the user cancels.
  *
@@ -246,7 +246,7 @@ private fun BackupPasswordContent(
                         style = PetalText.dialogTitle
                     )
                     Text(
-                        text = "Password-protected Petal backup",
+                        text = "Password-protected Prism backup",
                         style = PetalText.dialogBody,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -25,7 +25,7 @@ import kotlin.math.abs
  *
  * This is a port of `mozilla.components.ui.widgets.VerticalSwipeRefreshLayout` (the layout Fenix
  * puts around its engine view). Mozilla's class is `final`, so it cannot be extended by
- * `PetalTabViewController`; the logic is kept identical so Petal behaves like Firefox:
+ * `PetalTabViewController`; the logic is kept identical so Prism behaves like Firefox:
  *
  * - a gesture that moves more sideways than up/down never starts a refresh
  * - a pinch (two fingers) never starts a refresh
@@ -91,7 +91,7 @@ open class PetalVerticalSwipeRefreshLayout @JvmOverloads constructor(
      * SwipeRefreshLayout's own spinner (its private CircleImageView). The gesture, the Gecko
      * "can the page scroll up" check and the refresh commit stay 100% Mozilla/AndroidX; only its
      * drawing differs per [PetalPullRefreshStyle]:
-     *  - every style except FIREFOX: this view is never rasterized and Petal's Compose indicator
+     *  - every style except FIREFOX: this view is never rasterized and Prism's Compose indicator
      *    draws instead (exactly the historic behavior);
      *  - FIREFOX: this view is the indicator (and the Compose overlay draws nothing).
      *

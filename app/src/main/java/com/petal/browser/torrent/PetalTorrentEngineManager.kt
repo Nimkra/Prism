@@ -10,9 +10,9 @@ import com.petal.browser.view.PetalToast
 import java.io.File
 
 /**
- * Petal Torrent Engine Manager
+ * Prism Torrent Engine Manager
  *
- * Petal has NO built-in BitTorrent client. It hands torrents to an app that has one:
+ * Prism has NO built-in BitTorrent client. It hands torrents to an app that has one:
  * 1. 1DM / 1DM+ (Official P2P SDK intent) for `.torrent` files and magnet links.
  * 2. "Hand-off" mode: `.torrent` files are downloaded as ordinary files, magnet links with a web
  *    seed (`ws=`) download that HTTP URL, and any other magnet link goes to the system chooser.
@@ -23,7 +23,7 @@ object PetalTorrentEngineManager {
 
     enum class TorrentEngineMode(val key: String, val title: String, val description: String) {
         ENGINE_1DM("1DM", "1DM Torrent Engine", "Integrates with 1DM/1DM+ for full BitTorrent P2P and DHT swarm downloads"),
-        ENGINE_EMBEDDED("EMBEDDED", "Torrent hand-off", "Saves .torrent files and web seeds as normal downloads; magnet links open in another torrent app (Petal has no built-in torrent client)")
+        ENGINE_EMBEDDED("EMBEDDED", "Torrent hand-off", "Saves .torrent files and web seeds as normal downloads; magnet links open in another torrent app (Prism has no built-in torrent client)")
     }
 
     @JvmStatic

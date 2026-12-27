@@ -15,12 +15,12 @@ import mozilla.components.concept.engine.webextension.WebExtensionDelegate
 
 /**
  * PetalWebExtensionDelegate
- * Petal's Mozilla Android Components [WebExtensionDelegate].
+ * Prism's Mozilla Android Components [WebExtensionDelegate].
  *
  * It is registered through [PetalEngineStore.getStore], next to `WebExtensionSupport`, so every
  * Gecko extension event reaches both: `WebExtensionSupport` keeps `BrowserState.extensions` and
- * `TabSessionState.extensionState` current, and this class owns what only Petal can do:
- *  - install / update permission prompts as Petal Compose dialogs ([PetalExtensionManager.pendingPrompt]),
+ * `TabSessionState.extensionState` current, and this class owns what only Prism can do:
+ *  - install / update permission prompts as Prism Compose dialogs ([PetalExtensionManager.pendingPrompt]),
  *  - the `moz-extension://` popup page, loaded into an EngineSession and hosted by the popup UI,
  *  - tab open / close requests from extensions, adopted into the BrowserStore,
  *  - the user-intent gate that stops websites from waking an extension into popping up its pages.
@@ -122,7 +122,7 @@ class PetalWebExtensionDelegate(private val context: Context) : WebExtensionDele
         }
     }
 
-    // Permission prompts (Petal Compose dialogs)
+    // Permission prompts (Prism Compose dialogs)
 
     override fun onInstallPermissionRequest(
         extension: WebExtension,

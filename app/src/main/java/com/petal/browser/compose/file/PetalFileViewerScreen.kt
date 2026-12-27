@@ -1,8 +1,8 @@
 /*
  * PetalFileViewerScreen.kt
- * Built-in native Material 3 Expressive Petal File Viewer for Petal Browser.
+ * Built-in native Material 3 Expressive Prism File Viewer for Prism Browser.
  * Supports viewing all major file formats with ZArchiver-inspired directory
- * navigation, file type detection, and Petal Containment design:
+ * navigation, file type detection, and Prism Containment design:
  *   • PDF documents (direct embedded native PdfRenderer)
  *   • Archives: .zip, .jar, .xpi, .tar, .gz, .tgz, .7z, .rar
  *     - ZArchiver style: separate folder drill-down, interactive breadcrumbs,
@@ -14,7 +14,7 @@
  *   • Plain text, Markdown, CSV, TSV, XML, JSON, HTML, YAML, TOML, INI, and all code files
  *   • Formatted generic fallback with MIME type identification and external app launch
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.compose.file
@@ -739,7 +739,7 @@ private fun ArchiveViewerContent(
                         }
                     }
 
-                    // Items List with Petal Containment Grouping
+                    // Items List with Prism Containment Grouping
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),

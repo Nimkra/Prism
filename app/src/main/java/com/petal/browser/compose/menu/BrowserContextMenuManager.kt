@@ -765,7 +765,7 @@ object BrowserContextMenuManager {
                             autoStart = true
                         )
                     } catch (e: Exception) {
-                        PetalToast.show(activity, "Petal AI summary unavailable")
+                        PetalToast.show(activity, "Prism AI summary unavailable")
                     }
                 }
 
@@ -1034,7 +1034,7 @@ object BrowserContextMenuManager {
 
     /**
      * Routes a Mozilla [mozilla.components.concept.engine.HitResult] (already classified by
-     * GeckoEngineSession) to Petal's own Compose menus. [hitResult] == null means a press on empty
+     * GeckoEngineSession) to Prism's own Compose menus. [hitResult] == null means a press on empty
      * page area, which shows the page menu.
      */
     @JvmStatic

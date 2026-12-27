@@ -272,7 +272,7 @@ fun AppearanceTypographyPage(
                             }
                         )
 
-                        // 1. Google Sans Flex / Petal Signature
+                        // 1. Google Sans Flex / Prism Signature
                         AnimatedVisibility(
                             visible = fontState.appFont == AppFont.PETAL,
                             enter = fadeIn(PetalSpring.calm()) + expandIn(PetalSpring.calm()),
@@ -494,7 +494,7 @@ fun AppearanceTypographyPage(
                     ) {
                         PetalSettingsToggleRow(
                             title = "Use app font in Reader Mode",
-                            subtitle = "Reader's System font option follows your selected Petal font",
+                            subtitle = "Reader's System font option follows your selected Prism font",
                             icon = Icons.Rounded.ChromeReaderMode,
                             checked = fontState.readerFollowsAppFont,
                             position = PetalGroupPosition.TOP,
@@ -526,7 +526,7 @@ fun AppearanceTypographyPage(
                                         onClick = {
                                             val json = PetalFontPrefs.exportJson(sp).toString(2)
                                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                            cm?.setPrimaryClip(ClipData.newPlainText("Petal Font Config", json))
+                                            cm?.setPrimaryClip(ClipData.newPlainText("Prism Font Config", json))
                                             PetalToast.show(context, "Copied font configuration JSON")
                                         },
                                         modifier = Modifier.weight(1f)
@@ -578,7 +578,7 @@ fun AppearanceTypographyPage(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Paste previously exported Petal font configuration JSON.",
+                        "Paste previously exported Prism font configuration JSON.",
                         style = PetalText.dialogBody
                     )
                     com.petal.browser.ui.kit.TextField(

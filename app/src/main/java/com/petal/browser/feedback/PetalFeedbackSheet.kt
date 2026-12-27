@@ -106,7 +106,7 @@ fun PetalFeedbackSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             PetalSheetHeader(
-                title = if (isAutoPrompt) "Enjoying Petal?" else "Rate & Star Petal",
+                title = if (isAutoPrompt) "Enjoying Prism?" else "Rate & Star Prism",
                 subtitle = "Review on Google Play or star shreyagarwal72/petal on GitHub",
                 leading = {
                     val badgeContainer = cs.primaryContainer
@@ -288,7 +288,7 @@ fun PetalFeedbackSheet(
                     exit = fadeOut(PetalSpring.calm()) + shrinkVertically(PetalSpring.calm())
                 ) {
                     Text(
-                        text = "Thank you! Your stars help others discover Petal on Google Play and support open-source development on GitHub.",
+                        text = "Thank you! Your stars help others discover Prism on Google Play and support open-source development on GitHub.",
                         style = PetalText.rowSubtitle,
                         color = cs.primary,
                         modifier = Modifier.padding(top = 10.dp)
@@ -304,7 +304,7 @@ fun PetalFeedbackSheet(
                 ) {
                     PetalSheetSectionLabel("Public reviews", modifier = Modifier.padding(0.dp))
                     Text(
-                        text = "Post a review everyone can read, in the app and on Petal's website. No account needed.",
+                        text = "Post a review everyone can read, in the app and on Prism's website. No account needed.",
                         style = PetalText.rowSubtitle,
                         color = cs.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
@@ -363,9 +363,9 @@ fun PetalFeedbackSheet(
                             } else {
                                 PetalFeedbackManager.requestPlayReview(activity, context) { openedFallback ->
                                     if (openedFallback) {
-                                        onMessage("Opening Petal on Google Play")
+                                        onMessage("Opening Prism on Google Play")
                                     } else {
-                                        onMessage("Thanks for rating Petal!")
+                                        onMessage("Thanks for rating Prism!")
                                     }
                                 }
                                 onDismiss()
@@ -450,7 +450,7 @@ fun PetalFeedbackSheet(
                             PetalFeedbackManager.markGitHubStarred(sp)
                             githubStarred = true
                             PetalFeedbackManager.openGitHubRepo(context)
-                            onMessage("Opening Petal on GitHub — tap ★ Star to support!")
+                            onMessage("Opening Prism on GitHub — tap ★ Star to support!")
                             onDismiss()
                         },
                         onMenuClick = { githubMenuExpanded = true },

@@ -1175,7 +1175,7 @@ private fun SetupPetalAiKeyStepPage(sp: SharedPreferences) {
 // ==========================================
 @Composable
 private fun SearchEngineStepPage(sp: SharedPreferences) {
-    var searchEngineIndex by remember { mutableStateOf(sp.getString("sp_search_engine", "0") ?: "0") }
+    var searchEngineIndex by remember { mutableStateOf(sp.getString("sp_search_engine", "1") ?: "1") }
 
     val engines = listOf(
         Pair("0", "Google"),

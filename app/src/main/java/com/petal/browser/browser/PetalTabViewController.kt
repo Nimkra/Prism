@@ -502,7 +502,7 @@ class PetalTabViewController private constructor(
         // Pull-to-refresh is Mozilla's own: this view is a vertical-only SwipeRefreshLayout
         // (PetalVerticalSwipeRefreshLayout, a port of Fenix's VerticalSwipeRefreshLayout) driven by
         // android-components' SwipeRefreshFeature (see bindTab), the same stack Fenix uses.
-        // Its default spinner is never drawn; Petal's Compose indicator (RefreshBarLoadingIndicatorLazy)
+        // Its default spinner is never drawn; Prism's Compose indicator (RefreshBarLoadingIndicatorLazy)
         // is fed through onPullProgress / onRefreshStateChanged by whoever hosts this view.
         // Tab pages are drawn by android-components' GeckoEngineView, whose inner GeckoView
         // defaults to a SurfaceView (official Mozilla GeckoView default). Switch to TextureView
@@ -636,7 +636,7 @@ class PetalTabViewController private constructor(
         // Extensions: no manual attach. WebExtensionSupport observes the BrowserStore and binds this session
         // as soon as it is linked (LinkEngineSessionAction in materializeTabSession / createTabSession).
         geckoSession?.let { gs ->
-            // Prompt Delegate: Petal takes sole ownership (GeckoEngineSession never installs one).
+            // Prompt Delegate: Prism takes sole ownership (GeckoEngineSession never installs one).
             // Use PetalPromptDelegateWrapper so the activityProvider / incognitoProvider lambdas
             // point at THIS view after Activity recreation, without replacing the delegate object
             // on a live GeckoSession (which would race with any in-flight GeckoResult resolution).
@@ -801,7 +801,7 @@ class PetalTabViewController private constructor(
                 )
             }
 
-            // Permission Delegate: Petal takes sole ownership (GeckoEngineSession never installs one).
+            // Permission Delegate: Prism takes sole ownership (GeckoEngineSession never installs one).
             // Use PetalPermissionDelegateWrapper with rebind so activitySupplier always points at
             // the current Activity after a configuration change.
             val existingPerm = gs.permissionDelegate
@@ -874,7 +874,7 @@ class PetalTabViewController private constructor(
             }
 
             // On-device Firefox Translations: chain Mozilla's own translations delegate (so the
-            // BrowserStore keeps its state) and mirror detected language / progress into Petal's UI.
+            // BrowserStore keeps its state) and mirror detected language / progress into Prism's UI.
             // A delegate that is already ours (session outlived a previous view) is left in place.
             try {
                 val existingTranslations = gs.translationsSessionDelegate
@@ -901,7 +901,7 @@ class PetalTabViewController private constructor(
                 )
             }
 
-            // GeckoSession HistoryDelegate to record top-level page visits into Petal history
+            // GeckoSession HistoryDelegate to record top-level page visits into Prism history
             val existingHistory = gs.historyDelegate
             if (existingHistory !is PetalOwnedDelegate) {
                 engineHistoryDelegate = existingHistory
@@ -1033,9 +1033,9 @@ class PetalTabViewController private constructor(
         dismissOfflineGame()
         val rawUrl = url.trim()
         if (rawUrl.isEmpty()) return
-        if (rawUrl.equals("Petal Home", ignoreCase = true) || rawUrl.equals("Petal Start", ignoreCase = true)) {
+        if (rawUrl.equals("Prism Home", ignoreCase = true) || rawUrl.equals("Prism Start", ignoreCase = true)) {
             pageUrl = "about:blank"
-            pageTitle = "Petal Home"
+            pageTitle = "Prism Home"
             observedSession?.loadUrl("about:blank")
             publishState()
             return
@@ -1071,7 +1071,7 @@ class PetalTabViewController private constructor(
         ) {
             pendingNavUrl = null
             pageUrl = "about:blank"
-            pageTitle = "Petal Home"
+            pageTitle = "Prism Home"
             observedSession?.loadUrl("about:blank")
         } else {
             applyPageSettings(targetUrl)
@@ -1816,7 +1816,7 @@ class PetalTabViewController private constructor(
         crashErrorView = PetalCrashOverlayHelper.dismissCrashErrorState(this, crashErrorView)
     }
 
-    // --- Petal Hop offline game (shown instead of the error page for connectivity failures) ---
+    // --- Prism Hop offline game (shown instead of the error page for connectivity failures) ---
     private var offlineGameView: android.view.View? = null
     private var offlineGameUrl: String? = null
     private var offlineGameShownAt = 0L
@@ -2086,9 +2086,9 @@ class PetalTabViewController private constructor(
     /**
      * Mozilla's SwipeRefreshFeature registers an OnChildScrollUpCallback that asks Gecko
      * (InputResultDetail.canOverscrollTop) whether the page can still scroll up. Do not override
-     * canChildScrollUp(): that would bypass the callback and re-introduce Petal's own heuristics.
+     * canChildScrollUp(): that would bypass the callback and re-introduce Prism's own heuristics.
      *
-     * The feature installs its own OnRefreshListener, so wrap it to keep Petal's per-page
+     * The feature installs its own OnRefreshListener, so wrap it to keep Prism's per-page
      * settings (desktop mode, user agent) applied before every pull-triggered reload.
      */
     override fun setOnRefreshListener(listener: SwipeRefreshLayout.OnRefreshListener?) {
@@ -2129,7 +2129,7 @@ class PetalTabViewController private constructor(
      * android-components' GeckoEngineView calls release() from onDetachedFromWindow(), which removes
      * the GeckoSession from the GeckoView: the tab keeps loading but the surface stays black.
      * Fenix recovers because SessionFeature.start() renders the session again when the view comes
-     * back. Petal binds sessions itself, so do the same here. render() is a no-op when the session is
+     * back. Prism binds sessions itself, so do the same here. render() is a no-op when the session is
      * already shown.
      */
     private fun ensureSessionRendered() {
@@ -2168,7 +2168,7 @@ class PetalTabViewController private constructor(
         mozilla.components.browser.state.state.BrowserState,
         mozilla.components.browser.state.action.BrowserAction>? = null
 
-    // Same flow as Mozilla's ContextMenuFeature, minus its UI: watch the selected tab's HitResult in the BrowserStore, consume it, and show Petal's own Compose menu.
+    // Same flow as Mozilla's ContextMenuFeature, minus its UI: watch the selected tab's HitResult in the BrowserStore, consume it, and show Prism's own Compose menu.
     private fun startContextMenuObserver() {
         if (contextMenuSubscription != null) return
         contextMenuSubscription = browserStore.observeManually { state ->
@@ -2347,7 +2347,7 @@ class PetalTabViewController private constructor(
 
     private fun recordHistoryVisit(targetUrl: String, titleToRecord: String? = null, force: Boolean = false) {
         val rawTitle = titleToRecord ?: pageTitle
-        val effectiveTitle = if (rawTitle.isBlank() || rawTitle == "Petal Start" || rawTitle == "Petal Home") {
+        val effectiveTitle = if (rawTitle.isBlank() || rawTitle == "Prism Start" || rawTitle == "Prism Home") {
             try {
                 val host = android.net.Uri.parse(targetUrl).host
                 if (!host.isNullOrBlank()) host else targetUrl
@@ -2766,7 +2766,7 @@ private class ExternalSchemeNavigationDelegate(
                     context.startActivity(appIntent)
                     return org.mozilla.geckoview.GeckoResult.fromValue(org.mozilla.geckoview.AllowOrDeny.DENY)
                 } catch (_: android.content.ActivityNotFoundException) {
-                    // No non-browser app handles this link: keep loading it in Petal.
+                    // No non-browser app handles this link: keep loading it in Prism.
                 } catch (_: Throwable) {}
             }
         }

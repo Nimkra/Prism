@@ -16,7 +16,7 @@ import com.petal.browser.ui.theme.layout.pillShape
 /**
  * PetalShapes
  * Authoritative Single Source of Truth for all Design System Shapes and Surfaces
- * in Petal Browser. Unifies Material 3 Expressive shapes, squircle continuous-curvature
+ * in Prism Browser. Unifies Material 3 Expressive shapes, squircle continuous-curvature
  * surfaces, dynamic corner models (Cut, Scoop, Notch, Squircle), and button presets.
  */
 object PetalShapes {

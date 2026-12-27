@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Petal in-app update installer and downloader.
+ * Prism in-app update installer and downloader.
  * Uses Mozilla Firefox's official download pipeline exclusively.
  * Does not use the legacy android.app.DownloadManager.
  */
@@ -32,7 +32,7 @@ class PetalUpdateInstallerReceiver : BroadcastReceiver() {
         const val KEY_UPDATE_FILE_PATH = "sp_active_update_file_path"
         const val KEY_UPDATE_VERSION = "sp_active_update_version"
 
-        // Downloads update APK using Petal Download Manager engine with live progress callbacks.
+        // Downloads update APK using Prism Download Manager engine with live progress callbacks.
         @JvmStatic
         suspend fun downloadAndInstallApk(
             context: Context,
@@ -45,7 +45,7 @@ class PetalUpdateInstallerReceiver : BroadcastReceiver() {
         }
 
         /**
-         * Enqueues the update download through the shared Petal download bridge (Mozilla download engine).
+         * Enqueues the update download through the shared Prism download bridge (Mozilla download engine).
          * Runs in background with notification and automatically prompts to install on completion.
          */
         @JvmStatic
@@ -54,7 +54,7 @@ class PetalUpdateInstallerReceiver : BroadcastReceiver() {
             return PetalUpdateManager.startUpdateDownload(context, downloadUrl, version)
         }
 
-        // Backward compatibility stub delegating to Petal Download Manager.
+        // Backward compatibility stub delegating to Prism Download Manager.
         @JvmStatic
         fun enqueueSystemUpdateDownload(context: Context, downloadUrl: String, version: String): Long {
             return enqueuePetalUpdateDownload(context, downloadUrl, version)

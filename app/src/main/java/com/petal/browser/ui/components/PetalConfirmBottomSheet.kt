@@ -69,7 +69,7 @@ fun PetalConfirmBottomSheet(
     }
 }
 
-// Material 3 Expressive Confirmation Bottom Sheet for Petal Browser. Used for tab closing, quit confirmation, and bottom dialogs.
+// Material 3 Expressive Confirmation Bottom Sheet for Prism Browser. Used for tab closing, quit confirmation, and bottom dialogs.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PetalConfirmSheetContent(

@@ -19,7 +19,7 @@ data class DetectedImport(
 /**
  * PetalCredentialImporter
  * Supports importing credentials from Chrome CSV, Firefox CSV, Bitwarden JSON,
- * 1Password CSV, Dashlane CSV, and Petal Vault JSON.
+ * 1Password CSV, Dashlane CSV, and Prism Vault JSON.
  *
  * Implements RFC-4180 compliant CSV parsing with support for multi-line notes,
  * embedded quotes, CRLF, and BOM stripping, while strictly preserving password spaces.
@@ -377,12 +377,12 @@ object PetalCredentialImporter {
                 try {
                     val imported = PetalCredentialVault.importEncryptedOrThrow(cleanContent)
                     DetectedImport(
-                        formatName = "Encrypted Petal Vault",
+                        formatName = "Encrypted Prism Vault",
                         directImportCount = imported
                     )
                 } catch (e: Exception) {
                     DetectedImport(
-                        formatName = "Encrypted Petal Vault",
+                        formatName = "Encrypted Prism Vault",
                         errorMessage = e.message ?: "Failed to decrypt backup"
                     )
                 }
@@ -394,7 +394,7 @@ object PetalCredentialImporter {
                 } else {
                     try {
                         val imported = PetalCredentialVault.importFromJson(cleanContent)
-                        DetectedImport(formatName = "Petal Vault JSON", directImportCount = imported)
+                        DetectedImport(formatName = "Prism Vault JSON", directImportCount = imported)
                     } catch (e: Exception) {
                         DetectedImport(formatName = "JSON", errorMessage = e.message ?: "Invalid JSON backup")
                     }

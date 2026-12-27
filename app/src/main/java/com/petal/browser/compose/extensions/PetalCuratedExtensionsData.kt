@@ -31,7 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
- * Curated icon + accent color mapping for Petal's recommended extensions catalog.
+ * Curated icon + accent color mapping for Prism's recommended extensions catalog.
  *
  * This is a pure data file — no logic, no state, no Android dependencies beyond
  * Compose icons. The [PetalExtensionsScreen] uses this to render per-extension

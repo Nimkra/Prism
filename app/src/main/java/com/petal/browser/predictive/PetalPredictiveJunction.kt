@@ -1,6 +1,6 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -82,7 +82,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Global settings & state junction for Predictive Back and Depth Blur effects across the Petal App.
+ * Global settings & state junction for Predictive Back and Depth Blur effects across the Prism App.
  *
  * Ported 1:1 from RvSystem-Monitor & PixelPlayer's official architecture.
  */
@@ -102,7 +102,7 @@ object PetalPredictiveJunction {
     private val _isLiveUnderlayEnabled = MutableStateFlow(true)
     val isLiveUnderlayEnabled: StateFlow<Boolean> = _isLiveUnderlayEnabled.asStateFlow()
 
-    private val _backStyle = MutableStateFlow(PetalBackStyle.Petal)
+    private val _backStyle = MutableStateFlow(PetalBackStyle.Prism)
     val backStyle: StateFlow<PetalBackStyle> = _backStyle.asStateFlow()
 
     private val _backExitDirection = MutableStateFlow(PetalBackExitDirection.AlwaysRight)
@@ -146,7 +146,7 @@ object PetalPredictiveJunction {
         _isLiveUnderlayEnabled.value = prefs.getBoolean(KEY_LIVE_UNDERLAY_ENABLED, true)
         _isPredictiveBackEnabled.value = prefs.getBoolean(KEY_PREDICTIVE_BACK_ENABLED, true)
         _isDepthBlurEnabled.value = prefs.getBoolean(KEY_DEPTH_BLUR_ENABLED, true)
-        val defaultBackStyle = PetalBackStyle.Petal
+        val defaultBackStyle = PetalBackStyle.Prism
         _backStyle.value = PetalBackStyle.fromKey(prefs.getString(KEY_BACK_STYLE, defaultBackStyle.key))
         _backExitDirection.value = PetalBackExitDirection.fromKey(prefs.getString(KEY_BACK_EXIT_DIRECTION, null))
     }
@@ -479,7 +479,7 @@ fun PredictiveBackState.toInput(
 )
 
 /**
- * Screen wrapper that applies predictive back visual effects and depth blur to full-screen Petal surfaces.
+ * Screen wrapper that applies predictive back visual effects and depth blur to full-screen Prism surfaces.
  * Ported 1:1 from RvSystem-Monitor & PixelPlayer:
  * - Background (behind) surface: 24.dp depth blur + black dim overlay (0.40f/0.75f clearing as gesture completes)
  *   with aospSharedAxisPopEnter parallax slide in (-33% -> 0).

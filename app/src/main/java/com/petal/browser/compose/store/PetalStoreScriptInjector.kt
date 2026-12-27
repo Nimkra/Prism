@@ -12,7 +12,7 @@ import org.mozilla.geckoview.GeckoSession
  *
  * Scripts are verified (SHA-256) and matched against the page URL by [PetalStoreCatalog],
  * combined into a single guarded payload, and delivered through a `javascript:` URI, the
- * same channel Petal already uses for its other page-level injections. The payload is
+ * same channel Prism already uses for its other page-level injections. The payload is
  * percent-encoded (the raw form broke on `%`, `#` and newlines) and wrapped in `void(...)`
  * so the load can never replace the page with the script's return value.
  */

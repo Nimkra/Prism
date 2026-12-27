@@ -1,10 +1,10 @@
 /*
  * ImageViewerActivity.kt
- * Standalone activity for Petal Image Viewer.
+ * Standalone activity for Prism Image Viewer.
  * Declared with android:label="@string/petal_image_viewer_name" so Android's
- * system chooser shows "Petal Image Viewer" explicitly when opening images.
+ * system chooser shows "Prism Image Viewer" explicitly when opening images.
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.activity

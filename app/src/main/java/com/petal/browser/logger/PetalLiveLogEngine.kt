@@ -1,6 +1,6 @@
 /*
  * PetalLiveLogEngine.kt
- * High-performance, zero-latency live logging & diagnostic engine for Petal Browser.
+ * High-performance, zero-latency live logging & diagnostic engine for Prism Browser.
  * Built specifically for live debugging in Termux and developer environments.
  *
  * Capabilities:
@@ -8,14 +8,14 @@
  *    - Embedded HTTP/SSE server on 127.0.0.1:8765 (/stream, /status, /blank-check, /logs)
  *    - Continuous file sink to /storage/emulated/0/Download/petal_live.log
  * 2. In-Process Logcat Reader:
- *    - Captures all Android logcat entries for Petal's process (including GeckoView native threads)
+ *    - Captures all Android logcat entries for Prism's process (including GeckoView native threads)
  * 3. Blank Page Sentinel:
  *    - Actively detects zero-height surfaces, missing firstContentfulPaint after page stop,
  *      cosmetic CSS hiding document.body, and network/TLS load failures
  * 4. Web Console & JS Error Ingestion:
  *    - Bridges client-side errors and warnings from defuser.js into the live stream
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.logger
@@ -77,7 +77,7 @@ object PetalLiveLogEngine {
 
     // Current State for /status and /blank-check diagnostics
     @Volatile var currentUrl: String = "about:blank"
-    @Volatile var currentTitle: String = "Petal Home"
+    @Volatile var currentTitle: String = "Prism Home"
     @Volatile var isLoading: Boolean = false
     @Volatile var currentProgress: Int = 0
     @Volatile var firstContentfulPaint: Boolean = false
@@ -356,7 +356,7 @@ object PetalLiveLogEngine {
                         // Send greeting event
                         val welcomeJson = JSONObject().apply {
                             put("event", "connected")
-                            put("app", "Petal Browser")
+                            put("app", "Prism Browser")
                             put("pid", Process.myPid())
                             put("url", currentUrl)
                             put("message", "Live log stream connected to Termux")
@@ -444,7 +444,7 @@ object PetalLiveLogEngine {
 
                     else -> {
                         val help = buildString {
-                            appendLine("Petal Browser Live Diagnostic Server (v1.0)")
+                            appendLine("Prism Browser Live Diagnostic Server (v1.0)")
                             appendLine("──────────────────────────────────────────")
                             appendLine("GET /stream       - Real-time Server-Sent Events (SSE) log stream")
                             appendLine("GET /status       - JSON snapshot of current tab, engine & surface state")
@@ -646,7 +646,7 @@ object PetalLiveLogEngine {
                     val l = reader.readLine() ?: break
                     // Filter to our PID or key browser tags
                     val isMyPid = l.contains(myPid)
-                    val isGeckoTag = l.contains("Gecko") || l.contains("Petal") || l.contains("MainActivity") || l.contains("libxul")
+                    val isGeckoTag = l.contains("Gecko") || l.contains("Prism") || l.contains("MainActivity") || l.contains("libxul")
                     if (!isMyPid && !isGeckoTag) continue
 
                     // Ignore high-volume spam

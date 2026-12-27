@@ -12,7 +12,7 @@ import android.view.animation.DecelerateInterpolator
 import androidx.activity.BackEventCompat
 
 /**
- * Manages real-time predictive back gesture card transformations for Petal Browser's
+ * Manages real-time predictive back gesture card transformations for Prism Browser's
  * web and homepage surfaces (contentFrame).
  *
  * Implements Material 3 Expressive and Android 14/15 Predictive Back motion specs,

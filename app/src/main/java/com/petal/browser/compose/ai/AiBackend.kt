@@ -120,7 +120,7 @@ sealed class AiBackendException(
     ) : AiBackendException(message)
 }
 
-// Common streaming backend interface for Petal AI.
+// Common streaming backend interface for Prism AI.
 interface AiBackend {
     /**
      * Executes a streaming chat completion call.

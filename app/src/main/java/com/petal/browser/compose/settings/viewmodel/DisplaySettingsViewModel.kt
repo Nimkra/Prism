@@ -31,7 +31,7 @@ class DisplaySettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     val predictiveBackStyle: StateFlow<com.petal.browser.predictive.PetalBackStyle> = settingsRepository.predictiveBackStyle
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), com.petal.browser.predictive.PetalBackStyle.Petal)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), com.petal.browser.predictive.PetalBackStyle.Prism)
 
     val predictiveBackExitDirection: StateFlow<com.petal.browser.predictive.PetalBackExitDirection> = settingsRepository.predictiveBackExitDirection
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), com.petal.browser.predictive.PetalBackExitDirection.AlwaysRight)

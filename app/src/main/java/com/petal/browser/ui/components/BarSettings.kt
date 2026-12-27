@@ -224,7 +224,7 @@ object BarSettings {
             BarPrefs.KEY_NAV_SHOW_ON_PAGES -> navShowOnPages = p.getBoolean(key, true)
             BarPrefs.KEY_NAV_MID_SLOT -> navMidSlot = NavMidSlot.fromPref(p.getString(key, null))
             KEY_ACTION, KEY_AI_LEGACY ->
-                contextAction = p.getString(KEY_ACTION, if (p.getBoolean(KEY_AI_LEGACY, true)) "AI" else "NONE") ?: "AI"
+                contextAction = p.getString(KEY_ACTION, "NONE")?.takeIf { it != "AI" && it != "AI_RESEARCH" } ?: "NONE"
             BarPrefs.KEY_MERGE_LEADING, BarPrefs.KEY_MERGE_TRAILING ->
                 mergeActions = BarPrefs.getSanitizedMergeActions(p)
         }

@@ -1,6 +1,6 @@
 /*
  * PetalSettingsSearchIndex.kt
- * Comprehensive search index and typo-tolerant search engine for Petal Settings.
+ * Comprehensive search index and typo-tolerant search engine for Prism Settings.
  * Indexes all preferences, toggles, controls, and features across all 10 categories.
  */
 
@@ -32,7 +32,7 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "app_icon_choose",
             title = "App Icon",
-            subtitle = "Choose the Petal launcher icon (applied when closing Petal)",
+            subtitle = "Choose the Prism launcher icon (applied when closing Prism)",
             category = SettingsCategory.APP_ICON,
             keywords = listOf("icon", "app icon", "launcher", "logo", "alias", "bloom", "swirl", "classic", "shield", "lens", "globe", "pointer", "window", "home screen", "themed icon", "material you")
         ),
@@ -98,7 +98,7 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "appearance_fonts",
             title = "App Typography & Custom Fonts",
-            subtitle = "Select built-in fonts (Google Sans Flex / Petal Signature, Nunito, System) or import custom TTF/OTF",
+            subtitle = "Select built-in fonts (Google Sans Flex / Prism Signature, Nunito, System) or import custom TTF/OTF",
             category = SettingsCategory.APPEARANCE,
             keywords = listOf("font", "typography", "custom font", "google sans flex", "petal signature", "nunito", "system", "typeface", "ttf", "otf", "text style")
         ),
@@ -161,14 +161,14 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "appearance_search_widget",
             title = "Home Screen Widgets",
-            subtitle = "Customize Petal widgets: cookie shapes, colors, shortcuts, corner radius, outline and transparency",
+            subtitle = "Customize Prism widgets: cookie shapes, colors, shortcuts, corner radius, outline and transparency",
             category = SettingsCategory.APPEARANCE,
             keywords = listOf("widget", "search widget", "home screen", "launcher widget", "transparency", "cookie", "shapes", "shortcuts", "petal widget", "customize widget")
         ),
         SettingsSearchItem(
             id = "appearance_language",
             title = "App Language",
-            subtitle = "Choose display language override for Petal Browser with 30 supported languages",
+            subtitle = "Choose display language override for Prism Browser with 30 supported languages",
             category = SettingsCategory.APPEARANCE,
             keywords = listOf("language", "locale", "translation", "english", "hinglish", "spanish", "french", "german", "chinese", "hindi", "arabic", "russian", "japanese")
         ),
@@ -312,7 +312,7 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "search_homepage_type",
             title = "Homepage & New Tab Layout",
-            subtitle = "Choose between Petal Expressive Home, Blank Page, or Custom URL",
+            subtitle = "Choose between Prism Expressive Home, Blank Page, or Custom URL",
             category = SettingsCategory.SEARCH_HOMEPAGE,
             keywords = listOf("homepage", "new tab", "home", "start page", "custom url", "blank page")
         ),
@@ -391,7 +391,7 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "display_double_back",
             title = "Double Back to Exit",
-            subtitle = "Experimental & Advanced: Require pressing back twice quickly to exit Petal",
+            subtitle = "Experimental & Advanced: Require pressing back twice quickly to exit Prism",
             category = SettingsCategory.DISPLAY_ZOOM,
             keywords = listOf("double back", "back to exit", "confirm exit", "experimental")
         ),
@@ -503,7 +503,7 @@ object PetalSettingsSearchIndex {
         // ==================== MISCELLANEOUS ====================
         SettingsSearchItem(
             id = "misc_custom_tabs",
-            title = "Petal Custom Tabs",
+            title = "Prism Custom Tabs",
             subtitle = "Open links from external apps in a fast, lightweight Custom Tab overlay with tracking protection",
             category = SettingsCategory.MISCELLANEOUS,
             keywords = listOf("custom tabs", "chrome custom tabs", "external links", "tab overlay", "etp")
@@ -517,7 +517,7 @@ object PetalSettingsSearchIndex {
         ),
         SettingsSearchItem(
             id = "misc_offline_game",
-            title = "Petal Hop Offline Game",
+            title = "Prism Hop Offline Game",
             subtitle = "Play the offline runner game whenever pages cannot load without internet connectivity",
             category = SettingsCategory.MISCELLANEOUS,
             keywords = listOf("offline game", "petal hop", "mini game", "offline", "no internet")
@@ -571,7 +571,7 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "updater_check_now",
             title = "Check for Updates Now",
-            subtitle = "Query GitHub release API for new Petal Browser versions and changelogs",
+            subtitle = "Query GitHub release API for new Prism Browser versions and changelogs",
             category = SettingsCategory.UPDATER,
             keywords = listOf("check for updates", "update app", "github release", "latest version", "apk update")
         ),
@@ -594,7 +594,7 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "about_petal_version",
             title = "App Version & Build Information",
-            subtitle = "View current Petal Browser release version, versionCode, architecture, and engine",
+            subtitle = "View current Prism Browser release version, versionCode, architecture, and engine",
             category = SettingsCategory.ABOUT,
             keywords = listOf("version", "build", "about", "architecture", "v2.0", "license", "package")
         ),
@@ -608,14 +608,14 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "about_rate_play_store",
             title = "Rate on Google Play Store",
-            subtitle = "Rate Petal Browser with stars on Google Play",
+            subtitle = "Rate Prism Browser with stars on Google Play",
             category = SettingsCategory.ABOUT,
             keywords = listOf("rate", "play store", "review", "stars", "rating", "google play")
         ),
         SettingsSearchItem(
             id = "about_star_github",
             title = "Star on GitHub",
-            subtitle = "Support Petal Browser by starring shreyagarwal72/petal on GitHub",
+            subtitle = "Support Prism Browser by starring shreyagarwal72/petal on GitHub",
             category = SettingsCategory.ABOUT,
             keywords = listOf("star", "github star", "stargazers", "shreyagarwal72", "favorite")
         ),
@@ -666,7 +666,7 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "media_background_play",
             title = "Background Media Playback",
-            subtitle = "Keep audio playing when switching apps, minimizing Petal, or locking the device",
+            subtitle = "Keep audio playing when switching apps, minimizing Prism, or locking the device",
             category = SettingsCategory.MEDIA,
             keywords = listOf("background play", "background audio", "background music", "lock screen", "audio play")
         ),
@@ -687,7 +687,7 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "app_lock_config",
             title = "App Lock",
-            subtitle = "Require fingerprint or a passcode every time Petal opens",
+            subtitle = "Require fingerprint or a passcode every time Prism opens",
             category = SettingsCategory.APP_LOCK,
             keywords = listOf("lock", "app lock", "passcode", "password", "pin", "fingerprint", "biometric", "protect", "profile lock")
         ),

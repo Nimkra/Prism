@@ -1,6 +1,6 @@
 /*
  * PetalImageViewerScreen.kt
- * Built-in native image viewer for Petal Browser.
+ * Built-in native image viewer for Prism Browser.
  * Material 3 Expressive & Liquid Glass — offline-first, works on all image sources:
  *   • Local downloaded files (Downloads page preview strip + row items)
  *   • Web/remote URLs (long-press on website images → context menu)
@@ -18,7 +18,7 @@
  *  - Comic / Webtoon Continuous Vertical Scroll Mode (Soul Browser Style)
  *  - Liquid Glass containment with isolated wallpaper capture (zero recursive crashes)
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.compose.downloads

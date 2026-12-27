@@ -55,7 +55,7 @@ private const val UNDO_SNAPSHOT_MAX = 25
 /**
  * PetalBrowserViewModel
  * Unidirectional Reactive ViewModel bridging Mozilla's [BrowserStore] into
- * pure Jetpack Compose UI surfaces for Petal Browser.
+ * pure Jetpack Compose UI surfaces for Prism Browser.
  *
  * Eliminates the legacy MainActivity god-class and manages all tab lifecycles,
  * navigation actions, and sheet states via pure StateFlow streams.
@@ -432,7 +432,7 @@ class PetalBrowserViewModel @Inject constructor(
             url
         }
         val formattedUrl = if (targetUrl.isBlank()) "about:home" else PetalBrowserUtils.queryWrapper(context, targetUrl.trim())
-        val tabTitle = if (PetalBrowserUtils.isHomePage(formattedUrl)) "Petal Home" else ""
+        val tabTitle = if (PetalBrowserUtils.isHomePage(formattedUrl)) "Prism Home" else ""
         if (selectTab) {
             PetalEngineStore.createTabSession(
                 context = context,
@@ -755,7 +755,7 @@ class PetalBrowserViewModel @Inject constructor(
         }
         dropPlaceholderHomeTab()
         PetalRecentlyClosedManager.removeClosedTab(tab.id)
-        val url = if (tab.url.isBlank() || tab.url == "Petal Home" || tab.url.equals("about:blank", ignoreCase = true)) {
+        val url = if (tab.url.isBlank() || tab.url == "Prism Home" || tab.url.equals("about:blank", ignoreCase = true)) {
             "about:home"
         } else {
             tab.url
@@ -795,7 +795,7 @@ class PetalBrowserViewModel @Inject constructor(
         }
         dropPlaceholderHomeTab()
         PetalRecentlyClosedManager.removeClosedTab(rec.id)
-        val effectiveUrl = if (rec.url.isBlank() || rec.url == "Petal Home" || rec.url.equals("about:blank", ignoreCase = true)) {
+        val effectiveUrl = if (rec.url.isBlank() || rec.url == "Prism Home" || rec.url.equals("about:blank", ignoreCase = true)) {
             "about:home"
         } else {
             rec.url
@@ -866,7 +866,7 @@ class PetalBrowserViewModel @Inject constructor(
     }
 
     fun duplicateTab(tab: PetalTabItem) {
-        val url = if (tab.url.isBlank() || tab.url == "Petal Home") "about:home" else tab.url
+        val url = if (tab.url.isBlank() || tab.url == "Prism Home") "about:home" else tab.url
         val sourceTab = browserStore.state.tabs.firstOrNull { it.id == tab.id }
         val meta = PetalTabMetadataStore.get(context, tab.id)
         val clonedState = sourceTab?.engineState?.engineSessionState?.let { existingState ->

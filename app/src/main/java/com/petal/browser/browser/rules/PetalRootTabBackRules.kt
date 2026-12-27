@@ -1,7 +1,7 @@
 package com.petal.browser.browser.rules
 
 /**
- * Target action determined for a back gesture or back press in Petal Browser.
+ * Target action determined for a back gesture or back press in Prism Browser.
  * Adapted from official Firefox navigation fallbacks and Candy Browser's RootTabBackRules.
  */
 enum class PetalBackTarget {

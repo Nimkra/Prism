@@ -1,10 +1,10 @@
 /*
  * PdfViewerActivity.kt
- * Standalone activity for Petal PDF Viewer.
+ * Standalone activity for Prism PDF Viewer.
  * Declared with android:label="@string/petal_pdf_viewer_name" so Android's
- * system chooser shows "Petal PDF Viewer" explicitly when opening PDF documents.
+ * system chooser shows "Prism PDF Viewer" explicitly when opening PDF documents.
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.activity

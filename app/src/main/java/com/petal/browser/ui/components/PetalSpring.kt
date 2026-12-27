@@ -28,7 +28,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 
 /**
- * Single source of truth for Petal Compose motion (springs/tweens). The View-system
+ * Single source of truth for Prism Compose motion (springs/tweens). The View-system
  * counterpart is com.petal.browser.motion.PetalMotion (Java).
  *
  * MOTION RULES & FOUNDATION:

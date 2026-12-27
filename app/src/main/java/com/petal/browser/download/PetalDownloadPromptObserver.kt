@@ -11,13 +11,13 @@ import mozilla.components.browser.state.state.content.DownloadState
 import mozilla.components.browser.state.store.BrowserStore
 
 /**
- * Turns "a tab reported a download" into the Petal confirmation sheet and then a real download.
+ * Turns "a tab reported a download" into the Prism confirmation sheet and then a real download.
  *
  * Tabs are GeckoEngineSession-based. When Gecko reports an external response, the session does
- * not call any Petal code: it dispatches `ContentAction.UpdateDownloadAction`, which leaves the
+ * not call any Prism code: it dispatches `ContentAction.UpdateDownloadAction`, which leaves the
  * download in `tab.content.download`. Nothing used to read that field (there is no
  * DownloadsFeature), so tapping a download link did nothing. This observer is that missing piece,
- * in the same role as Fenix's DownloadsFeature, but with Petal's own confirmation dialog:
+ * in the same role as Fenix's DownloadsFeature, but with Prism's own confirmation dialog:
  *
  *  1. read `content.download` of the selected tab,
  *  2. consume it (so it never fires twice),

@@ -93,7 +93,7 @@ enum class AppearanceSubPage(val group: String, val title: String, val subtitle:
     TOOLBARS("Interface", "Toolbars & tabs", "Tab bar, header & selection toolbar", Icons.Rounded.SpaceBar),
     CONTROLS("Interface", "Controls", "Switches, sliders, scrolling & refresh", Icons.Rounded.Tune),
     MOTION_PERFORMANCE("Interface", "Motion & performance", "Refresh rate, motion blur & ambient shapes", Icons.Rounded.Speed),
-    WIDGETS("App", "Home screen widgets", "Customize each Petal widget", Icons.Rounded.Widgets),
+    WIDGETS("App", "Home screen widgets", "Customize each Prism widget", Icons.Rounded.Widgets),
     LANGUAGE("App", "App language", "Display language and website language", Icons.Rounded.Translate);
 
     companion object {

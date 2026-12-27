@@ -3,7 +3,7 @@
  * PixelPlayer-inspired scalloped cookie / rounded star shape for album artwork.
  * Renders an N-sided smooth scalloped cookie silhouette with continuous curves.
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.media

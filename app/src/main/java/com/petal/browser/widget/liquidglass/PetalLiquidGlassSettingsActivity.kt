@@ -111,9 +111,9 @@ import java.io.FileOutputStream
 import kotlin.math.min
 
 /**
- * Petal Liquid Glass widget settings.
+ * Prism Liquid Glass widget settings.
  *
- * Built only from Petal's own containment kit, so it follows the app's UI choice by itself:
+ * Built only from Prism's own containment kit, so it follows the app's UI choice by itself:
  * Liquid Glass UI on -> every card, row and button is live glass; off -> Material 3 Expressive.
  * Sliders are [PetalSlider] (the user's chosen slider style). The preview is the REAL glass renderer
  * running on your wallpaper, not a mock-up.
@@ -352,8 +352,8 @@ private fun LiquidGlassSettingsScreen(
                     PetalGroupRow(
                         icon = Icons.Rounded.Accessibility,
                         title = "Position detection",
-                        subtitle = if (a11yOn) "On. Petal photographs the real wallpaper behind each widget"
-                        else "Off. Turn on Petal's accessibility service (then switch it off and on once after an update)",
+                        subtitle = if (a11yOn) "On. Prism photographs the real wallpaper behind each widget"
+                        else "Off. Turn on Prism's accessibility service (then switch it off and on once after an update)",
                         position = petalGroupPositionFor(rowIdx++, rows),
                         onClick = onOpenAccessibility
                     )
@@ -400,7 +400,7 @@ private fun LiquidGlassSettingsScreen(
                     }
                     PetalGroupRow(
                         icon = Icons.Rounded.Wallpaper,
-                        title = "Petal live wallpaper",
+                        title = "Prism live wallpaper",
                         subtitle = if (liveWallpaperActive) "Active (60/120 Hz real-time glass)"
                         else "Real-time glass at 60/120 Hz",
                         position = petalGroupPositionFor(rowIdx, rows),
@@ -482,7 +482,7 @@ private fun LiquidGlassSettingsScreen(
     }
 }
 
-// One glass/M3E containment card in a Petal group: same surface, corners and glass chrome as every settings row.
+// One glass/M3E containment card in a Prism group: same surface, corners and glass chrome as every settings row.
 @Composable
 private fun GlassContainer(position: PetalGroupPosition, content: @Composable () -> Unit) {
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")

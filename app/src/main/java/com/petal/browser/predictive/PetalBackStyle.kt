@@ -1,10 +1,10 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  *
  * Predictive-back style engine. The AOSP / Slide / Scale / Classic geometry is ported from
  * InstallerX Revived's predictiveback engine (GPL-3.0-only, (C) InstallerX Revived
- * contributors). "Petal" is the animation Petal shipped with before styles existed.
+ * contributors). "Prism" is the animation Prism shipped with before styles existed.
  */
 
 package com.petal.browser.predictive
@@ -24,24 +24,24 @@ import kotlin.math.sqrt
 enum class PetalBackStyle(
     val key: String,
     val index: Int,
-    // Commit settle length. Ignored by [Petal], which keeps its original spring.
+    // Commit settle length. Ignored by [Prism], which keeps its original spring.
     val commitDurationMs: Int,
     val commitEasing: Easing,
 ) {
-    Petal("petal", 0, 0, FastOutSlowInEasing),
+    Prism("petal", 0, 0, FastOutSlowInEasing),
     Aosp("aosp", 1, 450, FastOutExtraSlowIn),
     Slide("slide", 2, 300, CubicBezierEasing(0.2f, 0f, 0f, 1f)),
     Scale("scale", 3, 200, FastOutSlowInEasing),
     Classic("classic", 4, 200, CubicBezierEasing(0.2f, 0f, 0f, 1f)),
     ;
 
-    val usesSpringCommit: Boolean get() = this == Petal
+    val usesSpringCommit: Boolean get() = this == Prism
 
     companion object {
         fun fromKey(key: String?): PetalBackStyle = entries.firstOrNull {
             it.key.equals(key, ignoreCase = true) || (it == Slide && "miuix".equals(key, ignoreCase = true))
-        } ?: Petal
-        fun fromIndex(index: Int): PetalBackStyle = entries.firstOrNull { it.index == index } ?: Petal
+        } ?: Prism
+        fun fromIndex(index: Int): PetalBackStyle = entries.firstOrNull { it.index == index } ?: Prism
     }
 }
 
@@ -126,7 +126,7 @@ private const val DIM_NO_BLUR = 0.75f
 object PetalBackMotion {
 
     fun frame(style: PetalBackStyle, i: PetalBackInput): PetalBackFrame = when (style) {
-        PetalBackStyle.Petal -> petal(i)
+        PetalBackStyle.Prism -> petal(i)
         PetalBackStyle.Aosp -> aosp(i)
         PetalBackStyle.Slide -> slide(i)
         PetalBackStyle.Scale -> scale(i)
@@ -160,7 +160,7 @@ object PetalBackMotion {
     private fun heldScrim(i: PetalBackInput) = if (i.committing) (1f - i.settleTime).coerceIn(0f, 1f) else 1f
 
     // ---------------------------------------------------------------------------------------
-    // Petal: the animation Petal shipped with. Unchanged maths, now just one of the styles.
+    // Prism: the animation Prism shipped with. Unchanged maths, now just one of the styles.
     // ---------------------------------------------------------------------------------------
     private fun petal(i: PetalBackInput): PetalBackFrame {
         val p = i.progress.coerceIn(0f, 1f)

@@ -8,7 +8,7 @@
  * - Live wallpaper frosted glass real-time blur.
  * - Rich catalog of curated static and dynamic live wallpapers.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.components

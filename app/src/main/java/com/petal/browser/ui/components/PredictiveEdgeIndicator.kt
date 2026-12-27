@@ -1,6 +1,6 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -95,7 +95,7 @@ class PredictiveEdgeIndicatorState {
 }
 
 /**
- * Material 3 Expressive edge indicator styled identically to Petal's contained refresh spinner.
+ * Material 3 Expressive edge indicator styled identically to Prism's contained refresh spinner.
  * Features a circular tactile surface with elevation, responsive spring entrance,
  * directional arrow morph, and smooth scale-up with gesture progress.
  */

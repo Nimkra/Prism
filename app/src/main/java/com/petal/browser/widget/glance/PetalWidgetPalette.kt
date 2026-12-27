@@ -23,7 +23,7 @@ import kotlin.math.roundToInt
 internal class PetalTone(val bg: Int, val fg: Int)
 
 /**
- * Every color a Petal widget draws, resolved from the app theme (or the widget's own Custom colors) and the
+ * Every color a Prism widget draws, resolved from the app theme (or the widget's own Custom colors) and the
  * widget's settings. Plain ARGB ints so the Glance widgets and the Compose preview in the settings screen draw
  * from exactly the same numbers.
  */

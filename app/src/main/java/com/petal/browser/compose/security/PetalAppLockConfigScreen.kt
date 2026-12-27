@@ -1,6 +1,6 @@
 /*
  * PetalAppLockConfigScreen.kt
- * Dedicated App & Profile Lock configuration screen for Petal Browser.
+ * Dedicated App & Profile Lock configuration screen for Prism Browser.
  * Allows user to enable/disable App Lock and select authentication method:
  * 1. Fingerprint (Biometric / Device Lock)
  * 2. Password Lock (Shaped-mask Passcode)
@@ -244,11 +244,11 @@ fun PetalAppLockConfigScreen(
                 ) {
                         // Status hero
                         PetalStatusHeroCard(
-                            title = if (isLockEnabled) "Petal is protected" else "Lock is turned off",
+                            title = if (isLockEnabled) "Prism is protected" else "Lock is turned off",
                             subtitle = if (isLockEnabled) {
-                                "You'll authenticate every time Petal Browser opens"
+                                "You'll authenticate every time Prism Browser opens"
                             } else {
-                                "Anyone who can open this device can open Petal Browser"
+                                "Anyone who can open this device can open Prism Browser"
                             },
                             statusText = when {
                                 !isLockEnabled -> "Protection disabled"
@@ -272,7 +272,7 @@ fun PetalAppLockConfigScreen(
                         ) {
                             PetalSettingsToggleRow(
                                 title = stringResource(R.string.ui_require_lock_on_startup),
-                                subtitle = if (isLockEnabled) "App lock active • Startup protected" else "Authenticate each time Petal Browser opens",
+                                subtitle = if (isLockEnabled) "App lock active • Startup protected" else "Authenticate each time Prism Browser opens",
                                 icon = if (isLockEnabled) lockIcon else lockOpenIcon,
                                 checked = isLockEnabled,
                                 onCheckedChange = { handleLockToggle(it) }
@@ -309,7 +309,7 @@ fun PetalAppLockConfigScreen(
                                             } else if (savedPasscode.isNotBlank()) {
                                                 "Passcode configured"
                                             } else {
-                                                "Set custom shaped-mask password for Petal"
+                                                "Set custom shaped-mask password for Prism"
                                             },
                                             style = PetalText.rowSubtitle,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -333,7 +333,7 @@ fun PetalAppLockConfigScreen(
                                 ) {
                                     PetalGroupNavigationRow(
                                         title = if (savedPasscode.isNotBlank()) "Change passcode" else "Set passcode",
-                                        subtitle = if (savedPasscode.isNotBlank()) "Passcode configured • Tap to change" else "Choose the passcode that unlocks Petal",
+                                        subtitle = if (savedPasscode.isNotBlank()) "Passcode configured • Tap to change" else "Choose the passcode that unlocks Prism",
                                         position = PetalGroupPosition.SINGLE,
                                         onClick = { tempPasscode = ""; showPasscodeConfigDialog = true },
                                         leadingIcon = {
@@ -360,7 +360,7 @@ fun PetalAppLockConfigScreen(
                                             tint = MaterialTheme.colorScheme.primary
                                         )
                                         Text(
-                                            text = "If you forget your passcode, the only way back in is to erase all Petal data. Keep it somewhere safe.",
+                                            text = "If you forget your passcode, the only way back in is to erase all Prism data. Keep it somewhere safe.",
                                             style = PetalText.cardBody,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

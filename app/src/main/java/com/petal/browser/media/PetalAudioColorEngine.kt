@@ -1,12 +1,12 @@
 /*
  * PetalAudioColorEngine.kt
- * Adaptive dynamic color engine for Petal Audio Player, inspired by PixelPlayer's
+ * Adaptive dynamic color engine for Prism Audio Player, inspired by PixelPlayer's
  * ColorSchemeProcessor.
  *
  * Extracts vibrant seed color from track artwork, computes harmonious dark/light
  * Material 3 palettes, and maintains an LRU memory cache for instantaneous transitions.
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.media

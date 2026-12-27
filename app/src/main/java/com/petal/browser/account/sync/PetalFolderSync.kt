@@ -34,9 +34,9 @@ data class ReceivedTab(val id: String, val from: String, val title: String, val 
 
 /**
  * Sync through storage the user owns. The user picks any folder through Android's document picker
- * (Google Drive, Nextcloud, Syncthing, an SD card, ...) and Petal keeps one passphrase-encrypted file
+ * (Google Drive, Nextcloud, Syncthing, an SD card, ...) and Prism keeps one passphrase-encrypted file
  * in it ([FILE_NAME]). Every device pointed at that folder with the same passphrase merges what the
- * others have written and writes the combined result back. No Petal or third-party account is involved.
+ * others have written and writes the combined result back. No Prism or third-party account is involved.
  *
  * Covers bookmarks, history, passwords, home shortcuts, site rules, open tabs, a
  * device list and "send tab to device". Deletions travel too: each device notices what disappeared since
@@ -121,7 +121,7 @@ object PetalFolderSync {
     }
 
     fun deviceName(c: Context): String =
-        prefs(c).getString(KEY_DEVICE_NAME, null)?.takeIf { it.isNotBlank() } ?: "Petal on ${Build.MODEL}"
+        prefs(c).getString(KEY_DEVICE_NAME, null)?.takeIf { it.isNotBlank() } ?: "Prism on ${Build.MODEL}"
 
     fun setDeviceName(c: Context, name: String) = prefs(c).edit().putString(KEY_DEVICE_NAME, name.trim().take(40)).apply()
 
@@ -314,7 +314,7 @@ object PetalFolderSync {
             val plain = try {
                 PetalSyncCrypto.decrypt(remoteBytes, pass)
             } catch (_: IllegalArgumentException) {
-                throw SyncException("That folder already has a file named $FILE_NAME that isn't a Petal sync file. Nothing was changed.")
+                throw SyncException("That folder already has a file named $FILE_NAME that isn't a Prism sync file. Nothing was changed.")
             } ?: throw SyncException("Wrong passphrase for the data in this folder. Nothing was changed.")
             remote = JSONObject(String(plain, Charsets.UTF_8))
         }
@@ -797,7 +797,7 @@ object PetalFolderSync {
                 }
             }
         } catch (e: SecurityException) {
-            throw SyncException("Petal lost access to the sync folder. Choose the folder again.")
+            throw SyncException("Prism lost access to the sync folder. Choose the folder again.")
         } catch (e: IllegalArgumentException) {
             throw SyncException("The sync folder is no longer available. Choose the folder again.")
         }
@@ -847,7 +847,7 @@ object PetalFolderSync {
                 }
             }
         } catch (e: SecurityException) {
-            throw SyncException("Petal lost access to the sync folder. Choose the folder again.")
+            throw SyncException("Prism lost access to the sync folder. Choose the folder again.")
         } catch (e: IllegalArgumentException) {
             throw SyncException("The sync folder is no longer available. Choose the folder again.")
         }
@@ -874,7 +874,7 @@ object PetalFolderSync {
                     val plain = try {
                         PetalSyncCrypto.decrypt(bytes, oldPass.toCharArray())
                     } catch (_: IllegalArgumentException) {
-                        throw SyncException("The file in that folder isn't a Petal sync file.")
+                        throw SyncException("The file in that folder isn't a Prism sync file.")
                     } ?: throw SyncException("The current passphrase is wrong. Nothing was changed.")
                     writeAtomic(app, tree, FILE_NAME, PetalSyncCrypto.encrypt(plain, newPass.toCharArray()))
                 }

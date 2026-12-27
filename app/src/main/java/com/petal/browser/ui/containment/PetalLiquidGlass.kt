@@ -158,7 +158,7 @@ internal fun Modifier.petalRealGlass(
 /**
  * LastWave's header glass: vibrant saturated blur, a light tint instead of a scrim, a soft top
  * sheen, a gentle lens so the curved bottom edge bends the content passing under it, and a thin
- * rim. Static (no pointer input, no per-frame state): one blur pass. Honours the Petal glass
+ * rim. Static (no pointer input, no per-frame state): one blur pass. Honours the Prism glass
  * sliders: blur (default 24dp) and translucency (scales the tint, 0.70 = LastWave's tint).
  * The element MUST be a sibling of the backdrop source, never inside it.
  */

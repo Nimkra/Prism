@@ -1,8 +1,8 @@
 package com.petal.browser.engine.petal.blocking
 
 internal object BundledPetalRuleGroups {
-    const val Ads = "Petal Ads"
-    const val Cookies = "Petal Cookies"
+    const val Ads = "Prism Ads"
+    const val Cookies = "Prism Cookies"
 }
 
 internal data class BundledPetalRules private constructor(
@@ -36,12 +36,12 @@ internal data class BundledPetalRules private constructor(
 
         fun parse(text: String): BundledPetalRules {
             val preview = PetalRuleFormat.parse(text)
-            require(preview.isApplicable) { "Invalid bundled Petal Rules" }
+            require(preview.isApplicable) { "Invalid bundled Prism Rules" }
             require(preview.rules.all(::isSupportedBundledRule)) {
-                "Unsupported bundled Petal Rule"
+                "Unsupported bundled Prism Rule"
             }
             require(preview.rules.map(PetalRule::id).distinct().size == preview.rules.size) {
-                "Duplicate bundled Petal Rule id"
+                "Duplicate bundled Prism Rule id"
             }
             return BundledPetalRules(preview.rules)
         }

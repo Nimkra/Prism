@@ -14,7 +14,7 @@ import org.mozilla.geckoview.WebResponse
 /**
  * PetalContentDelegateWrapper
  * Preserves Mozilla engine's own ContentDelegate (for title, fullScreen, crash,
- * and firstContentfulPaint callbacks) while handling Petal's onExternalResponse and onContextMenu.
+ * and firstContentfulPaint callbacks) while handling Prism's onExternalResponse and onContextMenu.
  */
 class PetalContentDelegateWrapper(
     val engine: GeckoSession.ContentDelegate?,
@@ -130,10 +130,10 @@ class PetalContentDelegateWrapper(
     ) {
         // Long-press parsing is Mozilla's: forwarding to the engine session lets GeckoEngineSession
         // turn the element into a HitResult in the BrowserStore, and observeContextMenu()
-        // shows Petal's own menu for it.
+        // shows Prism's own menu for it.
         //
         // Mozilla produces no HitResult for a press on empty page area (no link, no media), so
-        // that single case keeps Petal's page menu.
+        // that single case keeps Prism's page menu.
         val act = resolveActivity()
         if (act is MainActivity &&
             element.linkUri.isNullOrBlank() && element.srcUri.isNullOrBlank() &&

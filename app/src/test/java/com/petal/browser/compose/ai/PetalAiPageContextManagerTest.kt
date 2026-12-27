@@ -60,7 +60,7 @@ class PetalAiPageContextManagerTest {
         // Password page must NEVER be included in the system prompt
         assertFalse(prompt.contains("<page_context>"))
         assertFalse(prompt.contains("Username and password form"))
-        assertEquals("You are Petal AI, a helpful, thoughtful, and precise browser assistant.", prompt)
+        assertEquals("You are Prism AI, a helpful, thoughtful, and precise browser assistant.", prompt)
     }
 
     @Test
@@ -94,7 +94,7 @@ class PetalAiPageContextManagerTest {
     @Test
     fun testNullOrEmptyContextReturnsBasePrompt() {
         val promptNull = PetalAiPageContextManager.formatSystemPrompt(null, isLocalModel = false)
-        assertEquals("You are Petal AI, a helpful, thoughtful, and precise browser assistant.", promptNull)
+        assertEquals("You are Prism AI, a helpful, thoughtful, and precise browser assistant.", promptNull)
 
         val emptyPage = PageContextData(
             tabId = "tab_empty",
@@ -104,6 +104,6 @@ class PetalAiPageContextManagerTest {
             hasPasswordInput = false
         )
         val promptEmpty = PetalAiPageContextManager.formatSystemPrompt(emptyPage, isLocalModel = false)
-        assertEquals("You are Petal AI, a helpful, thoughtful, and precise browser assistant.", promptEmpty)
+        assertEquals("You are Prism AI, a helpful, thoughtful, and precise browser assistant.", promptEmpty)
     }
 }

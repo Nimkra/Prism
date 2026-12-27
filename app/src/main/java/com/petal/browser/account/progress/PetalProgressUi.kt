@@ -666,7 +666,7 @@ fun PetalBadgeUnlockHost() {
     )
 }
 
-// Expressive 'Fuel the Code' Developer Support Card. Replaces commercial-style ad prompts with an indie developer quest hub in Petal Expressive style.
+// Expressive 'Fuel the Code' Developer Support Card. Replaces commercial-style ad prompts with an indie developer quest hub in Prism Expressive style.
 @Composable
 fun PetalSupportCard(onMessage: (String) -> Unit, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
@@ -795,7 +795,7 @@ fun PetalSupportCard(onMessage: (String) -> Unit, modifier: Modifier = Modifier)
                 }
             } else if (!consent) {
                 Text(
-                    text = "Petal Browser is built independently without trackers or corporate paywalls. By watching optional sponsor videos, you directly support open-source development and earn cosmetic rewards like Liquid Glass.",
+                    text = "Prism Browser is built independently without trackers or corporate paywalls. By watching optional sponsor videos, you directly support open-source development and earn cosmetic rewards like Liquid Glass.",
                     style = PetalText.cardBody,
                     color = cs.onSurfaceVariant
                 )

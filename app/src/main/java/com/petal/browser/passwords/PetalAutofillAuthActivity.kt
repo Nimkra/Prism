@@ -20,7 +20,7 @@ import androidx.fragment.app.FragmentActivity
 /**
  * PetalAutofillAuthActivity
  *
- * Opened by the system when the user taps a Petal suggestion (keyboard chip or dropdown).
+ * Opened by the system when the user taps a Prism suggestion (keyboard chip or dropdown).
  * Authenticates with fingerprint, face, or device screen lock (PIN/pattern).
  * Only after verification does the credential get delivered to the system.
  */
@@ -56,14 +56,14 @@ class PetalAutofillAuthActivity : FragmentActivity() {
 
         val promptInfoBuilder = BiometricPrompt.PromptInfo.Builder()
             .setTitle("Verify it's you")
-            .setSubtitle("Petal needs your fingerprint or PIN to fill this password")
+            .setSubtitle("Prism needs your fingerprint or PIN to fill this password")
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val authenticators = BiometricManager.Authenticators.BIOMETRIC_WEAK or
                     BiometricManager.Authenticators.DEVICE_CREDENTIAL
             val canAuth = BiometricManager.from(this).canAuthenticate(authenticators)
             if (canAuth != BiometricManager.BIOMETRIC_SUCCESS && !isDeviceSecure) {
-                Toast.makeText(this, "Add a screen lock to use Petal Autofill securely", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Add a screen lock to use Prism Autofill securely", Toast.LENGTH_LONG).show()
                 cancel()
                 return
             }
@@ -73,7 +73,7 @@ class PetalAutofillAuthActivity : FragmentActivity() {
             if (!isDeviceSecure) {
                 val canBio = BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK)
                 if (canBio != BiometricManager.BIOMETRIC_SUCCESS) {
-                    Toast.makeText(this, "Add a screen lock to use Petal Autofill securely", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Add a screen lock to use Prism Autofill securely", Toast.LENGTH_LONG).show()
                     cancel()
                     return
                 }

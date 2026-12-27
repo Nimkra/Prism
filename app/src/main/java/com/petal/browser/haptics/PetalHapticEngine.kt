@@ -10,7 +10,7 @@ import androidx.preference.PreferenceManager
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
-// Petal Haptic Engine Adapted from Ever-Haptics for high-precision tactile feedback on Android.
+// Prism Haptic Engine Adapted from Ever-Haptics for high-precision tactile feedback on Android.
 class PetalHapticEngine private constructor(context: Context) {
 
     enum class Pattern {
@@ -179,7 +179,7 @@ class PetalHapticEngine private constructor(context: Context) {
     }
 
 
-    // State-change haptics: the ONLY haptics Petal plays.
+    // State-change haptics: the ONLY haptics Prism plays.
     //
     // Plain taps, scrolling, typing and navigation are silent. Haptics mark real state
     // changes: a toggle or switch flipping, a selection added/removed, a segmented or button

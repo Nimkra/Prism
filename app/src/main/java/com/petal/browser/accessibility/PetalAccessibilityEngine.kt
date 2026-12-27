@@ -1,6 +1,6 @@
 /*
  * PetalAccessibilityEngine.kt
- * Comprehensive Accessibility & Browser Engine backend for Petal Browser.
+ * Comprehensive Accessibility & Browser Engine backend for Prism Browser.
  * Provides:
  * 1. Per-site Zoom Level storage & retrieval via SharedPreferences
  * 2. Text Zoom & Page Zoom integration with WebSettings

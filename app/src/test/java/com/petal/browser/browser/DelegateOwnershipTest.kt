@@ -120,7 +120,7 @@ class DelegateOwnershipTest {
     }
 
     @Test
-    fun `all Petal delegates share the PetalOwnedDelegate marker`() {
+    fun `all Prism delegates share the PetalOwnedDelegate marker`() {
         val promptInterfaces = PetalPromptDelegateWrapper::class.java.interfaces.toSet()
         val permInterfaces = PetalPermissionDelegateWrapper::class.java.interfaces.toSet()
         assertTrue(

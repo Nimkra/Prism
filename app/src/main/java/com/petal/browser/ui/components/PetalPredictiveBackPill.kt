@@ -19,7 +19,7 @@ import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.ui.theme.PetalViewThemeBridge
 
 /**
- * Material 3 Expressive contextual back pill indicator for Petal Browser.
+ * Material 3 Expressive contextual back pill indicator for Prism Browser.
  * Floats near the user's touch edge during in-flight predictive back gestures,
  * displaying context-aware glyphs (Web History Back, Return to Home, Close Tab).
  */

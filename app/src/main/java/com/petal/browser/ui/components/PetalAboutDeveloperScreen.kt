@@ -152,7 +152,7 @@ object PetalAboutDeveloperBridge {
 }
 
 /**
- * Unified native About & Developer Screen for Petal Browser.
+ * Unified native About & Developer Screen for Prism Browser.
  * Integrates predictive-back transitions, liquid glass header scrolling,
  * interactive metadata rows, build/engine diagnostics, and developer support.
  */
@@ -200,7 +200,7 @@ fun PetalAboutDeveloperScreen(
 
     val buildInfoText = remember(verName, verCode) {
         """
-        Petal Browser Build & System Diagnostics
+        Prism Browser Build & System Diagnostics
         ────────────────────────────────────────
         App Name: ${context.getString(R.string.app_name)}
         Package: ${context.packageName}
@@ -441,10 +441,10 @@ fun PetalAboutDeveloperScreen(
                             }
                         }
 
-                        // Section 4: Petal Website
+                        // Section 4: Prism Website
                         item {
                             PetalSettingsSection(
-                                title = "Petal Website",
+                                title = "Prism Website",
                                 icon = Icons.Rounded.Language,
                                 cardId = "about_website"
                             ) {
@@ -1207,7 +1207,7 @@ private data class HelpLegalItem(
     val isCustomAction: Boolean = false
 )
 
-// Pages of the Petal website (my-petal-browser.vercel.app) that open inside the app browser.
+// Pages of the Prism website (my-petal-browser.vercel.app) that open inside the app browser.
 @Composable
 fun PetalWebsiteGroup(
     onOpenUrl: (String) -> Unit
@@ -1215,7 +1215,7 @@ fun PetalWebsiteGroup(
     val items = remember {
         listOf(
             HelpLegalItem(
-                "Petal Website", "Features, screenshots and release news",
+                "Prism Website", "Features, screenshots and release news",
                 PetalWebLinks.WEBSITE,
                 Icons.Rounded.Language, PetalBadgeVariant.PRIMARY
             ),
@@ -1293,12 +1293,12 @@ fun HelpLegalGroup(
                 isCustomAction = true
             ),
             HelpLegalItem(
-                "Privacy Policy", "How Petal handles and protects your data",
+                "Privacy Policy", "How Prism handles and protects your data",
                 PetalWebLinks.PRIVACY_POLICY,
                 Icons.Rounded.PrivacyTip, PetalBadgeVariant.SURFACE_TONAL
             ),
             HelpLegalItem(
-                "Terms of Use", "The rules for using Petal",
+                "Terms of Use", "The rules for using Prism",
                 PetalWebLinks.TERMS,
                 Icons.Rounded.Description, PetalBadgeVariant.SURFACE_TONAL
             ),
@@ -1313,7 +1313,7 @@ fun HelpLegalGroup(
                 Icons.Rounded.Balance, PetalBadgeVariant.SURFACE_TONAL
             ),
             HelpLegalItem(
-                "Code of Conduct", "How the Petal community works together",
+                "Code of Conduct", "How the Prism community works together",
                 PetalWebLinks.CODE_OF_CONDUCT,
                 Icons.Rounded.Handshake, PetalBadgeVariant.SURFACE_TONAL
             ),
@@ -1323,7 +1323,7 @@ fun HelpLegalGroup(
                 Icons.Rounded.Palette, PetalBadgeVariant.SECONDARY
             ),
             HelpLegalItem(
-                "Architecture", "How Petal is built on GeckoView",
+                "Architecture", "How Prism is built on GeckoView",
                 PetalWebLinks.ARCHITECTURE,
                 Icons.Rounded.Layers, PetalBadgeVariant.SECONDARY
             ),

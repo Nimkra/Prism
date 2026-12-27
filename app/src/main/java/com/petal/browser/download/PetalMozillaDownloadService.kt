@@ -38,7 +38,7 @@ class PetalFallbackFetchClient(
         if (isAuthenticatedRequest(request)) {
             PetalDownloadFailureLog.record(
                 request.url,
-                "This download needs your signed-in session and the browser engine is unavailable. Restart Petal and try again."
+                "This download needs your signed-in session and the browser engine is unavailable. Restart Prism and try again."
             )
             throw java.io.IOException("GeckoViewFetchClient unavailable; refusing cookie-less fallback for an authenticated download.")
         }
@@ -61,7 +61,7 @@ class PetalFallbackFetchClient(
 }
 
 /**
- * Whether Petal's Mozilla download service process component is alive. Retry/pause/resume use this to
+ * Whether Prism's Mozilla download service process component is alive. Retry/pause/resume use this to
  * choose between a broadcast to the running service and (re)starting the service for a download.
  */
 object PetalDownloadServiceState {
@@ -82,7 +82,7 @@ object PetalDownloadServiceState {
 
 /**
  * Android Components download service (the same AbstractFetchDownloadService Firefox/Fenix
- * uses) and Petal's only engine for browser downloads. Bytes go through Gecko's own network
+ * uses) and Prism's only engine for browser downloads. Bytes go through Gecko's own network
  * stack via GeckoViewFetchClient, so Gecko cookies, private mode and proxy settings apply.
  *
  * Large downloads from servers that support HTTP Range are fetched over several parallel

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Morphe & Petal Browser.
+ * Copyright 2026 Morphe & Prism Browser.
  * https://github.com/MorpheApp/morphe-manager
  */
 
@@ -58,7 +58,7 @@ private const val TILT_TARGET_THRESHOLD = 0.02f
 
 /**
  * Halloween night: bats flap across a moonlit sky while jack-o'-lanterns bob along the bottom.
- * Official Halloween background ported from MorpheApp with Petal Glass wallpaper capture integration.
+ * Official Halloween background ported from MorpheApp with Prism Glass wallpaper capture integration.
  */
 @Composable
 fun HalloweenBackground(

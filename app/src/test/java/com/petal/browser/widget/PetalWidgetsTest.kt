@@ -17,7 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Pure JVM unit tests for Petal home-screen widgets:
+ * Pure JVM unit tests for Prism home-screen widgets:
  * - Glance layout sizing, priority slot dropping, and shape/action consistency
  * - Custom color sync & fallback action mappings
  * - Liquid Glass config normalization, tint/edge calculations, ink contrast, and fallback bounds

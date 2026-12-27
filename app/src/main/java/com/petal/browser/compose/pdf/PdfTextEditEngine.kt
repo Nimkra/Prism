@@ -35,7 +35,7 @@
  *     emulator. Logic follows PDFBox-Android's documented API shape, but
  *     build and runtime behavior must be verified on-device.
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.compose.pdf

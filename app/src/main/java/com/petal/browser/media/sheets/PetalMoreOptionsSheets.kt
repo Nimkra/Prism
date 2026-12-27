@@ -1,13 +1,13 @@
 /*
  * PetalMoreOptionsSheets.kt
- * Material 3 Expressive Sub-Sheets for Petal Media Player:
+ * Material 3 Expressive Sub-Sheets for Prism Media Player:
  *   - Sleep Timer Sheet with live countdown and end-of-track toggle
  *   - Song Info / Tag Inspector (bitrate, sample rate, codec, path, size)
  *   - Pitch-preserving Playback Speed Sheet
  *   - Equalizer & Sound Enhancer (presets + system panel launcher)
  *   - Audio Route Output Switcher
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.media.sheets

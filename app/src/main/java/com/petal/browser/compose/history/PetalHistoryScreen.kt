@@ -1,6 +1,6 @@
 /*
  * PetalHistoryScreen.kt
- * Chrome Android-inspired Material 3 Expressive History Page for Petal Browser.
+ * Chrome Android-inspired Material 3 Expressive History Page for Prism Browser.
  * Features live search/filter, Firefox-style date groups, individual entry deletion,
  * clear browsing data action, and 60fps smooth animations.
  */

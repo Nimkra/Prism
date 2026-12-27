@@ -46,7 +46,7 @@ import com.petal.browser.ui.theme.PetalMaterialShapes
 
 /**
  * Scanner settings screen allowing user to configure auto-open, haptics, beep,
- * history retention, and security warning flags using Petal M3E containment and Liquid Glass.
+ * history retention, and security warning flags using Prism M3E containment and Liquid Glass.
  */
 @Composable
 fun PetalScannerSettingsScreen(

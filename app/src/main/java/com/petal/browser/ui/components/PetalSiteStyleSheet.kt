@@ -1,10 +1,10 @@
 /*
  * PetalSiteStyleSheet.kt
- * Custom Site Style Injector for Petal Browser.
+ * Custom Site Style Injector for Prism Browser.
  * Injects custom CSS styling (Sepia, High-Contrast Dark, Invert, Dyslexic font)
  * directly into GeckoView.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.components

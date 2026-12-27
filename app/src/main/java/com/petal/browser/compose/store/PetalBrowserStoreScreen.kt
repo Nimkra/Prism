@@ -69,10 +69,10 @@ import kotlinx.coroutines.launch
 /**
  * PetalBrowserStoreScreen
  * Material 3 Expressive Browser Store & Hub:
- * - Redesigned with Petal Containment System (PetalSettingsSection, PetalHeroCard,
+ * - Redesigned with Prism Containment System (PetalSettingsSection, PetalHeroCard,
  *   PetalGroupListRow, PetalConnectedButtonGroup, PetalGroupIconBadge).
  * - Tab 0: Add-ons (Curated Firefox WebExtensions from AMO with 1-tap install)
- * - Tab 1: Petal Scripts (Verified Userscripts with SHA-256 integrity verification)
+ * - Tab 1: Prism Scripts (Verified Userscripts with SHA-256 integrity verification)
  * - Tab 2: Filter Lists (AdBlock & Tracker Shield blocklist subscriptions)
  */
 object PetalBrowserStoreBridge {
@@ -269,7 +269,7 @@ fun PetalBrowserStoreScreen(
                                                 coroutineScope.launch {
                                                     snackbarHostState.showSnackbar(
                                                         when {
-                                                            success -> "Added ${addon.name} to Petal"
+                                                            success -> "Added ${addon.name} to Prism"
                                                             message == "Installation was canceled." -> "Canceled installing ${addon.name}"
                                                             !message.isNullOrBlank() -> "${addon.name}: $message"
                                                             else -> "Failed to install ${addon.name}"
@@ -429,7 +429,7 @@ private fun StoreExtensionsPage(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "Curated add-ons verified for Petal GeckoView with 1-tap installation.",
+                                    text = "Curated add-ons verified for Prism GeckoView with 1-tap installation.",
                                     style = PetalText.cardBody,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -685,7 +685,7 @@ private fun StoreAddonRow(
 }
 
 
-// Subpage 2: Petal Scripts ("Toppings")
+// Subpage 2: Prism Scripts ("Toppings")
 
 @Composable
 private fun StoreScriptsPage(
@@ -893,7 +893,7 @@ private fun StoreFilterListsPage(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Petal Shield Filters",
+                            text = "Prism Shield Filters",
                             style = PetalText.cardTitle,
                             color = MaterialTheme.colorScheme.onSurface
                         )

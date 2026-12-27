@@ -1,6 +1,6 @@
 /*
  * PetalDownloadManagerScreen.kt
- * Native Inbuilt Download Manager UI for Petal Browser featuring Chrome-style
+ * Native Inbuilt Download Manager UI for Prism Browser featuring Chrome-style
  * grouped downloads, sticky date headers, file type avatars, 2-line title/subtitle
  * columns, overflow dropdown menus, and Material 3 Expressive UI components.
  */
@@ -620,87 +620,18 @@ fun PetalDownloadManagerScreen(
         com.petal.browser.ui.components.PetalGlassHeaderLayout(
             modifier = Modifier.fillMaxSize(),
             pageBackground = { com.petal.browser.ui.components.PetalPageBackground(pageKey = "downloads_page", modifier = Modifier.fillMaxSize()) },
-            header = { headerModifier, headerBackdrop ->
-                ExpressiveHeader(
-                    modifier = headerModifier,
-                    backdrop = headerBackdrop,
-
-                title = if (isSelectionMode) "${selectedIds.size} Selected" else "Downloads",
-                subtitle = if (isSelectionMode) android.text.format.Formatter.formatFileSize(context, downloadList.filter { selectedIds.contains(it.id) }.sumOf { if (it.totalSize > 0) it.totalSize else it.bytesDownloaded }) else "${downloadList.size} files",
-                onBack = { if (hasSubOverlay) handleDismiss() else onBackPress() },
-                actions = {
-                    if (isSelectionMode) {
-                        HeaderActionIcon(
-                            icon = if (selectedIds.size == downloadList.size) Icons.Rounded.Deselect else Icons.Rounded.SelectAll,
-                            contentDescription = "Select All",
-                            onClick = { toggleSelectAll() }
-                        )
-                    } else {
-                        Box {
-                            HeaderActionIcon(
-                                icon = Icons.Rounded.Sort,
-                                contentDescription = "Sort Downloads",
-                                onClick = { sortMenuExpanded = true }
-                            )
-                            com.petal.browser.ui.containment.PetalPopupMenu(
-                                expanded = sortMenuExpanded,
-                                onDismissRequest = { sortMenuExpanded = false }
-                            ) {
-                                DownloadSortOption.values().forEach { option ->
-                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
-                                        text = {
-                                            Text(
-                                                text = when (option) {
-                                                    DownloadSortOption.DATE_DESC -> "Date (Newest first)"
-                                                    DownloadSortOption.DATE_ASC -> "Date (Oldest first)"
-                                                    DownloadSortOption.NAME_ASC -> "Name (A-Z)"
-                                                    DownloadSortOption.NAME_DESC -> "Name (Z-A)"
-                                                    DownloadSortOption.SIZE_DESC -> "Size (Largest first)"
-                                                    DownloadSortOption.SIZE_ASC -> "Size (Smallest first)"
-                                                    DownloadSortOption.STATUS -> "Status (Active first)"
-                                                },
-                                                fontWeight = if (sortOption == option) FontWeight.Bold else FontWeight.Normal
-                                            )
-                                        },
-                                        trailingIcon = {
-                                            if (sortOption == option) {
-                                                Icon(
-                                                    Icons.Rounded.Check,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary
-                                                )
-                                            }
-                                        },
-                                        onClick = {
-                                            sortOption = option
-                                            sortMenuExpanded = false
-                                        }
-                                    )
-                                }
-                                if (downloadList.any { it.status == DownloadStatus.STATUS_SUCCESSFUL }) {
-                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
-                                        text = "Clear completed",
-                                        leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
-                                        onClick = {
-                                            sortMenuExpanded = false
-                                            // Removes the finished rows from the list; files stay on disk.
-                                            PetalFetchDownloadBridge.clearCompleted(context, deleteFile = false)
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                        HeaderActionIcon(
-                            icon = Icons.Rounded.Settings,
-                            contentDescription = stringResource(R.string.ui_download_settings),
-                            onClick = { isSettingsOpen = true }
-                        )
-                    }
+            header = { headerModifier, _ ->
+                Row(
+                    modifier = headerModifier.statusBarsPadding().fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onBackPress) { Icon(Icons.Rounded.ArrowBack, contentDescription = "Back") }
+                    Spacer(Modifier.width(8.dp))
+                    Text("Downloads", style = PetalText.pageTitle)
                 }
-                )
             }
         ) { topInset ->
-            Column(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().background(Color.Black)) {
 
 
             Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
@@ -1565,7 +1496,7 @@ private fun ActiveDownloadsSummary(items: List<DownloadItem>, modifier: Modifier
     }
 }
 
-// Shown only while downloads are running and Petal is still battery-restricted.
+// Shown only while downloads are running and Prism is still battery-restricted.
 @Composable
 private fun BackgroundDownloadWarning(onFix: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
@@ -1723,7 +1654,7 @@ internal fun resolveDownloadContentUri(context: Context, item: DownloadItem): Ur
         val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         fileProviderUri(java.io.File(downloadsDir, item.fileName))?.let { return it }
 
-        // Check smart-routed category subfolder (Download/Petal/<Category>/).
+        // Check smart-routed category subfolder (Download/Prism/<Category>/).
         val category = com.petal.browser.download.PetalSmartDownloadRouter.getCategory(item.fileName, null)
         val smartFile = java.io.File(java.io.File(downloadsDir, category.subfolder), item.fileName)
         fileProviderUri(smartFile)?.let { return it }

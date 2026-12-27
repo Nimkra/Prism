@@ -148,7 +148,7 @@ class MorphShape(
 
 
 /**
- * Petal's browser shape family, ported from Relay's design token system and
+ * Prism's browser shape family, ported from Relay's design token system and
  * adapted for browser UI conventions.
  *
  * | Token            | Used for                                    | Character                    |

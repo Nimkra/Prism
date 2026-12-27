@@ -1,5 +1,5 @@
 /*
- * Petal Browser - YouTube stream extractor, adapted from the Omni Browser media handoff implementation.
+ * Prism Browser - YouTube stream extractor, adapted from the Omni Browser media handoff implementation.
  * Copyright (C) 2026 RebelRoot Ltd
  */
 

@@ -112,7 +112,7 @@ fun PetalExitConfirmationDialog(
 /**
  * Material 3 Expressive exit confirmation dialog used by the browser activity.
  * It intentionally uses the app's Compose theme so typography, dynamic colors,
- * expressive motion and user font settings stay consistent with the rest of Petal.
+ * expressive motion and user font settings stay consistent with the rest of Prism.
  */
 object PetalExitConfirmationDialog {
 
@@ -203,7 +203,7 @@ object PetalExitConfirmationDialog {
         }
         dialog.show()
 
-        // Live blur behind the dialog (Petal's shared engine: OS blur, or in-app capture incl. the page).
+        // Live blur behind the dialog (Prism's shared engine: OS blur, or in-app capture incl. the page).
         // It owns the window dim: blurred dim when active, the old dim otherwise.
         dialog.window?.let { window ->
             window.setBackgroundDrawable(ColorDrawable(AndroidColor.TRANSPARENT))

@@ -72,7 +72,7 @@ private sealed interface GrabberLoad {
 }
 
 /**
- * Petal Media Grabber sheet: native yt-dlp downloads (video/audio, quality picker) plus a
+ * Prism Media Grabber sheet: native yt-dlp downloads (video/audio, quality picker) plus a
  * shortcut to every resource the sniffer captured on the page.
  *
  * It is built on [PetalSheet], so liquid glass, blur and the sheet shape follow the app's

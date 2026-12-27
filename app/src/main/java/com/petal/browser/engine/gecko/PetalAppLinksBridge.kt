@@ -14,19 +14,19 @@ import java.util.Locale
 /**
  * PetalAppLinksBridge
  * Bridges Mozilla Android Components `feature-app-links` and `feature-intent`
- * into Petal Browser navigation and intent handling.
+ * into Prism Browser navigation and intent handling.
  *
  * Implements:
  * - Strict user-gesture requirement before launching external apps (Firefox semantics).
  * - Full `intent://` scheme parsing with `browser_fallback_url` fallback.
  * - Incognito departure confirmation dialog (preserving private mode boundaries).
  * - "Auto Open External Apps" (`sp_auto_open_apps`) for apps claiming HTTP(S) links.
- * - Petal internal scheme whitelist (`petal:`, `moz-extension:`, etc.).
+ * - Prism internal scheme whitelist (`petal:`, `moz-extension:`, etc.).
  */
 object PetalAppLinksBridge {
     private const val TAG = "PetalAppLinksBridge"
 
-    // All URI schemes handled internally by Petal Browser. Web pages or links matching these schemes must load inside the engine and never launch external apps.
+    // All URI schemes handled internally by Prism Browser. Web pages or links matching these schemes must load inside the engine and never launch external apps.
     val INTERNAL_SCHEMES: List<String> = listOf(
         "http:",
         "https:",

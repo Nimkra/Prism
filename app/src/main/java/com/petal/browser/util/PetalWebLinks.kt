@@ -1,7 +1,7 @@
 package com.petal.browser.util
 
 /**
- * Single source of truth for the Petal website and support links used inside the app.
+ * Single source of truth for the Prism website and support links used inside the app.
  * Change [BASE_URL] if the website moves; every screen that links to it picks the change up.
  */
 object PetalWebLinks {

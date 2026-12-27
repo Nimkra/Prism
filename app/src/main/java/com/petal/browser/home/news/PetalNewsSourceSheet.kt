@@ -80,7 +80,7 @@ fun PetalNewsSourceSheet(
                     )
                     Column {
                         Text(
-                            text = "Petal Feed & News",
+                            text = "Prism Feed & News",
                             style = PetalText.sheetTitle,
                         )
                         Text(

@@ -14,7 +14,7 @@ import java.lang.reflect.InvocationHandler
 import java.lang.reflect.Proxy
 
 /**
- * Unit tests for Petal AI Rebuild Phases 4 to 7:
+ * Unit tests for Prism AI Rebuild Phases 4 to 7:
  * - PART A: Local servers, presets, endpoint validation
  * - PART B: On-device Gemma model configuration and memory threshold
  * - PART C: Smarter page understanding (quotes, multi-tab context, vision, YouTube transcripts)

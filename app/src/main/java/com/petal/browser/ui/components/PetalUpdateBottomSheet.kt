@@ -478,7 +478,7 @@ fun PetalUpdateSheetContent(
                 }
             }
 
-            // Status-driven Hero styling (Petal Expressive style)
+            // Status-driven Hero styling (Prism Expressive style)
             val (heroTint, heroIcon, eyebrowText) = when (val state = liveUpdateState) {
                 is PetalUpdateManager.UpdateDownloadState.Downloading -> {
                     Triple(MaterialTheme.colorScheme.primary, Icons.Rounded.Downloading, "Update Downloading")
@@ -535,15 +535,15 @@ fun PetalUpdateSheetContent(
 
                 Text(
                     text = if (updateInfo.isUpdateAvailable) {
-                        "Petal Browser ${updateInfo.versionName}"
+                        "Prism Browser ${updateInfo.versionName}"
                     } else {
-                        "Petal Browser is Up to Date"
+                        "Prism Browser is Up to Date"
                     },
                     style = PetalText.sheetTitle,
                     textAlign = TextAlign.Center
                 )
 
-                // Version Transition Pill (Petal Expressive style)
+                // Version Transition Pill (Prism Expressive style)
                 if (updateInfo.isUpdateAvailable) {
                     Surface(
                         shape = ExpressiveButtonShape,
@@ -811,7 +811,7 @@ fun PetalUpdateSheetContent(
                                         style = PetalText.cardTitle
                                     )
                                     Text(
-                                        text = "Petal v${state.version} is ready to be inspected & installed.",
+                                        text = "Prism v${state.version} is ready to be inspected & installed.",
                                         style = PetalText.cardBody
                                     )
                                 }

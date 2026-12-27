@@ -340,7 +340,7 @@ fun PetalShapeStyleSection(
         modifier = modifier
     ) {
         Text(
-            text = "Shape of Petal's cards, rows, chips and icon containers. Follows Shapes Type unless you pick your own.",
+            text = "Shape of Prism's cards, rows, chips and icon containers. Follows Shapes Type unless you pick your own.",
             style = PetalText.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 6.dp)
@@ -627,7 +627,7 @@ private fun RowScope.CloseButton(onClick: () -> Unit) {
     }
 }
 
-// One selectable option: Petal containment surface, live glass, spring press, animated selection.
+// One selectable option: Prism containment surface, live glass, spring press, animated selection.
 @Composable
 private fun ChoiceCard(
     selected: Boolean,

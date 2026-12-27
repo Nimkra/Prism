@@ -95,7 +95,7 @@ import kotlin.math.roundToInt
 import androidx.compose.material3.Icon
 
 /**
- * Petal's own text-selection toolbar, used by every Compose text field in the app (through
+ * Prism's own text-selection toolbar, used by every Compose text field in the app (through
  * [LocalTextToolbar]) and by text selected on web pages ([PetalPageSelectionToolbar]).
  *
  * Two looks, picked in Settings → Appearance → Text selection toolbar:
@@ -524,7 +524,7 @@ fun PetalSelectionToolbarSettingsSection(targetHighlightId: String? = null) {
         )
         PetalSettingsToggleRow(
             title = "Custom selection toolbar",
-            subtitle = "Replace the system toolbar with Petal's own",
+            subtitle = "Replace the system toolbar with Prism's own",
             icon = Icons.Rounded.AutoAwesome,
             checked = enabled,
             position = PetalGroupPosition.SINGLE,

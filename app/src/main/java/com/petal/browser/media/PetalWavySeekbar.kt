@@ -10,7 +10,7 @@
  * - Interactive timers (elapsed + total/inverted remaining).
  * - Scrubber tooltip time bubble during drag gestures.
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.media
@@ -386,7 +386,7 @@ fun WavySliderExpressive(
     }
 }
 
-// Pixel Player Seekbar with Timers and Floating Scrub Tooltip. Compatible wrapper used across Petal video player, website player, and audio player.
+// Pixel Player Seekbar with Timers and Floating Scrub Tooltip. Compatible wrapper used across Prism video player, website player, and audio player.
 @Composable
 fun PetalSeekbarWithTimers(
     positionMs: Long,

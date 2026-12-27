@@ -77,7 +77,7 @@ import org.mozilla.geckoview.GeckoView
  * ComposeEngineViewport
  * Modern Jetpack Compose wrapper hosting Mozilla's [EngineView] (GeckoView 161).
  *
- * Provides direct GPU compositing for Petal's Liquid Glass and Material 3
+ * Provides direct GPU compositing for Prism's Liquid Glass and Material 3
  * Expressive layers with zero legacy ViewTree hacks. Fully wires Mozilla HitResult
  * context menus, text selection toolbars, prompt/permission handlers, and dynamic
  * toolbar heights for smooth scrolling and clean status bar padding.
@@ -112,7 +112,7 @@ fun ComposeEngineViewport(
     // Pull-to-refresh uses Mozilla's own stack (same as Firefox for Android): a vertical-only
     // SwipeRefreshLayout + android-components' SwipeRefreshFeature, which asks Gecko
     // (InputResultDetail.canOverscrollTop) whether the page is at the top. The loader is drawn by
-    // Petal's Zenith-style RefreshBarLoadingIndicatorLazy instead of the legacy Android spinner.
+    // Prism's Zenith-style RefreshBarLoadingIndicatorLazy instead of the legacy Android spinner.
     val refreshBarState = remember { PetalRefreshBarState() }
     val currentIsLoading by rememberUpdatedState(isLoading)
     val swipeLayout = remember(context) {
@@ -182,7 +182,7 @@ fun ComposeEngineViewport(
 
     // Context Menu Observer
     // Listens to BrowserStore HitResult emissions from GeckoEngineSession for the active tab,
-    // consumes the result atomically, and surfaces Petal's Material 3 Expressive / Liquid Glass context menu.
+    // consumes the result atomically, and surfaces Prism's Material 3 Expressive / Liquid Glass context menu.
     DisposableEffect(tab?.id) {
         val tabId = tab?.id
         if (tabId == null) {
@@ -784,7 +784,7 @@ private fun attachSessionDelegates(
     // Retained on Mozilla AC's GeckoPromptDelegate (browser-engine-gecko).
     // Web content prompt requests are dispatched via PromptMiddleware into BrowserStore
     // (tab.content.promptRequests) and presented through PetalBrowserPromptBridge
-    // using Petal's Liquid Glass / Material 3 Expressive UI with zero reflection hacks.
+    // using Prism's Liquid Glass / Material 3 Expressive UI with zero reflection hacks.
 
     // 4. Permission Delegate
     val currentPerm = session.permissionDelegate

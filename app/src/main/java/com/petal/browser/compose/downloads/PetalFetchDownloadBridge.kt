@@ -1,6 +1,6 @@
 /*
  * PetalFetchDownloadBridge.kt
- * Single entry point and state bridge for Petal downloads.
+ * Single entry point and state bridge for Prism downloads.
  *
  * HTTP downloads (browser, media sniffer, in-app updater) run on Mozilla's official download
  * pipeline (Android Components feature-downloads / AbstractFetchDownloadService over Gecko's
@@ -8,7 +8,7 @@
  * into DownloadItem rows (with sampled speed/ETA) for the Compose UI. Mozilla's service owns their
  * notifications; PetalLiveAlertManager skips them via isMozillaOwned().
  *
- * Work that Mozilla's service cannot do (yt-dlp extraction, blob:/data: payloads written by Petal)
+ * Work that Mozilla's service cannot do (yt-dlp extraction, blob:/data: payloads written by Prism)
  * is tracked as "local rows" with the same DownloadItem model, tagged by [DownloadSource], so the
  * Downloads screen and the live notifications treat every source uniformly.
  */
@@ -53,7 +53,7 @@ enum class DownloadFailure(val userMessage: String) {
 }
 
 /**
- * Pure mapping from Mozilla's [DownloadState.Status] to Petal's [DownloadStatus] ints.
+ * Pure mapping from Mozilla's [DownloadState.Status] to Prism's [DownloadStatus] ints.
  *
  * DOWNLOADING/INITIATED are only trusted while something is actually driving the transfer (the
  * Mozilla service is alive, or a start was just requested). Otherwise the row is an orphan left by
@@ -98,7 +98,7 @@ object PetalFetchDownloadBridge {
 
     // Rows derived from Mozilla's BrowserStore, keyed by Mozilla's download id (UUID).
     private val downloadRepository = LinkedHashMap<String, DownloadItem>()
-    // Rows owned by Petal itself (yt-dlp, blob:/data:), keyed by their own task key.
+    // Rows owned by Prism itself (yt-dlp, blob:/data:), keyed by their own task key.
     private val localRows = LinkedHashMap<String, DownloadItem>()
     private val localCancel = ConcurrentHashMap<String, () -> Unit>()
     private val localRetry = ConcurrentHashMap<String, () -> Unit>()
@@ -515,7 +515,7 @@ object PetalFetchDownloadBridge {
 
     // Local rows (yt-dlp, blob:/data:)
 
-    // Creates or updates a Petal-owned row. [key] is the caller's stable task key.
+    // Creates or updates a Prism-owned row. [key] is the caller's stable task key.
     @JvmStatic
     @JvmOverloads
     fun updateLocalRow(
@@ -1070,7 +1070,7 @@ object PetalFetchDownloadBridge {
             )
         _downloadItems.value = items
 
-        // Forward to Petal Live Actions & Petal NowBar Hub
+        // Forward to Prism Live Actions & Prism NowBar Hub
         try {
             val bus = com.petal.browser.live.PetalLiveActionBus
             val active = items.filter {
@@ -1258,7 +1258,7 @@ object PetalFetchDownloadBridge {
         }
     }
 
-    // Mirrors Android Components' global BrowserStore download map into Petal's existing UI model.
+    // Mirrors Android Components' global BrowserStore download map into Prism's existing UI model.
     private fun refreshMozillaDownloads() {
         val context = applicationContext ?: return
         try {

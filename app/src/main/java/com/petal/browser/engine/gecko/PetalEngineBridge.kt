@@ -227,8 +227,8 @@ object PetalEngineBridge {
     }
 
     /**
-     * Complete list of all 15 URI schemes handled internally by Petal Browser.
-     * Web pages and searches with these schemes must load inside Petal and never
+     * Complete list of all 15 URI schemes handled internally by Prism Browser.
+     * Web pages and searches with these schemes must load inside Prism and never
      * trigger an external Intent or open another browser.
      */
     @JvmField
@@ -252,7 +252,7 @@ object PetalEngineBridge {
 
     /**
      * Returns true if the given [url] begins with one of the 15 internal schemes
-     * recognized by Petal Browser (case-insensitive, ignoring leading whitespace).
+     * recognized by Prism Browser (case-insensitive, ignoring leading whitespace).
      * Returns false if [url] is null, empty, whitespace-only, or external.
      */
     @JvmStatic
@@ -1129,7 +1129,7 @@ object PetalEngineBridge {
 
                 // Autofill Gaps: Credit Card, Address & FedCM (Identity-Credential)
                 // Note: Credit card autofill, physical address autofill, and FedCM
-                // (Federated Credential Management) prompts are currently not supported in Petal Browser.
+                // (Federated Credential Management) prompts are currently not supported in Prism Browser.
                 // Dismissing them immediately prevents UI hangs and unhandled Gecko promise rejections.
                 //
                 // Architectural Note - Credit Card / FedCM Handling:

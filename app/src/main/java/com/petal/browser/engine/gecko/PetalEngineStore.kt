@@ -48,7 +48,7 @@ import mozilla.components.feature.webnotifications.WebNotificationFeature
  *   feature-recentlyclosed  intentionally NOT used: PetalRecentlyClosedManager is the single recently-closed store
  *   feature-search ....... SearchUseCases (getSearchUseCases)
  *   feature-top-sites .... PinnedSiteStorage + DefaultTopSitesStorage (getPinnedSiteStorage / getDefaultTopSitesStorage)
- *   feature-app-links .... AppLinksUseCases inside PetalAppLinksBridge (no AppLinksFeature: Petal's Compose prompt decides)
+ *   feature-app-links .... AppLinksUseCases inside PetalAppLinksBridge (no AppLinksFeature: Prism's Compose prompt decides)
  *   feature-webcompat .... WebCompatFeature.install(engine) via PetalBuiltInExtensions
  *   feature-media ........ MediaSessionFullscreenFeature (PetalBrowserFeatures); media state mirrored into the store below
  *   feature-readerview ... ReaderViewMiddleware (store) ; UI is PetalReaderBridge / PetalReaderScreen
@@ -60,7 +60,7 @@ import mozilla.components.feature.webnotifications.WebNotificationFeature
  *
  *  DECLARED BUT NEVER INSTANTIATED (and why)
  *   SitePermissionsFeature . covered by PetalSitePermissionsBridge (OnDiskSitePermissionsStorage + SitePermissionsRules behind
- *                            Petal's own GeckoSession PermissionDelegate and Compose prompt). Adding the feature would be a
+ *                            Prism's own GeckoSession PermissionDelegate and Compose prompt). Adding the feature would be a
  *                            second prompter on the same requests.
  *   WebNotificationFeature . covered by PetalWebNotificationDelegate (set on the GeckoRuntime); the field below is unused.
  *   MediaSessionFeature .... GAP: web media state reaches the store (updateMedia*), but no AbstractMediaSessionService
@@ -77,7 +77,7 @@ import mozilla.components.feature.webnotifications.WebNotificationFeature
  * Thread-safe singleton managing Mozilla Android Components [GeckoEngine],
  * [BrowserStore], and [SessionStorage].
  *
- * It bridges Petal's shared [GeckoRuntime] into the Android Components
+ * It bridges Prism's shared [GeckoRuntime] into the Android Components
  * architecture, allowing incremental migration of tab management and web
  * browsing to [BrowserStore] without disturbing existing raw GeckoView workflows.
  */
@@ -229,7 +229,7 @@ object PetalEngineStore {
                         Log.w(TAG, "Offline game hook failed", t)
                     }
                     return try {
-                        // Mozilla's page recolored with the live Petal theme (see PetalErrorPageTheme).
+                        // Mozilla's page recolored with the live Prism theme (see PetalErrorPageTheme).
                         val errorPageUri = PetalErrorPageTheme.createErrorPageUri(appContext, errorType, uri)
                         RequestInterceptor.ErrorResponse(errorPageUri)
                     } catch (t: Throwable) {
@@ -333,7 +333,7 @@ object PetalEngineStore {
         try {
             // WebExtensionSupport owns the runtime delegate; PetalWebExtensionWiring puts
             // PetalWebExtensionDelegate behind it (prompts, popups, tab requests) and routes the
-            // onNewTab/onCloseTab/onSelectTab/onExtensionsLoaded overrides to Petal.
+            // onNewTab/onCloseTab/onSelectTab/onExtensionsLoaded overrides to Prism.
             PetalWebExtensionWiring.initialize(appContext, currentEngine, newStore)
             Log.i(TAG, "Initialized Mozilla WebExtensionSupport")
         } catch (t: Throwable) {
@@ -733,7 +733,7 @@ object PetalEngineStore {
         store?.dispatch(action)
     }
 
-    // Marks the BrowserStore restore phase complete after Petal's tab metadata has been restored.
+    // Marks the BrowserStore restore phase complete after Prism's tab metadata has been restored.
     @JvmStatic
     fun markRestoreComplete(context: Context) {
         getStore(context).dispatch(mozilla.components.browser.state.action.RestoreCompleteAction)

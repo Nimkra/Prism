@@ -33,11 +33,11 @@ object PetalPrivacyHardening {
 
     @JvmStatic
     fun getPrivacyProfile(sp: SharedPreferences): PrivacyProfile {
-        val str = sp.getString(PREF_PRIVACY_PROFILE, PrivacyProfile.STANDARD.name) ?: PrivacyProfile.STANDARD.name
+        val str = sp.getString(PREF_PRIVACY_PROFILE, PrivacyProfile.STRICT.name) ?: PrivacyProfile.STRICT.name
         return try {
             PrivacyProfile.valueOf(str.uppercase())
         } catch (_: Exception) {
-            PrivacyProfile.STANDARD
+            PrivacyProfile.STRICT
         }
     }
 
@@ -75,7 +75,7 @@ object PetalPrivacyHardening {
         val webrtcProtect = isWebRtcLeakProtectionEnabled(sp)
 
         val sb = StringBuilder()
-        sb.appendLine("// ── Petal Browser Hardened Privacy Profile: ${profile.name} ──")
+        sb.appendLine("// ── Prism Browser Hardened Privacy Profile: ${profile.name} ──")
 
         // 1. Telemetry & Metrics Severed (Mull / IronFox / LibreWolf)
         sb.appendLine("""
@@ -152,7 +152,10 @@ object PetalPrivacyHardening {
         }
 
         // 6. WebGL 3D Graphics Toggle
-        val webglEnabled = sp.getBoolean(PREF_WEBGL_ENABLED, !sp.getBoolean(PREF_WEBGL_DISABLED, false))
+        val webglEnabled = sp.getBoolean(
+            PREF_WEBGL_ENABLED,
+            profile != PrivacyProfile.STRICT && !sp.getBoolean(PREF_WEBGL_DISABLED, false)
+        )
         sb.appendLine("""user_pref("webgl.disabled", ${!webglEnabled});""")
 
         // 7. Cookie Banner Handling (Gecko engine preferences: 2 = reject or accept, 0 = disabled)
@@ -172,7 +175,7 @@ object PetalPrivacyHardening {
         val fpProtect = isFingerprintingProtectionEnabled(sp)
         val webrtcNoHost = isWebRtcNoHostEnabled(sp)
         val canvasLetterboxing = isLetterboxingEnabled(sp)
-        val bounceTracking = sp.getBoolean("sp_bounce_tracking", false)
+        val bounceTracking = sp.getBoolean("sp_bounce_tracking", profile == PrivacyProfile.STRICT)
         sb.appendLine("""
             // User privacy toggles
             user_pref("network.http.referer.XOriginTrimmingPolicy", ${if (trimRef) 2 else 0});

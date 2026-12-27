@@ -18,11 +18,11 @@ import mozilla.components.support.webextensions.WebExtensionSupport
  * Wires Mozilla's [WebExtensionSupport] together with [PetalWebExtensionDelegate].
  *
  * Gecko accepts exactly one [WebExtensionDelegate] per runtime, and `WebExtensionSupport` registers
- * its own through `runtime.registerWebExtensionDelegate`. Registering Petal's delegate directly would
+ * its own through `runtime.registerWebExtensionDelegate`. Registering Prism's delegate directly would
  * replace it and stop `BrowserState.extensions` / `TabSessionState.extensionState` from updating, so
  * `WebExtensionSupport` is handed a thin runtime wrapper whose `registerWebExtensionDelegate` installs
  * a composite: lifecycle and action events reach both delegates (Support first), while prompts, popups,
- * tab and options-page requests are answered by Petal alone.
+ * tab and options-page requests are answered by Prism alone.
  */
 internal object PetalWebExtensionWiring {
     private const val TAG = "PetalWebExtWiring"
@@ -65,7 +65,7 @@ internal object PetalWebExtensionWiring {
         private val petal: PetalWebExtensionDelegate
     ) : WebExtensionDelegate by support {
 
-        // Lifecycle: Support records the extension in the store first, then Petal refreshes its UI state.
+        // Lifecycle: Support records the extension in the store first, then Prism refreshes its UI state.
         override fun onInstalled(extension: WebExtension) { support.onInstalled(extension); petal.onInstalled(extension) }
         override fun onUninstalled(extension: WebExtension) { support.onUninstalled(extension); petal.onUninstalled(extension) }
         override fun onEnabled(extension: WebExtension) { support.onEnabled(extension); petal.onEnabled(extension) }
@@ -78,7 +78,7 @@ internal object PetalWebExtensionWiring {
             support.onPageActionDefined(extension, action); petal.onPageActionDefined(extension, action)
         }
 
-        // Petal-only prompts, popups, and options pages (tabs flow through WebExtensionSupport overrides).
+        // Prism-only prompts, popups, and options pages (tabs flow through WebExtensionSupport overrides).
         override fun onInstallPermissionRequest(
             extension: WebExtension,
             permissions: List<String>,

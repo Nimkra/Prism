@@ -22,7 +22,7 @@ private fun TextStyle.withTallerLineHeight(extraSp: Float = 2f): TextStyle {
 }
 
 /**
- * Shared semantic typography role layer for Petal Browser.
+ * Shared semantic typography role layer for Prism Browser.
  * Every role reads [MaterialTheme.typography] and [LocalPetalFontAccent] so the active font
  * family, variable preset/axes, and font accent always apply consistently across the app.
  */

@@ -9,7 +9,7 @@ import org.mozilla.geckoview.GeckoSession
  * Thin re-bindable wrapper around [com.petal.browser.engine.gecko.PetalSitePermissionsBridge].
  *
  * Like [PetalPromptDelegateWrapper], GeckoEngineSession (android-components) does NOT install
- * a permissionDelegate — the slot is null until the app fills it. Petal takes sole ownership.
+ * a permissionDelegate — the slot is null until the app fills it. Prism takes sole ownership.
  *
  * The only correctness requirement is that [activitySupplier] always returns the CURRENT
  * Activity after a configuration change. [rebind] updates that lambda without touching

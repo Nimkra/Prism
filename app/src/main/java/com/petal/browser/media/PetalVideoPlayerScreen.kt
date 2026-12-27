@@ -4,7 +4,7 @@
  * and the custom PetalVideoPlayerOverlay (with M3 wavy seekbar, volume/brightness HUD gestures,
  * double-tap skip, aspect ratio modes, speed selector, and PiP support).
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.media
@@ -246,7 +246,7 @@ fun PetalVideoPlayerScreen(
             )
         }
 
-        // Custom Petal Overlay (Squiggly seekbar, HUD gestures, PiP, Speed, Back)
+        // Custom Prism Overlay (Squiggly seekbar, HUD gestures, PiP, Speed, Back)
         // Hidden during Picture-in-Picture mode to prevent UI controls glitching/shuttering
         if (!isInPip) {
             PetalVideoPlayerOverlay(

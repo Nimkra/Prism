@@ -37,7 +37,7 @@ object PetalDownloadStorage {
         false
     }
 
-    // MediaStore RELATIVE_PATH for a file: `Download/` normally, `Download/Petal/<Category>/` when smart routing is on. Pure, so it is unit-testable.
+    // MediaStore RELATIVE_PATH for a file: `Download/` normally, `Download/Prism/<Category>/` when smart routing is on. Pure, so it is unit-testable.
     @JvmStatic
     fun relativePathFor(smartEnabled: Boolean, fileName: String, mimeType: String?): String =
         if (smartEnabled) PetalSmartDownloadRouter.getRelativePath(fileName, mimeType) else "Download/"

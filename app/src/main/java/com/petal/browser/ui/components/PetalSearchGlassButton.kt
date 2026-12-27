@@ -36,7 +36,7 @@ import androidx.compose.material3.Icon
  * It is its own glass surface (its own [com.petal.browser.ui.glass.GlassBar] on the same
  * backdrop as the nav pill), so it blurs and bends whatever is under it independently.
  * It follows the same Liquid Glass settings as the nav bar: the "bottom nav" switch, the
- * opacity slider and the sheen slider. The icon is Petal's own drawable, not a Material icon.
+ * opacity slider and the sheen slider. The icon is Prism's own drawable, not a Material icon.
  */
 @Composable
 internal fun PetalSearchGlassButton(

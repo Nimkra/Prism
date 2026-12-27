@@ -153,7 +153,7 @@ fun PetalImageCropDialog(
 
                                     val cropped = Bitmap.createBitmap(rotatedBmp, startX, startY, width, height)
 
-                                    // 3. Save to Pictures/Petal
+                                    // 3. Save to Pictures/Prism
                                     val outputDir = File(context.getExternalFilesDir(null), "PetalEdits").apply { mkdirs() }
                                     val outputFile = File(outputDir, "PETAL_EDIT_${System.currentTimeMillis()}.jpg")
                                     FileOutputStream(outputFile).use { fos ->

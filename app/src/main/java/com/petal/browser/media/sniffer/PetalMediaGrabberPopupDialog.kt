@@ -55,11 +55,11 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 /**
- * Material 3 Expressive standalone popup interface for Petal Media Grabber Extension.
+ * Material 3 Expressive standalone popup interface for Prism Media Grabber Extension.
  *
  * Offers full control:
  * - Active media sniffer streams with direct play, download, PiP, and copy link
- * - High-speed native stream & media capture powered by Petal Media Engine
+ * - High-speed native stream & media capture powered by Prism Media Engine
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,7 +115,7 @@ fun PetalMediaGrabberPopupDialog(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "Petal Media Grabber",
+                                text = "Prism Media Grabber",
                                 style = PetalText.dialogTitle,
                                 color = MaterialTheme.colorScheme.onSurface
                             )

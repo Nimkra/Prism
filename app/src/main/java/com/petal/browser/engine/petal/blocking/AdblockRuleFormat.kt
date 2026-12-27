@@ -102,8 +102,8 @@ object AdblockRuleFormat {
             }
         }
 
-        // ABP exceptions always win over every matching block. Petal normally favors the most
-        // specific host and pair rules, so normalize global exceptions into equivalent Petal
+        // ABP exceptions always win over every matching block. Prism normally favors the most
+        // specific host and pair rules, so normalize global exceptions into equivalent Prism
         // decisions instead of silently changing list semantics.
         val globalAllows = rules.filter {
             it.action == PetalRuleAction.Allow && it.kind == PetalRuleKind.RequestHost

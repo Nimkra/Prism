@@ -56,7 +56,7 @@ import com.petal.browser.ui.theme.PetalText
  * - Settings search input with clear button
  * - Typo tolerance / "Did you mean?" suggestion chip banner
  * - Search results across all settings category contents & preferences
- * - LazyColumn of grouped rows using Petal containment surfaces
+ * - LazyColumn of grouped rows using Prism containment surfaces
  * - 48dp icon inside primary-tinted rounded box, title, subtitle, trailing chevron
  */
 @Composable
@@ -195,29 +195,13 @@ fun SettingsHubScreen(
                     modifier = headerModifier,
                     backdrop = headerBackdrop,
 
-                title = "Settings",
-                subtitle = "Browser Preferences & Customization",
-                onBack = onNavigateBack,
-                actions = {
-                    HeaderActionIcon(
-                        icon = if (effectiveSearchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
-                        contentDescription = if (effectiveSearchOpen) "Close search" else "Search settings",
-                        onClick = {
-                            if (effectiveSearchOpen) {
-                                toggleSearch(false)
-                                onSearchQueryChange("")
-                            } else {
-                                toggleSearch(true)
-                            }
-                        }
-                    )
-                },
-                    bottomContent = if (headerGlassPaneX) { { headerExtrasX() } } else null
+                    title = "Settings",
+                    subtitle = null,
+                    onBack = onNavigateBack
                 )
             }
         ) { topInset ->
             Column(Modifier.fillMaxSize()) {
-                if (!headerGlassPaneX) headerExtrasX()
 
             val hubListState = androidx.compose.foundation.lazy.rememberLazyListState()
             LazyColumn(
@@ -234,18 +218,6 @@ fun SettingsHubScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                // Feature Banner Carousel from Zenith (displayed when not actively searching)
-                if (!isSearching) {
-                    item {
-                        PetalFeaturedCarousel(
-                            onCategoryClick = onCategoryClick,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 12.dp)
-                        )
-                    }
-                }
-
                 // Matching Detailed Settings Items (when searching)
                 if (isSearching && matchingItems.isNotEmpty()) {
                     item {
@@ -287,14 +259,7 @@ fun SettingsHubScreen(
                     }
                 }
 
-                // Categories Header
                 if (filteredCategories.isNotEmpty()) {
-                    item {
-                        PetalSectionLabel(
-                            if (isSearching) "Matching Categories (${filteredCategories.size})" else "Categories"
-                        )
-                    }
-
                     itemsIndexed(filteredCategories, key = { _, category -> category.name }) { index, category ->
                         val iconAccent = category.hubIconAccent()
                         val tileBounds = androidx.compose.runtime.remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(1) }
@@ -317,13 +282,6 @@ fun SettingsHubScreen(
                                     category.title,
                                     style = PetalText.rowTitle,
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    modifier = Modifier.basicMarquee()
-                                )
-                                Text(
-                                    category.subtitle,
-                                    style = PetalText.rowSubtitle,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     modifier = Modifier.basicMarquee()
                                 )

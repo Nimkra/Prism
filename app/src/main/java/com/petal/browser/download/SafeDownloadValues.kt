@@ -4,7 +4,7 @@
  * Resolves download URLs, handles Content-Disposition (RFC 5987 / UTF-8),
  * sanitizes filenames, detects MIME types, and prevents corrupt downloads.
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.download
@@ -78,7 +78,7 @@ object SafeDownloadValues {
         else -> -1
     }
 
-    // Resolves the exact safe file name from Content-Disposition (RFC 5987 / UTF-8* or standard), URL path, query params, and MIME type fallback (Petal algorithm).
+    // Resolves the exact safe file name from Content-Disposition (RFC 5987 / UTF-8* or standard), URL path, query params, and MIME type fallback (Prism algorithm).
     @JvmStatic
     @JvmOverloads
     fun fileName(

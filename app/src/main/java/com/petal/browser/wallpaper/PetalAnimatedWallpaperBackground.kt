@@ -4,7 +4,7 @@
  * home screen background beneath the Material 3 Expressive UI.
  * Ported from OmniBrowser with Media3 ExoPlayer integration.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.wallpaper

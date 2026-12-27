@@ -84,7 +84,7 @@ import com.petal.browser.ui.theme.PetalExpressiveTheme
 import androidx.compose.material3.Icon
 
 /**
- * The widget customization screen: the widget's configure activity (opens when a Petal widget is added on launchers
+ * The widget customization screen: the widget's configure activity (opens when a Prism widget is added on launchers
  * that ask, and from "Reconfigure" on Android 12+) and also opens from the app's settings for a chosen widget.
  *
  * A live preview, drawn from the very same layout plan and palette the real widget uses, stays pinned above four

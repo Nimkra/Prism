@@ -42,7 +42,7 @@ import org.mozilla.geckoview.WebExtension
  *    `PetalOkHttpFetchClient` + `DefaultAddonUpdater`).
  *  - Gecko's runtime delegates (install and update permission prompts, tabs, browser/page
  *    actions, popups) are owned by `WebExtensionSupport` (see [PetalEngineStore.getStore]) and
- *    reach Petal through [PetalWebExtensionDelegate]; this object no longer installs any raw
+ *    reach Prism through [PetalWebExtensionDelegate]; this object no longer installs any raw
  *    `WebExtensionController` delegate of its own.
  *  - Per-tab action state (badge / title / enabled / icon) is read from
  *    `BrowserState.extensions` and `TabSessionState.extensionState` and published as
@@ -286,7 +286,7 @@ object PetalExtensionManager {
         CatalogEntry(
             id = "keepassxc-browser",
             name = "KeePassXC-Browser",
-            description = "Official browser extension connecting Petal to local KeePassXC databases securely.",
+            description = "Official browser extension connecting Prism to local KeePassXC databases securely.",
             amoSlug = "keepassxc-browser",
             amoListingUrl = "https://addons.mozilla.org/en-US/android/addon/keepassxc-browser/"
         ),
@@ -713,7 +713,7 @@ object PetalExtensionManager {
     // Firefox only lets an extension open its popup / options page / own pages in response to a
     // user gesture (toolbar tap, extensions menu, a click inside the extension's own UI) or right
     // after install. Background scripts and content scripts that fire on ordinary websites must
-    // not be able to pop the extension's settings in front of the page. Petal forwarded every
+    // not be able to pop the extension's settings in front of the page. Prism forwarded every
     // Gecko request unconditionally, so any site that woke an extension (AdGuard, etc.) made its
     // settings/options tab or popup appear. Every UI entry point calls [noteUserIntent]; Gecko
     // driven opens are honoured only inside this window.
@@ -1026,7 +1026,7 @@ object PetalExtensionManager {
     fun getAdGuardExtension(): InstalledExtension? =
         findInstalledExtension("adguard-adblocker")
 
-    // Whether the AdGuard AdBlocker extension is currently installed in Petal.
+    // Whether the AdGuard AdBlocker extension is currently installed in Prism.
     fun isAdGuardInstalled(): Boolean =
         getAdGuardExtension() != null
 
@@ -1286,7 +1286,7 @@ object PetalExtensionManager {
             }
             if (input == null) {
                 _busy.value = false
-                val message = "Petal couldn't access that file."
+                val message = "Prism couldn't access that file."
                 _lastError.value = message
                 onResult(false, message)
                 return
@@ -1408,7 +1408,7 @@ object PetalExtensionManager {
                 WebExtension.InstallException.ErrorCodes.ERROR_CORRUPT_FILE ->
                     "That extension package is corrupt or not a valid .xpi file."
                 WebExtension.InstallException.ErrorCodes.ERROR_FILE_ACCESS ->
-                    "Petal couldn't access that file."
+                    "Prism couldn't access that file."
                 WebExtension.InstallException.ErrorCodes.ERROR_SIGNEDSTATE_REQUIRED ->
                     "That extension isn't signed by Mozilla, so it can't be installed."
                 WebExtension.InstallException.ErrorCodes.ERROR_UNEXPECTED_ADDON_TYPE,
@@ -1417,7 +1417,7 @@ object PetalExtensionManager {
                 WebExtension.InstallException.ErrorCodes.ERROR_BLOCKLISTED ->
                     "This extension has been blocklisted by Mozilla for safety reasons."
                 WebExtension.InstallException.ErrorCodes.ERROR_INCOMPATIBLE ->
-                    "This extension isn't compatible with Petal's engine version."
+                    "This extension isn't compatible with Prism's engine version."
                 WebExtension.InstallException.ErrorCodes.ERROR_USER_CANCELED ->
                     "Installation was canceled."
                 else -> "Couldn't install that extension (error ${e.code})."
@@ -1430,7 +1430,7 @@ object PetalExtensionManager {
             names.contains("Blocklist", true) -> "This extension has been blocklisted by Mozilla for safety reasons."
             names.contains("NetworkFailure", true) -> "Couldn't download the extension - check your connection and try again."
             names.contains("Corrupt", true) -> "That extension package is corrupt or not a valid .xpi file."
-            names.contains("Incompatible", true) -> "This extension isn't compatible with Petal's engine version."
+            names.contains("Incompatible", true) -> "This extension isn't compatible with Prism's engine version."
             names.contains("Unsupported", true) || names.contains("UnexpectedAddonType", true) ->
                 "This package is not a supported WebExtension for GeckoView. Firefox desktop-only add-on types cannot run in an Android browser."
             names.contains("SignedState", true) -> "That extension isn't signed by Mozilla, so it can't be installed."

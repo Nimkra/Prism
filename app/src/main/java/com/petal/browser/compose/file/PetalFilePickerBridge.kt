@@ -1,9 +1,9 @@
 /*
  * PetalFilePickerBridge.kt
- * Java-friendly and Kotlin bridge for launching Petal's built-in Material 3
+ * Java-friendly and Kotlin bridge for launching Prism's built-in Material 3
  * Expressive File Picker dialog & bottom sheet.
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.compose.file
@@ -37,7 +37,7 @@ object PetalFilePickerBridge {
     private var activeDialog: Dialog? = null
     private var activeComposeView: ComposeView? = null
 
-    // Presents the full-featured Petal File Picker as a modal sheet or screen.
+    // Presents the full-featured Prism File Picker as a modal sheet or screen.
     @JvmStatic
     @JvmOverloads
     fun showFilePicker(
@@ -52,12 +52,12 @@ object PetalFilePickerBridge {
         onBrowseSystemFallback: (() -> Unit)? = null
     ) {
         activity.runOnUiThread {
-            // The browser file chooser is a real Petal page, not a BottomSheet.
+            // The browser file chooser is a real Prism page, not a BottomSheet.
             // BottomSheetDialog used to intercept vertical drags and left the picker
             // visually anchored over the website. Presenting it through the same
             // full-screen screen host used by Settings/Downloads fixes both issues:
             // scrolling is owned by LazyColumn and the header starts at the normal
-            // edge-to-edge/status-bar position used by other Petal pages.
+            // edge-to-edge/status-bar position used by other Prism pages.
             try {
                 activeDialog?.dismiss()
             } catch (_: Exception) {}
@@ -167,7 +167,7 @@ object PetalFilePickerBridge {
             val browserActivity = activity as? MainActivity
             if (browserActivity != null && !asModalDialog) {
                 // Clear the old browser content before pushing the picker. This is
-                // important: the picker is a first-class full-screen Petal page,
+                // important: the picker is a first-class full-screen Prism page,
                 // not a transparent overlay sitting above GeckoView.
                 browserActivity.captureBrowserMainPreview()
                 browserActivity.clearContentFrameKeepingTabs()

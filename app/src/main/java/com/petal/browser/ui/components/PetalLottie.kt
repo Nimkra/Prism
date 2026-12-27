@@ -11,7 +11,7 @@ import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.petal.browser.R
 
-// Reusable Lottie animation wrapper for Petal Browser. Loads a raw resource JSON Lottie file and plays it with optional looping.
+// Reusable Lottie animation wrapper for Prism Browser. Loads a raw resource JSON Lottie file and plays it with optional looping.
 @Composable
 fun PetalLottieAnimation(
     @RawRes resId: Int,

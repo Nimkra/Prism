@@ -126,8 +126,8 @@ import kotlin.math.roundToInt
 import androidx.compose.material3.Icon
 
 /**
- * Petal Player Component Suite
- * Inspired by REX-Player and engineered for Petal Browser:
+ * Prism Player Component Suite
+ * Inspired by REX-Player and engineered for Prism Browser:
  * - Animated Double-Tap Seek View with cascading arrows
  * - Adaptive Vertical Volume & Brightness HUD Sliders (with spring width expand 22dp -> 32dp)
  * - Slide to Unlock with gesture boundary and lock/unlock icon morphing

@@ -11,7 +11,7 @@ import androidx.preference.PreferenceManager
 enum class AvatarType { PRESET, GALLERY_URI }
 
 /**
- * The single local identity shown across Petal (home, progress, account page). It lives only on this
+ * The single local identity shown across Prism (home, progress, account page). It lives only on this
  * device; sync between devices is done through the user's own storage, never through an account.
  */
 data class PetalUserProfile(
@@ -33,14 +33,14 @@ object PetalUserProfileManager {
     private const val KEY_CUSTOM_AVATAR_URI = "sp_user_custom_avatar_uri"
     private const val KEY_BIO = "sp_user_bio"
     private const val KEY_ACCENT = "sp_user_accent"
-    private const val DEFAULT_NAME = "Petal Explorer"
+    private const val DEFAULT_NAME = "Prism Explorer"
     private const val AVATAR_FILE = "petal_user_avatar.png"
 
     const val MAX_NAME = 30
     const val MAX_BIO = 80
 
     val builtinAvatarPresets = listOf(
-        "petal_flower" to "Petal", "cosmic_star" to "Cosmic Star",
+        "petal_flower" to "Prism", "cosmic_star" to "Cosmic Star",
         "cyber_shield" to "Cyber Shield", "rocket_boost" to "Rocket",
         "ocean_wave" to "Ocean", "ninja_cat" to "Ninja",
         "sparkle" to "Sparkles", "bot_avatar" to "Cyber Bot"

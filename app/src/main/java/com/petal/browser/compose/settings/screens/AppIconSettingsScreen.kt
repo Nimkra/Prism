@@ -77,7 +77,7 @@ private const val ICONS_PER_ROW = 3
 /**
  * Settings > App Icon & Intro.
  *
- * Queues launcher icon switches cleanly in `sp_pending_app_icon` to apply when Petal closes or
+ * Queues launcher icon switches cleanly in `sp_pending_app_icon` to apply when Prism closes or
  * backgrounds, configures startup launch style (`intro` / `quantum`), and manages launch ripple.
  */
 @Composable
@@ -163,9 +163,9 @@ fun AppIconSettingsScreen(
                     val selectedName = stringResource(selected.labelRes)
                     Text(
                         text = if (selected != activeIcon) {
-                            "The new $selectedName icon appears after you close Petal."
+                            "The new $selectedName icon appears after you close Prism."
                         } else {
-                            "The new icon appears after you close Petal."
+                            "The new icon appears after you close Prism."
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = if (selected != activeIcon) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -184,7 +184,7 @@ fun AppIconSettingsScreen(
                         Triple(
                             PetalSplashState.STYLE_INTRO,
                             "App Intro",
-                            "Animated icon splash matched to your chosen Petal icon"
+                            "Animated icon splash matched to your chosen Prism icon"
                         ),
                         Triple(
                             PetalSplashState.STYLE_QUANTUM,

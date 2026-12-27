@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Petal's text field look: a tonal filled container with no outline and no underline
+ * Prism's text field look: a tonal filled container with no outline and no underline
  * (design.md: no Outlined* components, no decorative borders). Colours come from the live scheme.
  */
 @Composable

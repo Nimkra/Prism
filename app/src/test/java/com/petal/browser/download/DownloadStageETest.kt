@@ -23,10 +23,10 @@ class DownloadStageETest {
     @Test
     fun testSmartDownloadRouter_RelativePathGeneration() {
         val relPath = PetalSmartDownloadRouter.getRelativePath("avatar.png", "image/png")
-        assertEquals("Download/Petal/Images/", relPath)
+        assertEquals("Download/Prism/Images/", relPath)
 
         val docPath = PetalSmartDownloadRouter.getRelativePath("report.pdf", "application/pdf")
-        assertEquals("Download/Petal/Documents/", docPath)
+        assertEquals("Download/Prism/Documents/", docPath)
     }
 
     @Test

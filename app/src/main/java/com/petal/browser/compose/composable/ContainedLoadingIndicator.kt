@@ -58,7 +58,7 @@ import com.petal.browser.ui.theme.defaultPaletteId
 import com.petal.browser.ui.theme.isDynamicColorSupported
 
 /**
- * Petal Material 3 Expressive LoadingIndicator composable (from komi-store).
+ * Prism Material 3 Expressive LoadingIndicator composable (from komi-store).
  * Displays an uncontained indeterminate shape-morphing loading indicator.
  *
  * @param modifier The modifier to be applied to the composable
@@ -91,7 +91,7 @@ fun ContainedLoadingIndicator(
  * Material 3 Expressive Circular Wavy Loading Indicator (from komi-store).
  *
  * Displays the Material 3 Expressive circular wavy progress indicator (a ring with
- * a darker track and a wavy moving arc) across Petal.
+ * a darker track and a wavy moving arc) across Prism.
  * Compact sizes (< 24.dp) use a thinner stroke (~2.dp) and shorter wavelength via
  * [PetalCircularWavyProgressIndicator], while sizes >= 24.dp use komi-store's defaults.
  */
@@ -116,7 +116,7 @@ fun PetalLoadingIndicator(
 }
 
 /**
- * Universal Loading Indicator for Petal Browser.
+ * Universal Loading Indicator for Prism Browser.
  *
  * Uses the uncontained Material 3 Expressive wavy loader from komi-store with proper
  * UI animations everywhere across the app.
@@ -352,7 +352,7 @@ object PetalRefreshBarBridge {
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Preview(name = "Petal Contained Loading Indicator Preview", showBackground = true)
+@Preview(name = "Prism Contained Loading Indicator Preview", showBackground = true)
 @Composable
 private fun ContainedLoadingIndicatorPreview() {
     PetalExpressiveTheme(darkTheme = true) {

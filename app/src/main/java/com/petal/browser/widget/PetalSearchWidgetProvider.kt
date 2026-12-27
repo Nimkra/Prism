@@ -5,7 +5,7 @@ import com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater
 import com.petal.browser.widget.glance.PetalWidgetShapes
 import com.petal.browser.widget.liquidglass.PetalLiquidGlassWidgetBinder
 
-// Action constants for Petal's home screen search widget.
+// Action constants for Prism's home screen search widget.
 object PetalSearchWidgetProvider {
 
     const val ACTION_OPEN_SEARCH = "com.petal.browser.action.OPEN_SEARCH"

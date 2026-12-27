@@ -3,7 +3,7 @@
  * Image Grabber Bottom Sheet: inspects, previews, and batch-downloads all
  * images on the active webpage.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.ui.components

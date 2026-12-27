@@ -17,7 +17,7 @@ data class SubtitleCue(
     val text: String
 )
 
-// Petal Subtitle Model & Parser Supports WebVTT (.vtt) and SubRip (.srt) formats with time offset shift.
+// Prism Subtitle Model & Parser Supports WebVTT (.vtt) and SubRip (.srt) formats with time offset shift.
 object PetalSubtitleEngine {
     private const val TAG = "PetalSubtitleEngine"
 

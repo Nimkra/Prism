@@ -1,6 +1,6 @@
 /*
  * MIT License
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -154,7 +154,7 @@ fun PetalBlurSettingsSection(targetHighlightId: String? = null) {
                     PetalBlurMode.SYSTEM -> "Using system blur."
                     PetalBlurMode.IN_APP ->
                         if (method == PetalBlurMethod.AUTO && !osAvailable)
-                            "System blur is switched off on this device, so Petal uses its own in-app blur."
+                            "System blur is switched off on this device, so Prism uses its own in-app blur."
                         else "Using in-app blur."
                     PetalBlurMode.NONE ->
                         "System blur isn't available on this device or in battery saver; a dim is used instead. Try Auto or In-app."

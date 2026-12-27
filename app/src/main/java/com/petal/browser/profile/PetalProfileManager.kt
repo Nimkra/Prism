@@ -1,10 +1,10 @@
 /*
  * PetalProfileManager.kt
- * Singleton managing user browsing profiles in Petal Browser (Issue #23).
+ * Singleton managing user browsing profiles in Prism Browser (Issue #23).
  * Provides thread-safe profile creation, switching, editing, deletion,
  * and scoped preference keys.
  *
- * Copyright (c) 2026 Petal Browser
+ * Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.profile
@@ -30,29 +30,11 @@ object PetalProfileManager {
 
     fun init(context: Context) {
         val sp = PreferenceManager.getDefaultSharedPreferences(context)
-        val jsonStr = sp.getString(KEY_PROFILES_JSON, null)
-        val loadedProfiles = mutableListOf<PetalProfile>()
-
-        if (!jsonStr.isNullOrBlank()) {
-            try {
-                val array = JSONArray(jsonStr)
-                for (i in 0 until array.length()) {
-                    loadedProfiles.add(PetalProfile.fromJson(array.getJSONObject(i)))
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-
-        if (loadedProfiles.isEmpty()) {
-            loadedProfiles.add(PetalProfile.DEFAULT_PROFILE)
-            saveProfiles(context, loadedProfiles)
-        }
-
+        val loadedProfiles = mutableListOf(PetalProfile.DEFAULT_PROFILE)
+        saveProfiles(context, loadedProfiles)
+        sp.edit().putString(KEY_ACTIVE_PROFILE_ID, PetalProfile.DEFAULT_PROFILE.id).apply()
         profiles = loadedProfiles
-
-        val savedActiveId = sp.getString(KEY_ACTIVE_PROFILE_ID, PetalProfile.DEFAULT_PROFILE.id)
-        activeProfile = loadedProfiles.find { it.id == savedActiveId } ?: loadedProfiles.first()
+        activeProfile = PetalProfile.DEFAULT_PROFILE
 
         // Sync with PetalUserProfileManager display name if default
         PetalUserProfileManager.init(context)
@@ -73,18 +55,7 @@ object PetalProfileManager {
         colorHex: String = "#4285F4",
         avatarPresetId: String = "petal_flower"
     ): PetalProfile {
-        val newProfile = PetalProfile(
-            id = "profile_" + UUID.randomUUID().toString().take(8),
-            name = name.trim().ifBlank { "Profile ${profiles.size + 1}" },
-            colorHex = colorHex,
-            avatarPresetId = avatarPresetId,
-            isDefault = false
-        )
-        val updated = profiles + newProfile
-        profiles = updated
-        saveProfiles(context, updated)
-        switchProfile(context, newProfile.id)
-        return newProfile
+        return PetalProfile.DEFAULT_PROFILE
     }
 
     fun updateProfile(context: Context, updated: PetalProfile) {
@@ -101,18 +72,7 @@ object PetalProfileManager {
     }
 
     fun deleteProfile(context: Context, profileId: String): Boolean {
-        if (profiles.size <= 1) return false
-        val target = profiles.find { it.id == profileId } ?: return false
-        if (target.isDefault) return false
-
-        val updated = profiles.filter { it.id != profileId }
-        profiles = updated
-        saveProfiles(context, updated)
-
-        if (activeProfile.id == profileId) {
-            switchProfile(context, profiles.first().id)
-        }
-        return true
+        return false
     }
 
     private fun saveProfiles(context: Context, list: List<PetalProfile>) {

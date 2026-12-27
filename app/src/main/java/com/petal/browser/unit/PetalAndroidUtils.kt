@@ -257,7 +257,7 @@ object PetalAndroidUtils {
                         try {
                             dialog.cancel()
                         } catch (e: Exception) {
-                            Log.i("Petal", "SaveAs:$e")
+                            Log.i("Prism", "SaveAs:$e")
                         }
                         dialogParent.cancel()
                     }

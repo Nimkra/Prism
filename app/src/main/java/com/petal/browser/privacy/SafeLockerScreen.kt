@@ -1,11 +1,11 @@
 /*
  * SafeLockerScreen.kt
- * Full-page Material 3 Expressive Biometric Safe Locker Screen for Petal Browser.
+ * Full-page Material 3 Expressive Biometric Safe Locker Screen for Prism Browser.
  * Built with Predictive Back support, hardware-backed Biometric Authentication
  * (gated like official Firefox for Android logins/vault workflow), categorization,
  * search, multi-selection, file viewing, and encrypted storage in private filesDir.
  *
- * MIT License — Copyright (c) 2026 Petal Browser
+ * MIT License — Copyright (c) 2026 Prism Browser
  */
 
 package com.petal.browser.privacy

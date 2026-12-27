@@ -18,7 +18,7 @@ import com.petal.browser.R
 import com.petal.browser.ui.theme.WidgetColors
 
 /**
- * Single place that builds Petal's "live" progress notifications (downloads and similar).
+ * Single place that builds Prism's "live" progress notifications (downloads and similar).
  *
  * Two paths, chosen per device:
  *  1. Android 16+ (API 36) -> a real [Notification.ProgressStyle] notification. When the user's
@@ -30,8 +30,8 @@ import com.petal.browser.ui.theme.WidgetColors
  * disables the chip): ongoing, has a title, a promotable style (ProgressStyle), NO custom
  * RemoteViews, NOT colorized, channel not IMPORTANCE_MIN. Nothing in here may break them.
  *
- * The notification theme follows Petal: Material You accent when dynamic colour is on,
- * otherwise the selected Petal palette (Petal pink by default).
+ * The notification theme follows Prism: Material You accent when dynamic colour is on,
+ * otherwise the selected Prism palette (Prism pink by default).
  */
 object LiveUpdateNotificationManager {
 
@@ -39,7 +39,7 @@ object LiveUpdateNotificationManager {
     const val CHANNEL_ID = "petal_live_downloads"
     const val CHANNEL_NAME = "Live Downloader & Alerts"
 
-    // Tag used for every Petal-posted download notification so ids can never collide with other features.
+    // Tag used for every Prism-posted download notification so ids can never collide with other features.
     const val NOTIF_TAG = "petal_dl"
 
     const val COLOR_PETAL_PINK_LIGHT = -0x27e4a0 // 0xFFD81B60
@@ -49,7 +49,7 @@ object LiveUpdateNotificationManager {
 
     // Support checks
 
-    // True when the device is Android 16+ AND the user allows Petal to post promoted (Live) notifications in system settings.
+    // True when the device is Android 16+ AND the user allows Prism to post promoted (Live) notifications in system settings.
     @JvmStatic
     fun canPostPromotedNotifications(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < 36) return false
@@ -82,7 +82,7 @@ object LiveUpdateNotificationManager {
         return nm != null && nm.areNotificationsEnabled()
     }
 
-    // Opens the system page where the user turns "Live notifications" on for Petal.
+    // Opens the system page where the user turns "Live notifications" on for Prism.
     @JvmStatic
     fun getLiveNotificationSettingsIntent(context: Context): Intent {
         val intent: Intent = if (Build.VERSION.SDK_INT >= 36) {

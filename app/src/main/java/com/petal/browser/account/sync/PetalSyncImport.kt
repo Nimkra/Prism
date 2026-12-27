@@ -33,7 +33,7 @@ object PetalSyncImport {
     private const val MAX_BYTES = 100L * 1024 * 1024
     private val LISTS = listOf("bookmarks", "history", "start_sites", "saved_sites", "trusted_sites", "protected_sites")
 
-    // True when the intent data is a Petal sync file, by type, by name, or by the provider's display name.
+    // True when the intent data is a Prism sync file, by type, by name, or by the provider's display name.
     fun isSyncFile(context: Context, uri: Uri, type: String?): Boolean {
         if (uri.scheme != "content" && uri.scheme != "file") return false
         if (type == MIME) return true
@@ -71,7 +71,7 @@ object PetalSyncImport {
 
             if (bytes == null || !PetalSyncCrypto.isPetalFile(bytes)) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(activity, "That isn't a valid Petal sync file.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(activity, "That isn't a valid Prism sync file.", Toast.LENGTH_LONG).show()
                 }
                 return@launch
             }
@@ -89,7 +89,7 @@ object PetalSyncImport {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(activity, 24), dp(activity, 8), dp(activity, 24), 0)
         }
-        box.addView(TextView(activity).apply { text = "What should Petal do with \"$name\"?" })
+        box.addView(TextView(activity).apply { text = "What should Prism do with \"$name\"?" })
 
         val addChoice = RadioButton(activity).apply {
             id = View.generateViewId()
@@ -117,7 +117,7 @@ object PetalSyncImport {
         box.addView(passwords)
 
         val dialog = AlertDialog.Builder(activity)
-            .setTitle("Open Petal sync file")
+            .setTitle("Open Prism sync file")
             .setView(box)
             .setPositiveButton("Add", null)
             .setNegativeButton(android.R.string.cancel, null)
