@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">सामग्री नोट करें</string>
     <string name="ui_enter_text_to_add_to">दस्तावेज़ में जोड़ने के लिए टेक्स्ट दर्ज करें...</string>
     <string name="ui_add_note">नोट जोड़े</string>
-    <string name="ui_edit_text">संमपादित पाठ</string>
-    <string name="ui_line_text">पंक्ति पाठ</string>
-    <string name="ui_close_text_editing">पाठ संपादन बंद करें</string>
-    <string name="ui_edit_document_text">दस्तावेज़ पाठ संपादित करें</string>
-    <string name="ui_undo_last_text_edit">अंतिम पाठ संपादन पूर्ववत करें</string>
     <string name="ui_page_of">%2$s का पृष्ठ %1$s</string>
     <string name="ui_find_text">पाठ ढूंढना</string>
     <string name="ui_edit_annotate">संपादित करें और टिप्पणी करें</string>

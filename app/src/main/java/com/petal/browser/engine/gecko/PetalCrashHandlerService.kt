@@ -95,7 +95,7 @@ class PetalCrashHandlerService : Service() {
             val notification = NotificationCompat.Builder(this, channelId)
                 .setContentTitle("Prism Browser")
                 .setContentText("Saving diagnostic report...")
-                .setSmallIcon(R.drawable.ic_splash_petal)
+                .setSmallIcon(R.drawable.petal_launcher_monochrome)
                 .build()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(

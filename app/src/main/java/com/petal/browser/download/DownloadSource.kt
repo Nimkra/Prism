@@ -11,14 +11,8 @@ enum class DownloadSource(val identifier: String, val displayName: String) {
     // Primary browser core: Mozilla AbstractFetchDownloadService + GeckoViewFetchClient + PetalParallelFetchClient.
     HTTP_MOZILLA("mozilla", "Browser Core"),
 
-    // Video / Social extraction plugin powered by yt-dlp + aria2c + ffmpeg.
-    YTDLP("ytdlp", "Media / yt-dlp"),
-
-    // Torrent / Magnet routing (1DM P2P, web seeds, or external torrent client).
-    TORRENT("torrent", "Torrent / Magnet"),
-
-    // External third-party download managers (1DM, ADM, Download Navi).
-    EXTERNAL("external", "External Manager"),
+    // Kept only to display download records created by older builds.
+    YTDLP("ytdlp", "Legacy media download"),
 
     // The built-in self-updater (GitHub flavor). Bytes still move through the Mozilla pipeline; this tag only classifies the row.
     UPDATE("update", "App Update"),
@@ -26,7 +20,7 @@ enum class DownloadSource(val identifier: String, val displayName: String) {
     // blob:/data: payloads that exist only inside the page and are written out by Prism itself.
     BLOB("blob", "Page Data"),
 
-    // Reconstructed and remuxed streams (HLS / DASH TS-to-MP4) managed by PetalStreamDownloadEngine.
+    // Kept only to display stream-download records created by older builds.
     STREAM("stream", "Stream / HLS");
 
     // True when Mozilla's download service owns the bytes and the notifications for this source.

@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">Megjegyzés tartalma</string>
     <string name="ui_enter_text_to_add_to">Írja be a dokumentumhoz hozzáadandó szöveget…</string>
     <string name="ui_add_note">Megjegyzés hozzáadása</string>
-    <string name="ui_edit_text">Szöveg szerkesztése</string>
-    <string name="ui_line_text">Soros szöveg</string>
-    <string name="ui_close_text_editing">Szövegszerkesztés bezárása</string>
-    <string name="ui_edit_document_text">Dokumentum szövegének szerkesztése</string>
-    <string name="ui_undo_last_text_edit">Az utolsó szövegszerkesztés visszavonása</string>
     <string name="ui_page_of">%1$s oldal / %2$s</string>
     <string name="ui_find_text">Szöveg keresése</string>
     <string name="ui_edit_annotate">Szerkesztés és megjegyzések</string>

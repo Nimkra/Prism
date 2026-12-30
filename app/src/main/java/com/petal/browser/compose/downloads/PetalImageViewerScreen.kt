@@ -493,11 +493,6 @@ fun PetalImageViewerScreen(
                                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Image URL", url))
                                 com.petal.browser.view.PetalToast.show(context, context.getString(R.string.ui_url_copied))
                             },
-                            onScanOcr = {
-                                val entry = currentEntry ?: return@ImageViewerTopBar
-                                val url = entry.downloadItem?.localUri ?: entry.sourceUrl
-                                com.petal.browser.compose.mlkit.PetalImageScannerBridge.show(context, url)
-                            }
                         )
                     }
 
@@ -751,7 +746,6 @@ private fun ImageViewerTopBar(
     onShare: () -> Unit,
     onOpenExternal: () -> Unit,
     onCopyUrl: () -> Unit = {},
-    onScanOcr: () -> Unit = {},
 ) {
     var moreMenuExpanded by remember { mutableStateOf(false) }
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
@@ -847,30 +841,11 @@ private fun ImageViewerTopBar(
 
                 Spacer(Modifier.width(8.dp))
 
-                // Quick Actions: OCR + Share + More
+                // Quick Actions: Share + More
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    // OCR / Text Scanner
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(ExpressiveButtonShape)
-                            .background(buttonBg)
-                            .clickable {
-                                onScanOcr()
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.DocumentScanner,
-                            contentDescription = "Scan Text",
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-
                     // Share
                     Box(
                         modifier = Modifier
@@ -920,12 +895,6 @@ private fun ImageViewerTopBar(
                             expanded = moreMenuExpanded,
                             onDismissRequest = { moreMenuExpanded = false },
                         ) {
-                            com.petal.browser.ui.containment.PetalPopupMenuItem(
-                                text = "Extract Text (OCR)",
-                                leadingIcon = { Icon(Icons.Rounded.DocumentScanner, null) },
-                                onClick = { moreMenuExpanded = false; onScanOcr() },
-                            )
-                            com.petal.browser.ui.containment.PetalMenuDivider()
                             com.petal.browser.ui.containment.PetalPopupMenuItem(
                                 text = stringResource(R.string.ui_open_in_external_app),
                                 leadingIcon = { Icon(Icons.Rounded.OpenInNew, null) },

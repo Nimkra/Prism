@@ -43,8 +43,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.preference.PreferenceManager
-import com.petal.browser.account.progress.PetalProgressStore
-import com.petal.browser.account.progress.PetalXp
 import com.petal.browser.account.sync.PetalFolderSync
 import com.petal.browser.account.sync.SyncDevice
 import com.petal.browser.predictive.PetalPredictiveBackSurface
@@ -101,7 +99,6 @@ fun PetalAccountScreen(
 
     LaunchedEffect(Unit) {
         PetalUserProfileManager.init(context)
-        PetalProgressStore.init(context)
         PetalFolderSync.init(context)
     }
     LaunchedEffect(syncError) { syncError?.let { snackbar.showSnackbar(it); PetalFolderSync.clearError() } }
@@ -153,7 +150,6 @@ fun PetalAccountScreen(
     var showDisconnect by remember { mutableStateOf(false) }
     var showReset by remember { mutableStateOf(false) }
     var showClearData by remember { mutableStateOf(false) }
-    var showRewards by remember { mutableStateOf(false) }
     var pickedFolder by remember { mutableStateOf<Uri?>(null) }
     var cropUri by remember { mutableStateOf<Uri?>(null) }
     var cacheRefresh by remember { mutableIntStateOf(0) }
@@ -191,17 +187,9 @@ fun PetalAccountScreen(
     }
 
     // Sub-overlays that own the back press; everything else is a dialog/sheet that handles its own.
-    val hasSubOverlay = showRewards
-    if (hasSubOverlay) {
-        BackHandler(enabled = true) {
-            if (showRewards) showRewards = false
-        }
-    }
-    if (showRewards) com.petal.browser.account.progress.PetalRewardsSheet(onDismiss = { showRewards = false })
-
     com.petal.browser.predictive.PetalPredictiveShell(
         wrap = wrapPredictive,
-        enabled = !hasSubOverlay,
+        enabled = true,
         onBack = onBack,
         backgroundSnapshot = backgroundSnapshot
     ) {

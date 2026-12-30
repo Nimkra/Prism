@@ -221,21 +221,12 @@ class PetalVideoPlayerOverlayBridge(
                             val act = activity as? com.petal.browser.activity.MainActivity
                             val currentTab = controller ?: act?.currentAlbumController
                             val pageUrl = currentTab?.url ?: ""
-                            // 1. Try to find sniffed media stream for current page (HLS, MP4, WebM)
-                            val sniffedMedia = com.petal.browser.media.sniffer.PetalMediaSniffer.interceptor.playableMedia.value
-                                .firstOrNull { it.type != com.petal.browser.media.sniffer.MediaInterceptor.MediaType.AUDIO }
-                                ?: com.petal.browser.media.sniffer.PetalMediaSniffer.interceptor.detectedMedia.value
-                                    .lastOrNull { it.type != com.petal.browser.media.sniffer.MediaInterceptor.MediaType.AUDIO }
-
-                            val streamCandidate = sniffedMedia?.url
-
-                            // 2. Query DOM for HTML5 <video> src or currentSrc
+                            // Query the page for a playable HTML5 video source without monitoring its requests.
                             val queryScript = "(function() { var v = document.querySelector('video'); return v ? (v.currentSrc || v.src || '') : ''; })()"
                             if (act != null) {
                                 act.evaluateJavascriptInActiveTab(queryScript) { domSrc ->
                                     val finalUrl = when {
                                         !domSrc.isNullOrBlank() && !domSrc.startsWith("blob:") && !domSrc.startsWith("ERROR:") -> domSrc
-                                        !streamCandidate.isNullOrBlank() -> streamCandidate
                                         else -> pageUrl
                                     }
                                     PetalCastManager.castMedia(activity, finalUrl, title)
@@ -245,15 +236,13 @@ class PetalVideoPlayerOverlayBridge(
                                     currentTab.evaluateJavascript(queryScript) { domSrc ->
                                         val finalUrl = when {
                                             !domSrc.isNullOrBlank() && !domSrc.startsWith("blob:") && !domSrc.startsWith("ERROR:") -> domSrc
-                                            !streamCandidate.isNullOrBlank() -> streamCandidate
                                             else -> pageUrl
                                         }
                                         PetalCastManager.castMedia(activity, finalUrl, title)
                                     }
                                 }
                                 else -> {
-                                    val finalUrl = streamCandidate ?: pageUrl
-                                    PetalCastManager.castMedia(activity, finalUrl, title)
+                                    PetalCastManager.castMedia(activity, pageUrl, title)
                                 }
                             }
                         },

@@ -585,18 +585,16 @@ fun PetalHomeScreen(
     val coroutineScope = rememberCoroutineScope()
     val profileSwitchProgress = remember { Animatable(1f) }
     var showProfileSwitchSheet by remember { mutableStateOf(false) }
-    var showWallpaperSheet by remember { mutableStateOf(false) }
 
     // Dismiss any open home-screen sub-overlay on back before the gesture reaches the root
     // PredictiveBackHandler in PetalRootApp (which would animate the entire viewport).
     val hasHomeSubOverlay = editingItem != null || isAddingNewShortcut ||
-        showProfileSwitchSheet || showWallpaperSheet
+        showProfileSwitchSheet
     androidx.activity.compose.BackHandler(enabled = hasHomeSubOverlay) {
         when {
             editingItem != null -> editingItem = null
             isAddingNewShortcut -> isAddingNewShortcut = false
             showProfileSwitchSheet -> showProfileSwitchSheet = false
-            showWallpaperSheet -> showWallpaperSheet = false
         }
     }
 
@@ -912,13 +910,6 @@ fun PetalHomeScreen(
                             onSelectProfile = { selectedId ->
                                 switchProfile(selectedId)
                             }
-                        )
-                    }
-
-                    // Wallpaper Customizer Modal Sheet
-                    if (showWallpaperSheet) {
-                        com.petal.browser.ui.components.PetalWallpaperSheet(
-                            onDismissRequest = { showWallpaperSheet = false }
                         )
                     }
 

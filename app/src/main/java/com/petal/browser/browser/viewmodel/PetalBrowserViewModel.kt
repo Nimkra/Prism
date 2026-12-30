@@ -14,9 +14,6 @@ import com.petal.browser.compose.incognito.PetalIncognitoSessionManager
 import com.petal.browser.compose.settings.SettingsCategory
 import com.petal.browser.compose.tabs.PetalTabItem
 import com.petal.browser.compose.tabs.PetalWorkspaceManager
-import com.petal.browser.compose.ai.PetalAiConversationManager
-import com.petal.browser.compose.ai.AiBackendFactory
-import com.petal.browser.compose.ai.PetalAiResearchEngine
 import com.petal.browser.database.HistoryBookmarkRepository
 import com.petal.browser.database.Record
 import com.petal.browser.engine.gecko.PetalEngineStore
@@ -187,17 +184,6 @@ class PetalBrowserViewModel @Inject constructor(
     private val _isFindInPageOpen = MutableStateFlow(false)
     val isFindInPageOpen: StateFlow<Boolean> = _isFindInPageOpen.asStateFlow()
 
-    private val _isAiSheetOpen = MutableStateFlow(false)
-    val isAiSheetOpen: StateFlow<Boolean> = _isAiSheetOpen.asStateFlow()
-
-    private val _aiSheetQuery = MutableStateFlow("")
-    val aiSheetQuery: StateFlow<String> = _aiSheetQuery.asStateFlow()
-
-    private val _aiSelectedQuote = MutableStateFlow("")
-    val aiSelectedQuote: StateFlow<String> = _aiSelectedQuote.asStateFlow()
-
-    val aiConversationManager = PetalAiConversationManager()
-
     private val _isExtensionsOpen = MutableStateFlow(false)
     val isExtensionsOpen: StateFlow<Boolean> = _isExtensionsOpen.asStateFlow()
 
@@ -210,8 +196,6 @@ class PetalBrowserViewModel @Inject constructor(
     private val _isSafeLockerOpen = MutableStateFlow(false)
     val isSafeLockerOpen: StateFlow<Boolean> = _isSafeLockerOpen.asStateFlow()
 
-    private val _isDevConsoleOpen = MutableStateFlow(false)
-    val isDevConsoleOpen: StateFlow<Boolean> = _isDevConsoleOpen.asStateFlow()
 
     private val _isAdBlockEnabled = MutableStateFlow(
         com.petal.browser.browser.PetalAdBlockEngine.isAdBlockEnabled(context)
@@ -614,7 +598,6 @@ class PetalBrowserViewModel @Inject constructor(
         tabsUseCases.removeTab(tabId)
         PetalTabMetadataStore.remove(context, tabId)
         com.petal.browser.engine.gecko.PetalTranslationsManager.remove(tabId)
-        aiConversationManager.dropConversation(tabId)
         if (isPrivate) {
             PetalIncognitoSessionManager.syncIncognitoState(context)
         }
@@ -697,7 +680,6 @@ class PetalBrowserViewModel @Inject constructor(
                 }
             }
             com.petal.browser.engine.gecko.PetalTranslationsManager.remove(id)
-            aiConversationManager.dropConversation(id)
         }
         PetalTabMetadataStore.removeAll(context, tabIds)
         browserStore.dispatch(TabListAction.RemoveTabsAction(tabIds.toList()))
@@ -1197,8 +1179,6 @@ class PetalBrowserViewModel @Inject constructor(
         _isMenuOpen.value = false
         _isOmniboxOpen.value = false
         _omniboxInitialQuery.value = null
-        _isAiSheetOpen.value = false
-        _isDevConsoleOpen.value = false
         if (_isFindInPageOpen.value) clearFindMatches()
         _isSettingsOpen.value = false
         _isBookmarksOpen.value = false
@@ -1248,153 +1228,6 @@ class PetalBrowserViewModel @Inject constructor(
         _isDownloadsOpen.value = open
     }
 
-    fun openAiSheet(query: String = "", selectedQuote: String = "") {
-        dismissAllOverlays()
-        _aiSheetQuery.value = query
-        _aiSelectedQuote.value = selectedQuote
-        _isAiSheetOpen.value = true
-
-        val tabId = activeTab.value?.id
-        if (tabId != null && query.isNotBlank()) {
-            val messages = aiConversationManager.getMessages(tabId)
-            if (messages.isEmpty()) {
-                sendAiMessage(tabId, query)
-            }
-        }
-    }
-
-    fun clearSelectedQuote() {
-        _aiSelectedQuote.value = ""
-    }
-
-    fun setAiSheetOpen(open: Boolean) {
-        _isAiSheetOpen.value = open
-    }
-
-    fun sendAiMessage(
-        tabId: String,
-        query: String,
-        systemPrompt: String? = null,
-        imagePart: com.petal.browser.compose.ai.AiMessagePart.Image? = null,
-        thinkHarder: Boolean = false,
-        isPrivate: Boolean = false,
-        pageTitle: String = "",
-        pageUrl: String = ""
-    ) {
-        val provider = PetalAiResearchEngine.getSelectedProvider(context)
-        val hasImage = imagePart != null || aiConversationManager.getMessages(tabId).any { it.imagePart != null }
-        val resolvedModel = PetalAiResearchEngine.resolveModelForRequest(
-            context = context,
-            provider = provider,
-            thinkHarder = thinkHarder,
-            requireVision = hasImage
-        )
-        val model = resolvedModel ?: if (thinkHarder) {
-            PetalAiResearchEngine.getStrongerModel(provider)
-        } else {
-            PetalAiResearchEngine.getSelectedModel(context, provider)
-        }
-
-        val backend = buildAiBackend(provider, hasImage, resolvedModel, thinkHarder)
-
-        aiConversationManager.sendMessage(
-            tabId = tabId,
-            userText = query,
-            backend = backend,
-            model = model,
-            scope = viewModelScope,
-            systemPrompt = systemPrompt,
-            imagePart = imagePart,
-            onComplete = { inTok, outTok ->
-                com.petal.browser.compose.ai.PetalAiUsageTracker.recordUsage(
-                    context = context,
-                    providerId = provider.id,
-                    inputChars = inTok * 4,
-                    outputChars = outTok * 4,
-                    exactInputTokens = inTok,
-                    exactOutputTokens = outTok
-                )
-            }
-        )
-    }
-
-    fun stopAiStreaming(tabId: String) {
-        aiConversationManager.stopStreaming(tabId)
-    }
-
-    fun regenerateLastAiMessage(
-        tabId: String,
-        systemPrompt: String? = null,
-        thinkHarder: Boolean = false
-    ) {
-        val provider = PetalAiResearchEngine.getSelectedProvider(context)
-        val hasImage = aiConversationManager.getMessages(tabId).any { it.imagePart != null }
-        val resolvedModel = PetalAiResearchEngine.resolveModelForRequest(
-            context = context,
-            provider = provider,
-            thinkHarder = thinkHarder,
-            requireVision = hasImage
-        )
-        val model = resolvedModel ?: if (thinkHarder) {
-            PetalAiResearchEngine.getStrongerModel(provider)
-        } else {
-            PetalAiResearchEngine.getSelectedModel(context, provider)
-        }
-        val backend = buildAiBackend(provider, hasImage, resolvedModel, thinkHarder)
-        aiConversationManager.regenerateLastMessage(
-            tabId = tabId,
-            backend = backend,
-            model = model,
-            scope = viewModelScope,
-            systemPrompt = systemPrompt,
-            onComplete = { inTok, outTok ->
-                com.petal.browser.compose.ai.PetalAiUsageTracker.recordUsage(
-                    context = context,
-                    providerId = provider.id,
-                    inputChars = inTok * 4,
-                    outputChars = outTok * 4,
-                    exactInputTokens = inTok,
-                    exactOutputTokens = outTok
-                )
-            }
-        )
-    }
-
-    private fun buildAiBackend(
-        provider: com.petal.browser.compose.ai.AiProvider,
-        hasImage: Boolean,
-        resolvedModel: String?,
-        thinkHarder: Boolean
-    ): com.petal.browser.compose.ai.AiBackend {
-        return if (com.petal.browser.compose.ai.PetalAiProviderFallback.isFallbackEnabled(context)) {
-            object : com.petal.browser.compose.ai.AiBackend {
-                override fun stream(messages: List<com.petal.browser.compose.ai.AiChatMessage>, model: String): kotlinx.coroutines.flow.Flow<String> {
-                    return com.petal.browser.compose.ai.PetalAiProviderFallback.streamWithFallback(
-                        context,
-                        messages,
-                        provider,
-                        model,
-                        thinkHarder
-                    ).map { it.first }
-                }
-            }
-        } else if (hasImage && resolvedModel == null) {
-            object : com.petal.browser.compose.ai.AiBackend {
-                override fun stream(messages: List<com.petal.browser.compose.ai.AiChatMessage>, model: String): kotlinx.coroutines.flow.Flow<String> {
-                    return kotlinx.coroutines.flow.flow {
-                        throw com.petal.browser.compose.ai.AiBackendException.VisionUnsupportedException()
-                    }
-                }
-            }
-        } else {
-            AiBackendFactory.getBackend(context, provider)
-        }
-    }
-
-    fun clearAiConversation(tabId: String) {
-        aiConversationManager.clearConversation(tabId)
-    }
-
     fun openExtensions() {
         dismissAllOverlays()
         _isExtensionsOpen.value = true
@@ -1429,15 +1262,6 @@ class PetalBrowserViewModel @Inject constructor(
 
     fun setSafeLockerOpen(open: Boolean) {
         _isSafeLockerOpen.value = open
-    }
-
-    fun openDevConsole() {
-        dismissAllOverlays()
-        _isDevConsoleOpen.value = true
-    }
-
-    fun setDevConsoleOpen(open: Boolean) {
-        _isDevConsoleOpen.value = open
     }
 
     fun openFindInPage() {
@@ -1558,8 +1382,6 @@ class PetalBrowserViewModel @Inject constructor(
     fun dismissTopOverlay(): Boolean {
         if (_isOmniboxOpen.value) { _isOmniboxOpen.value = false; return true }
         if (_isMenuOpen.value) { _isMenuOpen.value = false; return true }
-        if (_isDevConsoleOpen.value) { _isDevConsoleOpen.value = false; return true }
-        if (_isAiSheetOpen.value) { _isAiSheetOpen.value = false; return true }
         if (_isExtensionsOpen.value) { _isExtensionsOpen.value = false; return true }
         if (_isSafeLockerOpen.value) { _isSafeLockerOpen.value = false; return true }
         if (_isDeleteOpen.value) { _isDeleteOpen.value = false; return true }
@@ -1577,8 +1399,7 @@ class PetalBrowserViewModel @Inject constructor(
         get() = _isOmniboxOpen.value || _isTabSwitcherOpen.value || _isSettingsOpen.value ||
                 _isBookmarksOpen.value || _isHistoryOpen.value ||
                 _isDownloadsOpen.value || _isMenuOpen.value ||
-                _isFindInPageOpen.value || _isAiSheetOpen.value ||
-                _isDevConsoleOpen.value ||
+                _isFindInPageOpen.value ||
                 _isExtensionsOpen.value || _isAccountSyncOpen.value ||
                 _isDeleteOpen.value || _isSafeLockerOpen.value
 

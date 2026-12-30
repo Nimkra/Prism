@@ -51,10 +51,6 @@ interface SettingsRepository {
     val liquidGlassBottomNav: Flow<Boolean>
     val liquidGlassAddressBar: Flow<Boolean>
     val liquidGlassOverflowBlurBg: Flow<Boolean>
-    val liquidGlassBgMode: Flow<String>
-    val liquidGlassBgImageUri: Flow<String>
-    val liquidGlassBgDim: Flow<Float>
-    val liquidGlassBgBlur: Flow<Float>
 
     // Search & Homepage
     val searchEngineIndex: Flow<String>
@@ -143,8 +139,6 @@ interface SettingsRepository {
     val customTabsEtp: Flow<Boolean>
     val newMainMenuBeta: Flow<Boolean>
     val checkUpdateOnLaunch: Flow<Boolean>
-    val torrentEngineMode: Flow<String>
-    val downloadManagerMode: Flow<String>
     val confirmDownloadDelete: Flow<Boolean>
     val deleteDownloadFile: Flow<Boolean>
     val autoPreviewDownloadedImages: Flow<Boolean>
@@ -158,16 +152,6 @@ interface SettingsRepository {
     val verifyDownloadChecksums: Flow<Boolean>
     val postDownloadActionsJson: Flow<String>
     val offerClipboardImport: Flow<Boolean>
-
-    // Apple Duo (BETA) Animation
-    val appleDuoEnabled: Flow<Boolean>
-    val appleDuoWebsites: Flow<Boolean>
-    val appleDuoUseSensor: Flow<Boolean>
-    val appleDuoManualTilt: Flow<Float>
-    val appleDuoAutoRecenter: Flow<Boolean>
-    val appleDuoEyeDistance: Flow<Float>
-    val appleDuoBlurSpread: Flow<Float>
-    val appleDuoDarkening: Flow<Float>
 
     // Setters
     suspend fun setAppFont(font: AppFont)
@@ -210,10 +194,6 @@ interface SettingsRepository {
     suspend fun setLiquidGlassBottomNav(enabled: Boolean)
     suspend fun setLiquidGlassAddressBar(enabled: Boolean)
     suspend fun setLiquidGlassOverflowBlurBg(enabled: Boolean)
-    suspend fun setLiquidGlassBgMode(mode: String)
-    suspend fun setLiquidGlassBgImageUri(uri: String)
-    suspend fun setLiquidGlassBgDim(dim: Float)
-    suspend fun setLiquidGlassBgBlur(blur: Float)
 
     suspend fun setSearchEngineIndex(index: String)
     suspend fun setHomepageType(type: String)
@@ -300,8 +280,6 @@ interface SettingsRepository {
     suspend fun setCustomTabsEtp(enabled: Boolean)
     suspend fun setNewMainMenuBeta(enabled: Boolean)
     suspend fun setCheckUpdateOnLaunch(enabled: Boolean)
-    suspend fun setTorrentEngineMode(mode: String)
-    suspend fun setDownloadManagerMode(mode: String)
     suspend fun setParallelDownloads(enabled: Boolean)
     suspend fun setParallelConnections(count: Int)
     suspend fun setSmartDownloadRouting(enabled: Boolean)
@@ -316,12 +294,4 @@ interface SettingsRepository {
     suspend fun setAutoPreviewDownloadedImages(enabled: Boolean)
     suspend fun setLiveUpdates(enabled: Boolean)
 
-    suspend fun setAppleDuoEnabled(enabled: Boolean)
-    suspend fun setAppleDuoWebsites(enabled: Boolean)
-    suspend fun setAppleDuoUseSensor(enabled: Boolean)
-    suspend fun setAppleDuoManualTilt(tilt: Float)
-    suspend fun setAppleDuoAutoRecenter(enabled: Boolean)
-    suspend fun setAppleDuoEyeDistance(distance: Float)
-    suspend fun setAppleDuoBlurSpread(spread: Float)
-    suspend fun setAppleDuoDarkening(darkening: Float)
 }

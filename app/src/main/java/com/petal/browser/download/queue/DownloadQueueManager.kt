@@ -270,7 +270,7 @@ object DownloadQueueManager {
         }.getOrDefault(emptyMap())
         PetalDownloadRouter.downloadImmediate(
             context = app, url = e.url, fileName = e.fileName, mimeType = e.mimeType,
-            referrerUrl = e.referrerUrl, isPrivate = e.isPrivate, userAgent = e.userAgent, cookie = null,
+            referrerUrl = e.referrerUrl, isPrivate = e.isPrivate, userAgent = e.userAgent,
             headers = headers,
             onEnqueued = { stableId ->
                 val sid = PetalFetchDownloadBridge.storeIdForStableId(stableId)

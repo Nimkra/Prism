@@ -190,12 +190,10 @@ fun PetalOverflowMenuSheetBeta(
     onViewSource: () -> Unit,
     onOpenSettings: () -> Unit,
     onTriggerMediaMode: () -> Unit = {},
-    onOpenPetalAi: () -> Unit = {},
     onOpenExtensions: () -> Unit = {},
     onOpenExtensionsMenu: () -> Unit = onOpenExtensions,
     onOpenExtensionAction: (String) -> Unit = {},
     onOpenExtensionSettings: (String) -> Unit = {},
-    onOpenDevConsole: () -> Unit = {},
     onOpenSafeLocker: () -> Unit = {},
     onOpenQuickTools: () -> Unit = {},
     handleBackInternally: Boolean = false,
@@ -423,7 +421,6 @@ fun PetalOverflowMenuSheetBeta(
                     onPrintPdf = onPrintPdf,
                     onSavePage = onSavePage,
                     onViewSource = onViewSource,
-                    onOpenDevConsole = onOpenDevConsole,
                     onOpenSafeLocker = onOpenSafeLocker
                 )
 
@@ -772,7 +769,6 @@ private fun BetaActionsGroup(
     onPrintPdf: () -> Unit,
     onSavePage: () -> Unit,
     onViewSource: () -> Unit,
-    onOpenDevConsole: () -> Unit,
     onOpenSafeLocker: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -814,7 +810,6 @@ private fun BetaActionsGroup(
         BetaActionRow(Icons.Rounded.Print, stringResource(R.string.ui_print_to_pdf), onClick = onPrintPdf, isSubItem = true),
         BetaActionRow(Icons.Rounded.SaveAlt, stringResource(R.string.ui_save_page), onClick = onSavePage, isSubItem = true),
         BetaActionRow(Icons.Rounded.Code, stringResource(R.string.menu_view_page_source), onClick = onViewSource, isSubItem = true),
-        BetaActionRow(Icons.Rounded.Terminal, stringResource(R.string.ui_developer_console), onClick = onOpenDevConsole, isSubItem = true),
         BetaActionRow(Icons.Rounded.Lock, stringResource(R.string.ui_safe_locker), onClick = onOpenSafeLocker, isSubItem = true)
     )
 

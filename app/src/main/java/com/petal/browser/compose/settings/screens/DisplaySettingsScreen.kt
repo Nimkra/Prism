@@ -61,17 +61,6 @@ fun DisplaySettingsScreen(
     val doubleBackExit by viewModel.doubleBackExit.collectAsStateWithLifecycle()
     val openRedirectsInBackground by viewModel.openRedirectsInBackground.collectAsStateWithLifecycle()
     val newMainMenuBeta by viewModel.newMainMenuBeta.collectAsStateWithLifecycle()
-    val appleDuoEnabled by viewModel.appleDuoEnabled.collectAsStateWithLifecycle()
-    val appleDuoWebsites by viewModel.appleDuoWebsites.collectAsStateWithLifecycle()
-    val appleDuoUseSensor by viewModel.appleDuoUseSensor.collectAsStateWithLifecycle()
-    val appleDuoManualTilt by viewModel.appleDuoManualTilt.collectAsStateWithLifecycle()
-    val appleDuoAutoRecenter by viewModel.appleDuoAutoRecenter.collectAsStateWithLifecycle()
-    val appleDuoEyeDistance by viewModel.appleDuoEyeDistance.collectAsStateWithLifecycle()
-    val appleDuoBlurSpread by viewModel.appleDuoBlurSpread.collectAsStateWithLifecycle()
-    val appleDuoDarkening by viewModel.appleDuoDarkening.collectAsStateWithLifecycle()
-    val appleDuoCurrentTilt by viewModel.appleDuoCurrentTilt.collectAsStateWithLifecycle()
-    val appleDuoCurrentHinge by viewModel.appleDuoCurrentHinge.collectAsStateWithLifecycle()
-    val appleDuoHasSensor by viewModel.appleDuoHasSensor.collectAsStateWithLifecycle()
 
     DisplaySettingsScreenContent(
         touchHaptics = touchHaptics,
@@ -90,17 +79,6 @@ fun DisplaySettingsScreen(
         doubleBackExit = doubleBackExit,
         openRedirectsInBackground = openRedirectsInBackground,
         newMainMenuBeta = newMainMenuBeta,
-        appleDuoEnabled = appleDuoEnabled,
-        appleDuoWebsites = appleDuoWebsites,
-        appleDuoUseSensor = appleDuoUseSensor,
-        appleDuoManualTilt = appleDuoManualTilt,
-        appleDuoAutoRecenter = appleDuoAutoRecenter,
-        appleDuoEyeDistance = appleDuoEyeDistance,
-        appleDuoBlurSpread = appleDuoBlurSpread,
-        appleDuoDarkening = appleDuoDarkening,
-        appleDuoCurrentTilt = appleDuoCurrentTilt,
-        appleDuoCurrentHinge = appleDuoCurrentHinge,
-        appleDuoHasSensor = appleDuoHasSensor,
         onTouchHapticsChange = viewModel::setTouchHaptics,
         onImmersiveFullScreenChange = viewModel::setImmersiveFullScreen,
         onScrollHapticsChange = viewModel::setScrollHaptics,
@@ -118,15 +96,6 @@ fun DisplaySettingsScreen(
         onDoubleBackExitChange = viewModel::setDoubleBackExit,
         onOpenRedirectsInBackgroundChange = viewModel::setOpenRedirectsInBackground,
         onNewMainMenuBetaChange = viewModel::setNewMainMenuBeta,
-        onAppleDuoEnabledChange = viewModel::setAppleDuoEnabled,
-        onAppleDuoWebsitesChange = viewModel::setAppleDuoWebsites,
-        onAppleDuoUseSensorChange = viewModel::setAppleDuoUseSensor,
-        onAppleDuoManualTiltChange = viewModel::setAppleDuoManualTilt,
-        onAppleDuoAutoRecenterChange = viewModel::setAppleDuoAutoRecenter,
-        onAppleDuoEyeDistanceChange = viewModel::setAppleDuoEyeDistance,
-        onAppleDuoBlurSpreadChange = viewModel::setAppleDuoBlurSpread,
-        onAppleDuoDarkeningChange = viewModel::setAppleDuoDarkening,
-        onAppleDuoRecalibrate = viewModel::recalibrateAppleDuo,
         onNavigateBack = onNavigateBack,
         targetHighlightItemId = targetHighlightItemId,
         modifier = modifier
@@ -151,17 +120,6 @@ fun DisplaySettingsScreenContent(
     doubleBackExit: Boolean,
     openRedirectsInBackground: Boolean = false,
     newMainMenuBeta: Boolean = false,
-    appleDuoEnabled: Boolean,
-    appleDuoWebsites: Boolean,
-    appleDuoUseSensor: Boolean,
-    appleDuoManualTilt: Float,
-    appleDuoAutoRecenter: Boolean,
-    appleDuoEyeDistance: Float,
-    appleDuoBlurSpread: Float,
-    appleDuoDarkening: Float,
-    appleDuoCurrentTilt: Float,
-    appleDuoCurrentHinge: Float,
-    appleDuoHasSensor: Boolean,
     onTouchHapticsChange: (Boolean) -> Unit,
     onImmersiveFullScreenChange: (Boolean) -> Unit = {},
     onScrollHapticsChange: (Boolean) -> Unit,
@@ -179,21 +137,11 @@ fun DisplaySettingsScreenContent(
     onDoubleBackExitChange: (Boolean) -> Unit,
     onOpenRedirectsInBackgroundChange: (Boolean) -> Unit = {},
     onNewMainMenuBetaChange: (Boolean) -> Unit = {},
-    onAppleDuoEnabledChange: (Boolean) -> Unit,
-    onAppleDuoWebsitesChange: (Boolean) -> Unit,
-    onAppleDuoUseSensorChange: (Boolean) -> Unit,
-    onAppleDuoManualTiltChange: (Float) -> Unit,
-    onAppleDuoAutoRecenterChange: (Boolean) -> Unit,
-    onAppleDuoEyeDistanceChange: (Float) -> Unit,
-    onAppleDuoBlurSpreadChange: (Float) -> Unit,
-    onAppleDuoDarkeningChange: (Float) -> Unit,
-    onAppleDuoRecalibrate: () -> Unit,
     onNavigateBack: () -> Unit,
     targetHighlightItemId: String? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    var showAppleDuoExplainer by remember { mutableStateOf(false) }
 
     val experimentalHighlightIds = remember {
         listOf(
@@ -202,8 +150,6 @@ fun DisplaySettingsScreenContent(
             "display_reader_mode",
             "display_double_back",
             "display_caret_browsing",
-            "apple_duo",
-            "display_apple_duo",
             "experimental_open_redirects",
             "experimental_new_main_menu",
             "misc_new_main_menu",
@@ -219,30 +165,6 @@ fun DisplaySettingsScreenContent(
             experimentalExpanded = true
         }
     }
-
-    PetalFeatureExplainerDialog(
-        visible = showAppleDuoExplainer,
-        onDismissRequest = { showAppleDuoExplainer = false },
-        feature = PetalExplainerFeature(
-            type = ExplainerFeatureType.APPLE_DUO,
-            title = "Apple Duo (BETA)",
-            badge = "BETA",
-            subtitle = "3D Dual-Pane Frosted Glass Folding",
-            bullets = listOf(
-                "Simulates a dual-screen foldable device with dynamic real-time perspective depth.",
-                "Real-time frosted glass blur and specular lighting across the central fold seam.",
-                "Responds to 6DoF gyroscope sensor motion tracking or customizable manual touch tilt.",
-                "Zero battery overhead when browsing static 2D web pages."
-            ),
-            icon = Icons.Rounded.Animation,
-            iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            iconTint = MaterialTheme.colorScheme.primary
-        ),
-        actionLabel = if (!appleDuoEnabled) "Enable Apple Duo" else "Got it",
-        onActionClick = {
-            if (!appleDuoEnabled) onAppleDuoEnabledChange(true)
-        }
-    )
 
     Box(modifier = modifier.fillMaxSize()) {
         com.petal.browser.ui.components.PetalGlassHeaderLayout(
@@ -526,7 +448,6 @@ fun DisplaySettingsScreenContent(
                     collapsible = true,
                     expanded = experimentalExpanded,
                     onToggleExpand = { experimentalExpanded = !experimentalExpanded },
-                    onInfoClick = { showAppleDuoExplainer = true }
                 ) {
                     com.petal.browser.ui.containment.PetalGroup(rowCount = 6) { index, position ->
                         when (index) {
@@ -613,197 +534,6 @@ fun DisplaySettingsScreenContent(
 
                     Spacer(Modifier.height(4.dp))
 
-                    // Apple Duo (BETA) moved into Experimental & Advanced
-                    Text(
-                        text = stringResource(R.string.ui_real_time_frosted_glass_fold),
-                        style = PetalText.caption,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    com.petal.browser.ui.containment.PetalSettingsToggleRow(
-                        title = stringResource(R.string.ui_enable_apple_duo_fold_effect),
-                        subtitle = stringResource(R.string.ui_apply_dynamic_frosted_glass_fold),
-                        icon = Icons.Rounded.Animation,
-                        checked = appleDuoEnabled,
-                        onCheckedChange = onAppleDuoEnabledChange
-                    )
-
-                    if (appleDuoEnabled) {
-                        com.petal.browser.ui.containment.PetalSettingsToggleRow(
-                            title = stringResource(R.string.ui_show_in_websites),
-                            subtitle = stringResource(R.string.ui_keep_the_3d_frosted_fold),
-                            icon = Icons.Rounded.Language,
-                            checked = appleDuoWebsites,
-                            onCheckedChange = onAppleDuoWebsitesChange
-                        )
-
-                        com.petal.browser.ui.containment.PetalSettingsToggleRow(
-                            title = if (appleDuoUseSensor && appleDuoHasSensor) "Sensor Motion Tracking" else "Manual Tilt Control",
-                            subtitle = if (!appleDuoHasSensor) "Rotation sensor unavailable on this device — manual mode active" else "Use gyroscope and game rotation sensors for 6DoF tilt",
-                            icon = if (appleDuoUseSensor && appleDuoHasSensor) Icons.Rounded.ScreenRotation else Icons.Rounded.Tune,
-                            checked = appleDuoUseSensor && appleDuoHasSensor,
-                            enabled = appleDuoHasSensor,
-                            onCheckedChange = onAppleDuoUseSensorChange
-                        )
-
-                        if (!appleDuoUseSensor || !appleDuoHasSensor) {
-                            com.petal.browser.ui.containment.PetalHeroCard {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.ui_manual_tilt_angle),
-                                            style = PetalText.sectionHeader,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.ui_1f_hinge_s).format(appleDuoManualTilt, if (appleDuoManualTilt >= 0f) "Right" else "Left"),
-                                            style = PetalText.value,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    PetalSlider(
-                                        value = appleDuoManualTilt,
-                                        onValueChange = onAppleDuoManualTiltChange,
-                                        valueRange = -45f..45f,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-                            }
-                        } else {
-                            com.petal.browser.ui.containment.PetalSettingsToggleRow(
-                                title = stringResource(R.string.ui_auto_recenter_washout),
-                                subtitle = stringResource(R.string.ui_live_tilt_1f_hinge_s).format(appleDuoCurrentTilt, if (appleDuoCurrentHinge >= 0f) "Right" else "Left"),
-                                icon = Icons.Rounded.Autorenew,
-                                checked = appleDuoAutoRecenter,
-                                onCheckedChange = onAppleDuoAutoRecenterChange
-                            )
-
-                            com.petal.browser.ui.containment.PetalHeroCard {
-                                Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                                    Button(
-                                        onClick = onAppleDuoRecalibrate,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(14.dp)
-                                    ) {
-                                        Icon(Icons.Rounded.FilterCenterFocus, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(stringResource(R.string.ui_recalibrate_zero_pose))
-                                    }
-                                }
-                            }
-                        }
-
-                        com.petal.browser.ui.containment.PetalHeroCard {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(14.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.ui_physics_shader_tuning),
-                                    style = PetalText.sectionHeader,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-
-                                // Eye Distance Slider
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.ui_eye_distance),
-                                            style = PetalText.sectionHeader,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.ui_0f_mm).format(appleDuoEyeDistance),
-                                            style = PetalText.value,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    PetalSlider(
-                                        value = appleDuoEyeDistance,
-                                        onValueChange = onAppleDuoEyeDistanceChange,
-                                        valueRange = 200f..800f,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-
-                                // Blur Spread Slider
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.ui_blur_spread_radius),
-                                            style = PetalText.sectionHeader,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Text(
-                                            text = "%.3f".format(appleDuoBlurSpread),
-                                            style = PetalText.value,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    PetalSlider(
-                                        value = appleDuoBlurSpread,
-                                        onValueChange = onAppleDuoBlurSpreadChange,
-                                        valueRange = 0.02f..0.30f,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-
-                                // Darkening Slider
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.ui_glass_frost_darkening),
-                                            style = PetalText.sectionHeader,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Text(
-                                            text = "%.3f".format(appleDuoDarkening),
-                                            style = PetalText.value,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    PetalSlider(
-                                        value = appleDuoDarkening,
-                                        onValueChange = onAppleDuoDarkeningChange,
-                                        valueRange = 0.001f..0.05f,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-                            }
-                        }
-                    }
                 }
 
                 Spacer(Modifier.height(32.dp))

@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">Notera innehållet</string>
     <string name="ui_enter_text_to_add_to">Ange text att lägga till i dokumentet...</string>
     <string name="ui_add_note">Lägg till anteckning</string>
-    <string name="ui_edit_text">Redigera text</string>
-    <string name="ui_line_text">Radtext</string>
-    <string name="ui_close_text_editing">Stäng textredigering</string>
-    <string name="ui_edit_document_text">Redigera dokumenttext</string>
-    <string name="ui_undo_last_text_edit">Ångra senaste textredigering</string>
     <string name="ui_page_of">Sida %1$s av %2$s</string>
     <string name="ui_find_text">Hitta text</string>
     <string name="ui_edit_annotate">Redigera &amp; kommentera</string>

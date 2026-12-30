@@ -3,25 +3,11 @@
  * Material 3 Expressive Quick Tools Bottom Sheet matching Omni Browser
  * architecture and Firefox GeckoView engine capabilities.
  *
- * Provides a 4-column reorderable grid of 15 quick web tools. Tools that
+ * Provides a 4-column reorderable grid of quick web tools. Tools that
  * duplicate an item already in the overflow menu (Safe Locker, Save/Print
  * PDF, Pin Web App, Console Log/Developer Console) were removed from here
  * on 2026-09-27 — those actions now live only in the overflow menu.
- * 1. QR Scanner (Camera barcode/QR reader)
- * 2. Translator (Page & selection translation)
- * 3. Edit Page (Live contentEditable / designMode)
- * 4. Network (Connection, TLS & IP inspector)
- * 5. Auto-Scroll (Hands-free page reader with speed HUD)
- * 6. QR Scan Page (In-page barcode & QR code extractor)
- * 7. QR Generator (ZXing QR code generator)
- * 8. Dev Notes (Per-site encrypted scratchpad)
- * 9. Site Style (Invert, Sepia, High Contrast & Custom Fonts)
- * 10. Image Grabber (Extract & batch download page images)
- * 11. Inspector & DOM (Tap-to-inspect element inspector)
- * 12. Block Area (Element zapper & cosmetic filter rule builder)
- * 13. Spoof Identity (Switch Desktop/Mobile/iOS/macOS User-Agent)
- * 14. Force Zoom (Bypass viewport pinch-to-zoom restrictions)
- * 15. Torrent & Magnet (Magnet link & torrent catcher)
+ * Includes page translation, auto-scroll, site styling and browsing tools.
  *
  * Enhanced with:
  * - Material 3 Expressive shapes & dynamic tonal container coloring
@@ -79,22 +65,13 @@ enum class QuickToolId(
     val subtitle: String,
     val shapeIndex: Int
 ) {
-    QR_SCANNER("qr_scanner", "QR Scanner", Icons.Rounded.QrCodeScanner, "Scan QR with camera", 0),
     TRANSLATOR("translator", "Translator", Icons.Rounded.Translate, "Translate page", 1),
     EDIT_PAGE("edit_page", "Edit Page", Icons.Rounded.Edit, "Modify text on page", 2),
-    NETWORK("network", "Network", Icons.Rounded.Language, "Connection & DNS inspector", 3),
     AUTO_SCROLL("auto_scroll", "Auto-Scroll", Icons.Rounded.ArrowDownward, "Hands-free reader", 4),
-    QR_SCAN_PAGE("qr_scan_page", "QR Scan Page", Icons.Rounded.CropFree, "Find QR codes on page", 5),
-    QR_GENERATOR("qr_generator", "QR Generator", Icons.Rounded.QrCode, "Share link as QR", 6),
-    DEV_NOTES("dev_notes", "Dev Notes", Icons.Rounded.Description, "Notes for this site", 7),
     SITE_STYLE("site_style", "Site Style", Icons.Rounded.Palette, "Custom color & font themes", 8),
-    IMAGE_GRABBER("image_grabber", "Image Grabber", Icons.Rounded.PhotoLibrary, "Extract all images", 9),
-    INSPECTOR("inspector", "Inspector", Icons.Rounded.Code, "DOM element inspector", 10),
     BLOCK_AREA("block_area", "Block Area", Icons.Rounded.VisibilityOff, "Element zapper", 11),
-    SPOOF_IDENTITY("spoof_identity", "Spoof Identity", Icons.Rounded.Devices, "Change User-Agent", 12),
     FORCE_ZOOM("force_zoom", "Force Zoom", Icons.Rounded.ZoomIn, "Bypass zoom locks", 13),
     SCREENSHOT("screenshot", "Screenshot", Icons.Rounded.Screenshot, "Capture page screenshot", 14),
-    TORRENT_MAGNET("torrent_magnet", "Torrents", Icons.Rounded.Download, "Magnet & torrent links", 15),
     APP_LOCK("app_lock", "App Lock", Icons.Rounded.Lock, "Fingerprint or passcode", 16);
 
     val shape: androidx.compose.ui.graphics.Shape

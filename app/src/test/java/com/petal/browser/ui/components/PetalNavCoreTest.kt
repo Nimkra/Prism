@@ -8,10 +8,10 @@ import org.junit.Test
 class PetalNavCoreTest {
     @Test
     fun orderFollowsOptionalItems() {
-        assertEquals(PetalNavTab.entries.size, navOrder(includeAi = true, includeSearch = true).size)
+        assertEquals(PetalNavTab.entries.size, navOrder(includeSearch = true).size)
         assertEquals(
             listOf(PetalNavTab.HOME, PetalNavTab.NEW_TAB, PetalNavTab.TABS, PetalNavTab.MENU),
-            navOrder(includeAi = false, includeSearch = false)
+            navOrder(includeSearch = false)
         )
     }
 

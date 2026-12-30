@@ -1,6 +1,6 @@
 /*
  * PetalPdfViewerScreen.kt
- * Built-in native Material 3 Expressive PDF viewer & editor for Prism Browser.
+ * Built-in native Material 3 Expressive PDF viewer and annotator for Prism Browser.
  * Features:
  *   • Smooth multi-page continuous vertical viewing with LazyColumn
  *   • Full Pinch-to-zoom (0.5x - 6.0x), zoom in / zoom out buttons & fit-to-width
@@ -317,49 +317,6 @@ private fun PetalPdfViewerScreenImpl(
         }
     }
 
-    // Universal PDF text editing (real embedded text, via PDFBox)
-    // Separate mode from the draw/annotate mode above: this edits the
-    // document's actual text content, not an overlay drawn on top.
-    var isTextEditMode by remember { mutableStateOf(false) }
-    var textEditLines by remember { mutableStateOf<List<PdfTextLine>>(emptyList()) }
-    var isLoadingTextLines by remember { mutableStateOf(false) }
-    var selectedTextLine by remember { mutableStateOf<PdfTextLine?>(null) }
-    var isSavingTextEdit by remember { mutableStateOf(false) }
-    // Undo history for text edits: each entry is (the File as it was, page it
-    // touched) captured as a full file-byte snapshot before a replace — text
-    // edits rewrite the file on disk immediately (PDFBox needs a real File to
-    // operate on), so undo here means "restore the previous file bytes."
-    val textEditUndoStack = remember { mutableStateListOf<ByteArray>() }
-    val canUndoTextEdit by remember { derivedStateOf { textEditUndoStack.isNotEmpty() } }
-
-    // Resolves a real java.io.File PDFBox can read/write, copying content://
-    // sources into app-private storage first since PDFBox cannot operate on
-    // a ParcelFileDescriptor/content stream directly.
-    val resolveEditableFile: () -> File? = resolveEditableFile@{
-        return@resolveEditableFile try {
-            if (pdfUri.scheme == "file") {
-                File(pdfUri.path ?: pdfUri.toString().removePrefix("file://"))
-            } else {
-                val workDir = File(context.cacheDir, "pdf_text_edit").apply { mkdirs() }
-                val safeName = (pdfUri.lastPathSegment ?: "document.pdf").let {
-                    "${pdfUri.toString().hashCode()}_$it"
-                }
-                val workFile = File(workDir, safeName)
-                if (!workFile.exists()) {
-                    context.contentResolver.openInputStream(pdfUri)?.use { input ->
-                        workFile.outputStream().use { output -> input.copyTo(output) }
-                    }
-                }
-                workFile
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
-    }
-    // Kept stable across recompositions for this screen instance.
-    val editableFile = remember { resolveEditableFile() }
-
     // Real system bar insets
     val statusBarInset = WindowInsets.statusBars.union(WindowInsets.displayCutout)
         .asPaddingValues().calculateTopPadding()
@@ -392,7 +349,7 @@ private fun PetalPdfViewerScreenImpl(
     // Auto-hide controls timer (disabled when editing or searching)
     val hideJob = remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val scheduleHideControls: () -> Unit = {
-        if (!isEditMode && !isTextEditMode && !showFindBar) {
+        if (!isEditMode && !showFindBar) {
             hideJob.value?.cancel()
             hideJob.value = coroutineScope.launch {
                 delay(4500)
@@ -401,18 +358,13 @@ private fun PetalPdfViewerScreenImpl(
         }
     }
     val toggleControls: () -> Unit = {
-        if (!isEditMode && !isTextEditMode && !showFindBar) {
+        if (!isEditMode && !showFindBar) {
             controlsVisible = !controlsVisible
             if (controlsVisible) scheduleHideControls()
         }
     }
 
     LaunchedEffect(Unit) { scheduleHideControls() }
-
-    // Bump this after a PDFBox text-edit save (or its undo) to force the
-    // PdfRenderer below to reopen the file, since PdfRenderer caches its
-    // ParcelFileDescriptor and has no way to detect on-disk changes itself.
-    var rendererReloadKey by remember { mutableIntStateOf(0) }
 
     // Live glass: while pages scroll, zoom or auto-scroll, re-record the wallpaper every frame so
     // the bars and sheets refract the moving page. Idle = no per-frame work (battery).
@@ -422,7 +374,7 @@ private fun PetalPdfViewerScreenImpl(
             scaleAnim.isRunning || offsetXAnim.isRunning || offsetYAnim.isRunning ||
             isAutoScrolling || isLoading
         )
-    LaunchedEffect(glassBusy, readingTone, viewMode, rendererReloadKey) {
+    LaunchedEffect(glassBusy, readingTone, viewMode) {
         if (glassBusy) {
             while (true) withFrameNanos { glassFrameTick.longValue = it }
         } else {
@@ -431,18 +383,12 @@ private fun PetalPdfViewerScreenImpl(
         }
     }
 
-    // Load PDF safely from URI. Prefers `editableFile` (the same File that
-    // PdfTextEditEngine reads/writes) when available, so text edits are
-    // visible immediately after a reload — falls back to resolving pdfUri
-    // directly only if editableFile couldn't be prepared.
-    DisposableEffect(pdfUri, rendererReloadKey) {
+    // Load PDF safely from the selected URI.
+    DisposableEffect(pdfUri) {
         isLoading = true
         loadError = null
         try {
             val descriptor: ParcelFileDescriptor? = when {
-                editableFile != null && editableFile.exists() -> {
-                    ParcelFileDescriptor.open(editableFile, ParcelFileDescriptor.MODE_READ_ONLY)
-                }
                 pdfUri.scheme == "content" -> context.contentResolver.openFileDescriptor(pdfUri, "r")
                 pdfUri.scheme == "file" || pdfUri.scheme == null -> {
                     val filePath = pdfUri.path ?: pdfUri.toString().removePrefix("file://")
@@ -625,70 +571,7 @@ private fun PetalPdfViewerScreenImpl(
         }
     }
 
-    // Load text lines for whichever page is currently visible, whenever
-    // text-edit mode is entered or the visible page changes while in it.
-    LaunchedEffect(isTextEditMode, currentVisiblePage.value) {
-        if (isTextEditMode && editableFile != null) {
-            isLoadingTextLines = true
-            selectedTextLine = null
-            val lines = withContext(Dispatchers.IO) {
-                PdfTextEditEngine.ensureInitialized(context)
-                PdfTextEditEngine.extractLinesForPage(editableFile, currentVisiblePage.value)
-            }
-            textEditLines = lines
-            isLoadingTextLines = false
-        }
-    }
-
-    val applyTextLineEdit: (PdfTextLine, String) -> Unit = { line, newText ->
-        if (editableFile != null && editableFile.exists()) {
-            coroutineScope.launch {
-                isSavingTextEdit = true
-                val previousBytes = withContext(Dispatchers.IO) {
-                    runCatching { editableFile.readBytes() }.getOrNull()
-                }
-                val success = withContext(Dispatchers.IO) {
-                    PdfTextEditEngine.replaceLineText(editableFile, line, newText)
-                }
-                if (success && previousBytes != null) {
-                    textEditUndoStack.add(previousBytes)
-                    if (textEditUndoStack.size > 20) textEditUndoStack.removeAt(0)
-                    // Re-extract so the on-screen line list reflects the new text.
-                    val refreshed = withContext(Dispatchers.IO) {
-                        PdfTextEditEngine.extractLinesForPage(editableFile, currentVisiblePage.value)
-                    }
-                    textEditLines = refreshed
-                    rendererReloadKey++
-                    PetalToast.show(context, "Text updated")
-                } else {
-                    PetalToast.show(context, "Failed to update text")
-                }
-                selectedTextLine = null
-                isSavingTextEdit = false
-            }
-        }
-    }
-
-    val undoLastTextEdit: () -> Unit = {
-        if (textEditUndoStack.isNotEmpty() && editableFile != null) {
-            val previousBytes = textEditUndoStack.removeAt(textEditUndoStack.size - 1)
-            runCatching { editableFile.writeBytes(previousBytes) }
-                .onSuccess {
-                    rendererReloadKey++
-                    coroutineScope.launch {
-                        val refreshed = withContext(Dispatchers.IO) {
-                            PdfTextEditEngine.extractLinesForPage(editableFile, currentVisiblePage.value)
-                        }
-                        textEditLines = refreshed
-                    }
-                }
-                .onFailure { it.printStackTrace() }
-        }
-    }
-
-    val hasInternalState = selectedTextLine != null ||
-        isTextEditMode ||
-        isEditMode ||
+    val hasInternalState = isEditMode ||
         showFindBar ||
         showJumpDialog ||
         showReadingToneDialog ||
@@ -699,11 +582,6 @@ private fun PetalPdfViewerScreenImpl(
 
     androidx.activity.compose.BackHandler(enabled = hasInternalState) {
         when {
-            selectedTextLine != null -> selectedTextLine = null
-            isTextEditMode -> {
-                isTextEditMode = false
-                textEditUndoStack.clear()
-            }
             isEditMode -> isEditMode = false
             showFindBar -> showFindBar = false
             showJumpDialog -> showJumpDialog = false
@@ -805,7 +683,7 @@ private fun PetalPdfViewerScreenImpl(
 
                 else -> {
                     // Multi-Page Lazy Column with Interactive Zoom & Pan
-                    val gestureModifier = if (!isEditMode && !isTextEditMode) {
+                    val gestureModifier = if (!isEditMode) {
                         Modifier
                             .fillMaxSize()
                             .pointerInput(pdfUri) {
@@ -857,7 +735,7 @@ private fun PetalPdfViewerScreenImpl(
                     }
 
                     val pageTopPadding by animateDpAsState(
-                        targetValue = statusBarInset + if (isEditMode || isTextEditMode) 124.dp else 72.dp,
+                        targetValue = statusBarInset + if (isEditMode) 124.dp else 72.dp,
                         animationSpec = PetalSpring.calm(),
                         label = "pdfPageTopPad"
                     )
@@ -905,10 +783,6 @@ private fun PetalPdfViewerScreenImpl(
                                             showAddNoteDialog = true
                                         },
                                         onBeforeMutate = { recordUndoSnapshot(pageIndex) },
-                                        bitmapRefreshKey = rendererReloadKey,
-                                        isTextEditMode = isTextEditMode,
-                                        textLines = if (isTextEditMode && pageIndex == currentVisiblePage.value) textEditLines else emptyList(),
-                                        onTextLineTap = { line -> selectedTextLine = line },
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(if (isCropMarginsEnabled) 0.dp else 12.dp))
@@ -953,10 +827,6 @@ private fun PetalPdfViewerScreenImpl(
                                             showAddNoteDialog = true
                                         },
                                         onBeforeMutate = { recordUndoSnapshot(pageIndex) },
-                                        bitmapRefreshKey = rendererReloadKey,
-                                        isTextEditMode = isTextEditMode,
-                                        textLines = if (isTextEditMode && pageIndex == currentVisiblePage.value) textEditLines else emptyList(),
-                                        onTextLineTap = { line -> selectedTextLine = line },
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(if (isCropMarginsEnabled) 0.dp else 12.dp))
@@ -968,7 +838,7 @@ private fun PetalPdfViewerScreenImpl(
 
                     // Top App Bar (M3 Expressive Floating Surface)
                     AnimatedVisibility(
-                        visible = controlsVisible && !showFindBar && !isEditMode && !isTextEditMode,
+                        visible = controlsVisible && !showFindBar && !isEditMode,
                         modifier = Modifier.align(Alignment.TopCenter),
                         enter = fadeIn(androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()) + slideInVertically(androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()) { -it },
                         exit = fadeOut(androidx.compose.material3.MaterialTheme.motionScheme.fastEffectsSpec()) + slideOutVertically(androidx.compose.material3.MaterialTheme.motionScheme.fastSpatialSpec()) { -it }
@@ -984,10 +854,8 @@ private fun PetalPdfViewerScreenImpl(
                                 controlsVisible = true
                             },
                             onEditMode = {
-                                if (!isTextEditMode) {
-                                    isEditMode = true
-                                    controlsVisible = true
-                                }
+                                isEditMode = true
+                                controlsVisible = true
                             },
                             onReadingSettings = { showReadingToneDialog = true },
                             onShare = { sharePdfDocument(context, pdfUri, displayName) },
@@ -1077,28 +945,9 @@ private fun PetalPdfViewerScreenImpl(
                         )
                     }
 
-                    // Universal Text Edit Mode Top Bar
-                    AnimatedVisibility(
-                        visible = isTextEditMode,
-                        modifier = Modifier.align(Alignment.TopCenter),
-                        enter = fadeIn(androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()) + slideInVertically(androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()) { -it },
-                        exit = fadeOut(androidx.compose.material3.MaterialTheme.motionScheme.fastEffectsSpec()) + slideOutVertically(androidx.compose.material3.MaterialTheme.motionScheme.fastSpatialSpec()) { -it }
-                    ) {
-                        PdfTextEditTopBar(
-                            isLoading = isLoadingTextLines,
-                            isSaving = isSavingTextEdit,
-                            canUndo = canUndoTextEdit,
-                            onUndo = undoLastTextEdit,
-                            onClose = {
-                                isTextEditMode = false
-                                textEditUndoStack.clear()
-                            }
-                        )
-                    }
-
                     // Bottom Floating Pill Action Bar
                     AnimatedVisibility(
-                        visible = controlsVisible && !isEditMode && !isTextEditMode,
+                        visible = controlsVisible && !isEditMode,
                         modifier = Modifier.align(Alignment.BottomCenter),
                         enter = fadeIn(androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec()) + slideInVertically(androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()) { it },
                         exit = fadeOut(androidx.compose.material3.MaterialTheme.motionScheme.fastEffectsSpec()) + slideOutVertically(androidx.compose.material3.MaterialTheme.motionScheme.fastSpatialSpec()) { it }
@@ -1127,16 +976,6 @@ private fun PetalPdfViewerScreenImpl(
                             onResetZoom = resetZoom,
                             onShowThumbnails = { showThumbnailSheet = true },
                             onJumpPage = { showJumpDialog = true },
-                            onEditText = {
-                                if (isEditMode) {
-                                    PetalToast.show(context, "Finish or cancel drawing edits first")
-                                } else if (editableFile == null) {
-                                    PetalToast.show(context, "Couldn't prepare this document for text editing")
-                                } else {
-                                    isTextEditMode = true
-                                    controlsVisible = true
-                                }
-                            }
                         )
                     }
                 }
@@ -1280,82 +1119,6 @@ private fun PetalPdfViewerScreenImpl(
         )
     }
 
-    // Edit Text Line Dialog (Universal PDF Text Edit)
-    val lineBeingEdited = selectedTextLine
-    if (lineBeingEdited != null) {
-        var editedText by remember(lineBeingEdited) { mutableStateOf(lineBeingEdited.text) }
-        com.petal.browser.ui.containment.PetalMaterialAlertDialog(
-            onDismissRequest = { if (!isSavingTextEdit) selectedTextLine = null },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shape = RoundedCornerShape(24.dp),
-            icon = {
-                Icon(
-                    imageVector = Icons.Rounded.TextFields,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            title = {
-                Text(stringResource(R.string.ui_edit_text), style = PetalText.dialogTitle)
-            },
-            text = {
-                Column {
-                    TextField(
-                        value = editedText,
-                        onValueChange = { editedText = it },
-                        label = { Text(stringResource(R.string.ui_line_text)) },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                            unfocusedIndicatorColor = Color.Transparent,
-                            disabledIndicatorColor = Color.Transparent
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        text = "This replaces the line's actual text in the PDF using a standard font. " +
-                            "Characters outside basic Latin/Western punctuation may be dropped.",
-                        style = PetalText.caption,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                }
-            },
-            confirmButton = {
-                PetalLiquidButton(
-                    onClick = {
-                        if (editedText.isNotBlank() && editedText != lineBeingEdited.text) {
-                            applyTextLineEdit(lineBeingEdited, editedText)
-                        } else {
-                            selectedTextLine = null
-                        }
-                    },
-                    variant = PetalButtonVariant.Filled,
-                    enabled = !isSavingTextEdit,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    if (isSavingTextEdit) {
-                        PetalContainedLoadingIndicator(size = 18.dp)
-                    } else {
-                        Text(stringResource(R.string.ui_save))
-                    }
-                }
-            },
-            dismissButton = {
-                PetalLiquidButton(
-                    onClick = { selectedTextLine = null },
-                    variant = PetalButtonVariant.Tonal,
-                    enabled = !isSavingTextEdit,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(stringResource(R.string.ui_cancel))
-                }
-            }
-        )
-    }
 }
 
 // Single Page Renderer View with Drawing Layer
@@ -1372,23 +1135,12 @@ private fun PdfPageView(
     pageAnnotations: PageAnnotations? = null,
     onAddTextNoteRequest: () -> Unit = {},
     onBeforeMutate: () -> Unit = {},
-    // Bump this to force the page bitmap to re-render, e.g. after PDFBox edits the file on disk.
-    bitmapRefreshKey: Int = 0,
-    isTextEditMode: Boolean = false,
-    textLines: List<PdfTextLine> = emptyList(),
-    onTextLineTap: (PdfTextLine) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var pageBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var pageAspectRatio by remember { mutableFloatStateOf(1.414f) }
     var currentStroke by remember { mutableStateOf<List<Offset>>(emptyList()) }
-    // Page size in PDF points (from PdfRenderer.Page, which reports MediaBox
-    // dimensions) — needed to map PdfTextLine coordinates (also in points,
-    // bottom-left origin) onto this Composable's top-left-origin pixel box.
-    var pagePointWidth by remember { mutableFloatStateOf(612f) }
-    var pagePointHeight by remember { mutableFloatStateOf(792f) }
-
-    LaunchedEffect(renderer, pageIndex, bitmapRefreshKey) {
+    LaunchedEffect(renderer, pageIndex) {
         if (renderer == null) return@LaunchedEffect
         withContext(Dispatchers.IO) {
             try {
@@ -1401,9 +1153,6 @@ private fun PdfPageView(
                         val w = page.width
                         val h = page.height
                         pageAspectRatio = if (w > 0) h.toFloat() / w.toFloat() else 1.414f
-                        pagePointWidth = w.toFloat().coerceAtLeast(1f)
-                        pagePointHeight = h.toFloat().coerceAtLeast(1f)
-
                         // 2x for sharpness, but never bigger than the GPU can draw (big-format
                         // PDFs would otherwise crash with "bitmap too large").
                         val maxSide = 3072f
@@ -1615,129 +1364,6 @@ private fun PdfPageView(
                 }
             }
 
-            // Tappable Text-Line Overlay (Universal PDF Text Edit)
-            // Boxes are drawn over each detected line of real PDF text; tapping
-            // one requests an edit for that line. Coordinates are converted
-            // from PDF points (origin bottom-left) to this Box's pixel space
-            // (origin top-left) using the page's point-size captured above.
-            if (isTextEditMode && textLines.isNotEmpty()) {
-                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                    val boxWidthPx = constraints.maxWidth.toFloat()
-                    val boxHeightPx = constraints.maxHeight.toFloat()
-                    val scaleX = if (pagePointWidth > 0f) boxWidthPx / pagePointWidth else 1f
-                    val scaleY = if (pagePointHeight > 0f) boxHeightPx / pagePointHeight else 1f
-
-                    textLines.forEach { line ->
-                        val topPx = (pagePointHeight - line.baselineY - line.height * 0.75f) * scaleY
-                        val leftPx = line.x * scaleX
-                        val widthPx = line.width * scaleX
-                        val heightPx = line.height * 1.4f * scaleY
-
-                        val density = androidx.compose.ui.platform.LocalDensity.current
-                        Box(
-                            modifier = Modifier
-                                .offset(
-                                    x = with(density) { leftPx.toDp() },
-                                    y = with(density) { topPx.toDp() }
-                                )
-                                .size(
-                                    width = with(density) { widthPx.coerceAtLeast(24f).toDp() },
-                                    height = with(density) { heightPx.coerceAtLeast(16f).toDp() }
-                                )
-                                .background(
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                                    RoundedCornerShape(2.dp)
-                                )
-                                .clickable { onTextLineTap(line) }
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-// Universal Text Edit Mode Top Bar
-
-@Composable
-private fun PdfTextEditTopBar(
-    isLoading: Boolean,
-    isSaving: Boolean,
-    canUndo: Boolean,
-    onUndo: () -> Unit,
-    onClose: () -> Unit,
-) {
-    val topClearance = WindowInsets.statusBars.union(WindowInsets.displayCutout)
-        .asPaddingValues().calculateTopPadding().coerceAtLeast(16.dp)
-    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val topShape = RoundedCornerShape(24.dp)
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = topClearance + 8.dp)
-            .padding(horizontal = 12.dp)
-    ) {
-        Surface(
-            shape = topShape,
-            color = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.96f),
-            shadowElevation = if (isGlass) 0.dp else 8.dp,
-            tonalElevation = 0.dp,
-            border = null,
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(if (isGlass) Modifier.liquidGlassChrome(topShape, enabled = true) else Modifier)
-        ) {
-            Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    IconButton(onClick = onClose, modifier = Modifier.size(38.dp)) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.ui_close_text_editing))
-                    }
-
-                    Text(
-                        text = stringResource(R.string.ui_edit_document_text),
-                        style = PetalText.sectionHeader,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(horizontal = 8.dp)
-                    )
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (isLoading || isSaving) {
-                            PetalContainedLoadingIndicator(
-                                size = 20.dp,
-                                modifier = Modifier.padding(end = 4.dp)
-                            )
-                        }
-                        IconButton(
-                            onClick = onUndo,
-                            enabled = canUndo && !isSaving,
-                            modifier = Modifier.size(38.dp)
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.Undo,
-                                contentDescription = stringResource(R.string.ui_undo_last_text_edit),
-                                tint = if (canUndo) LocalContentColor.current else LocalContentColor.current.copy(alpha = 0.35f)
-                            )
-                        }
-                    }
-                }
-
-                Text(
-                    text = "Tap a highlighted line to edit it. Edited lines use a standard font " +
-                        "and may look slightly different from the surrounding text.",
-                    style = PetalText.caption,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 12.dp, top = 2.dp, end = 12.dp)
-                )
-            }
         }
     }
 }
@@ -2175,8 +1801,7 @@ private fun PdfViewerBottomBar(
     onZoomOut: () -> Unit,
     onResetZoom: () -> Unit,
     onShowThumbnails: () -> Unit,
-    onJumpPage: () -> Unit,
-    onEditText: () -> Unit
+    onJumpPage: () -> Unit
 ) {
     val bottomClearance = WindowInsets.navigationBars.asPaddingValues()
         .calculateBottomPadding().coerceAtLeast(16.dp)
@@ -2299,20 +1924,6 @@ private fun PdfViewerBottomBar(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.GridView,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-
-                // Edit PDF's real text
-                PetalLiquidIconButton(
-                    onClick = onEditText,
-                    size = 34.dp,
-                    contentDescription = stringResource(R.string.ui_edit_document_text),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.TextFields,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(19.dp)

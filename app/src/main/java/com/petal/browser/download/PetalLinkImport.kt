@@ -5,12 +5,12 @@ import java.util.Locale
 // Extracts downloadable links from pasted text / a text file for the batch-import sheet. Pure Kotlin (no Android types) so it is unit-testable.
 object PetalLinkImport {
 
-    enum class Kind { FILE, MEDIA, MAGNET }
-    enum class Filter { ALL, FILES, MEDIA, MAGNET }
+    enum class Kind { FILE, MEDIA }
+    enum class Filter { ALL, FILES, MEDIA }
 
     data class ImportLink(val url: String, val kind: Kind, val suggestedName: String)
 
-    private val URL_REGEX = Regex("""(?i)\b(?:https?://|magnet:\?)[^\s<>"'`]+""")
+    private val URL_REGEX = Regex("""(?i)\bhttps?://[^\s<>"'`]+""")
     private val TRAILING = charArrayOf('.', ',', ';', ':', '!', '?', ')', ']', '}', '>', '\'', '"')
     private val MEDIA_EXT = setOf(
         "mp4", "mkv", "webm", "avi", "mov", "m4v", "flv", "ts", "m3u8", "mpd",
@@ -40,22 +40,14 @@ object PetalLinkImport {
         Filter.ALL -> links
         Filter.FILES -> links.filter { it.kind == Kind.FILE }
         Filter.MEDIA -> links.filter { it.kind == Kind.MEDIA }
-        Filter.MAGNET -> links.filter { it.kind == Kind.MAGNET }
     }
 
     private fun normalize(raw: String): String? {
-        if (raw.startsWith("magnet:?", ignoreCase = true)) {
-            return if (raw.contains("xt=urn:btih:", ignoreCase = true) || raw.contains("xt=urn:btmh:", ignoreCase = true)) raw else null
-        }
         return PetalDownloadRouter.normalizeDownloadUrl(raw)
     }
 
     // Case-insensitive on scheme+host, ignores a trailing slash and the fragment.
     private fun dedupeKey(url: String): String {
-        if (url.startsWith("magnet:", ignoreCase = true)) {
-            val hash = Regex("""(?i)xt=urn:bt(?:ih|mh):([^&]+)""").find(url)?.groupValues?.get(1)
-            return "magnet:" + (hash ?: url).lowercase(Locale.ROOT)
-        }
         val noFragment = url.substringBefore('#')
         val schemeEnd = noFragment.indexOf("://")
         if (schemeEnd < 0) return noFragment
@@ -65,17 +57,12 @@ object PetalLinkImport {
     }
 
     private fun kindOf(url: String): Kind {
-        if (url.startsWith("magnet:", ignoreCase = true)) return Kind.MAGNET
         val path = url.substringBefore('#').substringBefore('?')
         val ext = path.substringAfterLast('/').substringAfterLast('.', "").lowercase(Locale.ROOT)
         return if (ext in MEDIA_EXT) Kind.MEDIA else Kind.FILE
     }
 
     private fun suggestName(url: String): String {
-        if (url.startsWith("magnet:", ignoreCase = true)) {
-            val dn = Regex("""(?i)[?&]dn=([^&]+)""").find(url)?.groupValues?.get(1)
-            return dn?.let { runCatching { java.net.URLDecoder.decode(it, "UTF-8") }.getOrNull() } ?: "Magnet link"
-        }
         val last = url.substringBefore('#').substringBefore('?').substringAfterLast('/')
         val decoded = runCatching { java.net.URLDecoder.decode(last.replace("+", "%2B"), "UTF-8") }.getOrDefault(last)
         return decoded.ifBlank { url.substringAfter("://").substringBefore('/') }

@@ -139,18 +139,6 @@ class AppearanceSettingsViewModel @Inject constructor(
     val liquidGlassOverflowBlurBg: StateFlow<Boolean> = settingsRepository.liquidGlassOverflowBlurBg
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
-    val liquidGlassBgMode: StateFlow<String> = settingsRepository.liquidGlassBgMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "BLOOM_GLASS")
-
-    val liquidGlassBgImageUri: StateFlow<String> = settingsRepository.liquidGlassBgImageUri
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
-
-    val liquidGlassBgDim: StateFlow<Float> = settingsRepository.liquidGlassBgDim
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.35f)
-
-    val liquidGlassBgBlur: StateFlow<Float> = settingsRepository.liquidGlassBgBlur
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 16f)
-
     private sealed interface AxisWrite {
         data class GsFlexTier(val tier: FontTier, val axis: FontAxes.Axis, val value: Float) : AxisWrite
         data class GsFlexAll(val axis: FontAxes.Axis, val value: Float) : AxisWrite
@@ -372,19 +360,4 @@ class AppearanceSettingsViewModel @Inject constructor(
         settingsRepository.setLiquidGlassOverflowBlurBg(enabled)
     }
 
-    fun setLiquidGlassBgMode(mode: String) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassBgMode(mode)
-    }
-
-    fun setLiquidGlassBgImageUri(uri: String) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassBgImageUri(uri)
-    }
-
-    fun setLiquidGlassBgDim(dim: Float) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassBgDim(dim)
-    }
-
-    fun setLiquidGlassBgBlur(blur: Float) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassBgBlur(blur)
-    }
 }

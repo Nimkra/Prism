@@ -28,14 +28,7 @@ data class SettingsSearchResult(
 object PetalSettingsSearchIndex {
 
     val allItems: List<SettingsSearchItem> = listOf(
-        // ==================== APP ICON ====================
-        SettingsSearchItem(
-            id = "app_icon_choose",
-            title = "App Icon",
-            subtitle = "Choose the Prism launcher icon (applied when closing Prism)",
-            category = SettingsCategory.APP_ICON,
-            keywords = listOf("icon", "app icon", "launcher", "logo", "alias", "bloom", "swirl", "classic", "shield", "lens", "globe", "pointer", "window", "home screen", "themed icon", "material you")
-        ),
+        // ==================== APP LAUNCH ====================
         SettingsSearchItem(
             id = "app_icon_intro",
             title = "Launch Style (App Intro & Quantum)",
@@ -46,33 +39,10 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "app_icon_ripple",
             title = "Launch Ripple Effect",
-            subtitle = "Fluid liquid displacement ripple on startup and when switching app icons",
+            subtitle = "Fluid liquid displacement ripple on startup",
             category = SettingsCategory.APP_ICON,
             keywords = listOf("ripple", "launch ripple", "liquid ripple", "displacement", "startup effect")
         ),
-        // ==================== API & INTEGRATIONS ====================
-        SettingsSearchItem(
-            id = "ai_provider",
-            title = "AI Model Provider",
-            subtitle = "Choose between OpenAI, Gemini, Claude, Groq, Ollama, DeepSeek, Mistral, OpenRouter, Perplexity, Cohere, xAI or Custom Endpoint",
-            category = SettingsCategory.API_INTEGRATIONS,
-            keywords = listOf("ai", "artificial intelligence", "model", "provider", "gpt", "gemini", "claude", "groq", "ollama", "deepseek", "mistral", "openrouter", "perplexity", "cohere", "xai", "grok", "custom", "llm", "chat")
-        ),
-        SettingsSearchItem(
-            id = "ai_api_key",
-            title = "API Key & Custom Endpoint",
-            subtitle = "Configure API keys, custom base URLs, and custom model IDs for AI chat and research",
-            category = SettingsCategory.API_INTEGRATIONS,
-            keywords = listOf("api", "key", "token", "auth", "secret", "custom endpoint", "base url", "endpoint", "url", "model name")
-        ),
-        SettingsSearchItem(
-            id = "ai_model_selection",
-            title = "AI Model Selection",
-            subtitle = "Select specific models (GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro, Llama 3, DeepSeek R1, etc.)",
-            category = SettingsCategory.API_INTEGRATIONS,
-            keywords = listOf("model", "gpt-4o", "sonnet", "haiku", "llama", "deepseek", "flash", "pro", "r1", "v3", "qwen")
-        ),
-
         // ==================== APPEARANCE & THEME ====================
         SettingsSearchItem(
             id = "appearance_theme_mode",
@@ -157,13 +127,6 @@ object PetalSettingsSearchIndex {
             subtitle = "Force peak display refresh rate for buttery-smooth scrolling and animations",
             category = SettingsCategory.APPEARANCE,
             keywords = listOf("refresh rate", "120hz", "90hz", "144hz", "fps", "smooth", "display rate", "hz")
-        ),
-        SettingsSearchItem(
-            id = "appearance_search_widget",
-            title = "Home Screen Widgets",
-            subtitle = "Customize Prism widgets: cookie shapes, colors, shortcuts, corner radius, outline and transparency",
-            category = SettingsCategory.APPEARANCE,
-            keywords = listOf("widget", "search widget", "home screen", "launcher widget", "transparency", "cookie", "shapes", "shortcuts", "petal widget", "customize widget")
         ),
         SettingsSearchItem(
             id = "appearance_language",
@@ -469,7 +432,7 @@ object PetalSettingsSearchIndex {
             title = "Default Download Manager",
             subtitle = "Choose In-App accelerated downloader, external app, or system chooser",
             category = SettingsCategory.DOWNLOADS,
-            keywords = listOf("download", "downloads", "download manager", "external downloader", "in-app")
+            keywords = listOf("download", "downloads", "download manager", "queue", "in-app")
         ),
         SettingsSearchItem(
             id = "misc_download_behavior",
@@ -514,13 +477,6 @@ object PetalSettingsSearchIndex {
             subtitle = "Automatically launch native installed apps for supported URLs (YouTube, Maps, Twitter, Reddit)",
             category = SettingsCategory.MISCELLANEOUS,
             keywords = listOf("external apps", "open in apps", "native apps", "youtube app", "deep links", "intent")
-        ),
-        SettingsSearchItem(
-            id = "misc_offline_game",
-            title = "Prism Hop Offline Game",
-            subtitle = "Play the offline runner game whenever pages cannot load without internet connectivity",
-            category = SettingsCategory.MISCELLANEOUS,
-            keywords = listOf("offline game", "petal hop", "mini game", "offline", "no internet")
         ),
         SettingsSearchItem(
             id = "misc_quick_settings",
@@ -606,23 +562,9 @@ object PetalSettingsSearchIndex {
             keywords = listOf("developer", "github", "source code", "open source", "repository", "issues")
         ),
         SettingsSearchItem(
-            id = "about_rate_play_store",
-            title = "Rate on Google Play Store",
-            subtitle = "Rate Prism Browser with stars on Google Play",
-            category = SettingsCategory.ABOUT,
-            keywords = listOf("rate", "play store", "review", "stars", "rating", "google play")
-        ),
-        SettingsSearchItem(
-            id = "about_star_github",
-            title = "Star on GitHub",
-            subtitle = "Support Prism Browser by starring shreyagarwal72/petal on GitHub",
-            category = SettingsCategory.ABOUT,
-            keywords = listOf("star", "github star", "stargazers", "shreyagarwal72", "favorite")
-        ),
-        SettingsSearchItem(
             id = "about_send_feedback",
             title = "Send Feedback & Bug Report",
-            subtitle = "Share star feedback or send device diagnostics directly to the developer",
+            subtitle = "Send feedback and device diagnostics directly to the developer",
             category = SettingsCategory.ABOUT,
             keywords = listOf("feedback", "bug report", "contact", "email", "diagnostics")
         ),
@@ -634,34 +576,6 @@ object PetalSettingsSearchIndex {
             subtitle = "Bypass web player and launch streams directly into hardware-accelerated ExoPlayer",
             category = SettingsCategory.MEDIA,
             keywords = listOf("video", "player", "native player", "exoplayer", "hardware", "streaming", "fullscreen")
-        ),
-        SettingsSearchItem(
-            id = "media_detect_background",
-            title = "Detect Media in Background",
-            subtitle = "Continuously sniff video/audio streams and M3U8/MPD playlists without interrupting browsing",
-            category = SettingsCategory.MEDIA,
-            keywords = listOf("media sniffer", "sniffer", "sniff", "stream", "m3u8", "mpd", "video detection", "background")
-        ),
-        SettingsSearchItem(
-            id = "media_button_address_bar",
-            title = "Show Media Button",
-            subtitle = "Display quick-access media sniffer button on the address bar when playable streams are found",
-            category = SettingsCategory.MEDIA,
-            keywords = listOf("media button", "address bar button", "sniffer icon", "video icon")
-        ),
-        SettingsSearchItem(
-            id = "media_auto_open_panel",
-            title = "Automatically Open Media Panel",
-            subtitle = "Pop up the media fetcher sheet automatically when new video sources are extracted",
-            category = SettingsCategory.MEDIA,
-            keywords = listOf("auto open", "media panel", "popup", "fetcher")
-        ),
-        SettingsSearchItem(
-            id = "media_validate_streams",
-            title = "Validate Media Before Showing",
-            subtitle = "Perform lightweight HEAD check on sniffing URLs to filter out expired or non-playable links",
-            category = SettingsCategory.MEDIA,
-            keywords = listOf("validate media", "head request", "filter streams", "playable")
         ),
         SettingsSearchItem(
             id = "media_background_play",
@@ -701,7 +615,6 @@ object PetalSettingsSearchIndex {
     )
 
     private val allCategories: List<SettingsCategory> = listOf(
-        SettingsCategory.API_INTEGRATIONS,
         SettingsCategory.APPEARANCE,
         SettingsCategory.APP_ICON,
         SettingsCategory.PRIVACY,

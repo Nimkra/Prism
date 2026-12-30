@@ -90,14 +90,14 @@
         <item name="colorSurface">@android:color/black</item>
     </style>
 
-    <!-- Pre-Android 12: static cookie + pinwheel. Android 12+ overrides this in values-v31/petal_splash_theme.xml. -->
+    <!-- System splash setup. -->
     <style name="Theme.Petal.Splash" parent="Theme.SplashScreen">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="windowSplashScreenBackground">@color/petal_splash_bg</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_transparent</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/petal_launcher</item>
         <item name="postSplashScreenTheme">@style/AppTheme</item>
     </style>
 

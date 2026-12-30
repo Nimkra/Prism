@@ -16,7 +16,6 @@ import com.petal.browser.predictive.PetalPredictiveJunction
 import com.petal.browser.unit.PetalAndroidUtils
 import com.petal.browser.unit.PetalBrowserUtils
 import com.petal.browser.unit.TabThumbnailCache
-import com.petal.browser.widget.PetalSearchWidgetProvider
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,48 +34,6 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
     private var startedActivityCount: Int = 0
     private var liveMainActivityCount: Int = 0
     private var lastActivityRef: java.lang.ref.WeakReference<Activity>? = null
-
-    private val wallpaperChangeReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action != Intent.ACTION_WALLPAPER_CHANGED) return
-            // Invalidate old clean captures before rebaking so stale launcher crops don't shadow the new wallpaper.
-            try { com.petal.browser.widget.liquidglass.PetalWallpaperBlurHelper.invalidateCaptures(this@PetalApplication) } catch (_: Throwable) {}
-            try { com.petal.browser.widget.liquidglass.PetalWallpaperBlurHelper.rebakeAllFromWallpaper(this@PetalApplication) } catch (_: Throwable) {}
-        }
-    }
-
-    // Sliders fire many changes a second; coalesce them into one widget redraw.
-    private val glassWidgetHandler = android.os.Handler(android.os.Looper.getMainLooper())
-    private val glassWidgetRefresh = Runnable { PetalSearchWidgetProvider.updateAllWidgets(this@PetalApplication) }
-
-    private val widgetThemePrefListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == "sp_theme_config" || key == "sp_force_dark_mode") {
-            val sp = PreferenceManager.getDefaultSharedPreferences(this@PetalApplication)
-            com.petal.browser.engine.gecko.PetalGeckoRuntime.syncTheme(sp)
-        }
-        if (key != null && key.startsWith("sp_liquid_glass_")) {
-            // Master switch, widget switch, sheen, refraction, refraction width, alpha...: the widgets draw from these.
-            glassWidgetHandler.removeCallbacks(glassWidgetRefresh)
-            glassWidgetHandler.postDelayed(glassWidgetRefresh, 250L)
-            return@OnSharedPreferenceChangeListener
-        }
-        if (key == null || com.petal.browser.ui.theme.PetalFontPrefs.isFontKey(key)) {
-            com.petal.browser.widget.glance.PetalWidgetShapes.clear()
-            PetalSearchWidgetProvider.updateAllWidgets(this@PetalApplication)
-            return@OnSharedPreferenceChangeListener
-        }
-        when (key) {
-            "sp_theme_config",
-            "sp_palette_id",
-            "useDynamicColor",
-            "sp_amoled",
-            "sp_color_style",
-            "sp_expressive_colors",
-            "sp_search_engine" -> {
-                PetalSearchWidgetProvider.updateAllWidgets(this@PetalApplication)
-            }
-        }
-    }
 
     override fun attachBaseContext(base: Context) {
         try {
@@ -100,7 +57,6 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
         instance = this
         com.petal.browser.ui.glass.GlassPrefs.init(this)
         // Initializes default user preferences and settings.
-        com.petal.browser.account.progress.PetalProgressStore.init(this)
 
         // One-time migration: purge stale Google Lens / snap photo provider preference
         try {
@@ -117,11 +73,11 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
         try {
             com.petal.browser.logger.PetalAppLogger.init(this)
             com.petal.browser.logger.PetalLiveLogEngine.init(this)
-            com.petal.browser.logger.PetalMainThreadWatchdog.start()
+            if (BuildConfig.DEBUG) {
+                com.petal.browser.logger.PetalMainThreadWatchdog.start()
+                com.petal.browser.engine.gecko.PetalEngineBridge.selfCheckReflection(this)
+            }
             com.petal.browser.download.PetalNotificationChannelOptimizer.install()
-
-            // Stage 4: Startup reflection self-check for GeckoSession extraction
-            com.petal.browser.engine.gecko.PetalEngineBridge.selfCheckReflection(this)
 
             val runtime = com.petal.browser.engine.gecko.PetalGeckoRuntime.getOrCreate(this)
             // Stage 2: Call GeckoRuntime.warmUp() once on the main process after runtime creation
@@ -150,17 +106,11 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
                     Log.w(TAG, "BrowserStore session persistence unavailable", t)
                 }
             }
-            com.petal.browser.media.sniffer.PetalMediaGrabberInstaller.install(this)
             com.petal.browser.browser.PetalAdBlockEngine.ensureInitialized(this)
             PetalPredictiveJunction.init(
                 PreferenceManager.getDefaultSharedPreferences(this)
             )
             TabThumbnailCache.initDiskCache(this)
-            // AppleDuo/fold motion is only needed by supported/foldable hardware.
-            if ((resources.configuration.screenLayout and android.content.res.Configuration.SCREENLAYOUT_SIZE_MASK) >=
-                android.content.res.Configuration.SCREENLAYOUT_SIZE_LARGE) {
-                com.petal.browser.appleduo.AppleDuoManager.init(this)
-            }
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     com.petal.browser.compose.tabs.PetalWorkspaceManager.migrateWorkspaceChipsVisibility(this@PetalApplication)
@@ -172,13 +122,8 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
                 com.petal.browser.profile.PetalProfileManager.init(this)
                 com.petal.browser.wallpaper.PetalWallpaperManager.init(this)
                 com.petal.browser.collections.PetalCollectionManager.init(this)
-                com.petal.browser.compose.downloads.PetalFetchDownloadBridge.ensureInitialized(this)
-                com.petal.browser.download.queue.DownloadQueueManager.start(this)
-                // Sweep ephemeral upload buffers & compact SQLite databases
-                com.petal.browser.engine.gecko.PetalStorageManager.cleanEphemeralStorage(this)
-                com.petal.browser.engine.gecko.PetalStorageManager.optimizeDatabases(this)
             } catch (t: Throwable) {
-                Log.w(TAG, "Early profile/wallpaper/download init failed", t)
+                Log.w(TAG, "Early profile and wallpaper initialization failed", t)
             }
             Log.i(TAG, "Early engine initialization complete")
         } catch (e: Exception) {
@@ -243,22 +188,6 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             )
         } catch (_: Throwable) {}
 
-        // Apply any queued app icon alias switch cleanly once the whole app moves to background.
-        try {
-            androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(
-                object : androidx.lifecycle.DefaultLifecycleObserver {
-                    override fun onStop(owner: androidx.lifecycle.LifecycleOwner) {
-                        com.petal.browser.appicon.PetalAppIcons.applyPendingIfNeeded(
-                            context = this@PetalApplication,
-                            activity = lastActivityRef?.get()
-                        )
-                    }
-                }
-            )
-        } catch (t: Throwable) {
-            Log.w(TAG, "Failed to register ProcessLifecycleOwner pending icon observer", t)
-        }
-
         lastNightModeBits = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
 
         // Live theme updates + custom (seed-based) palette cache + palette mixing.
@@ -270,23 +199,6 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             Log.w(TAG, "Theme prefs init failed", t)
         }
 
-        try {
-            PreferenceManager.getDefaultSharedPreferences(this)
-                .registerOnSharedPreferenceChangeListener(widgetThemePrefListener)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to register widget theme pref listener", e)
-        }
-
-        try {
-            androidx.core.content.ContextCompat.registerReceiver(
-                this,
-                wallpaperChangeReceiver,
-                IntentFilter(Intent.ACTION_WALLPAPER_CHANGED),
-                androidx.core.content.ContextCompat.RECEIVER_EXPORTED
-            )
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to register wallpaper change receiver", e)
-        }
     }
 
     override fun onTrimMemory(level: Int) {
@@ -313,11 +225,6 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
         val nightModeBits = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
         if (nightModeBits != lastNightModeBits) {
             lastNightModeBits = nightModeBits
-            try {
-                PetalSearchWidgetProvider.updateAllWidgets(this)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to refresh widgets after night mode change", e)
-            }
         }
     }
 

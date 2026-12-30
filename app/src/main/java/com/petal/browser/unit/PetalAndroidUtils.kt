@@ -75,7 +75,6 @@ import com.petal.browser.browser.DataURIParser
 import com.petal.browser.browser.StandardDomainWhitelist
 import com.petal.browser.compose.downloads.PetalFetchDownloadBridge
 import com.petal.browser.database.FaviconHelper
-import com.petal.browser.download.PetalGeckoCookieBridge
 import com.petal.browser.download.SafeDownloadValues
 import com.petal.browser.ui.components.PetalAlertDialogBuilder
 import com.petal.browser.ui.theme.PetalFontHelper
@@ -232,7 +231,6 @@ object PetalAndroidUtils {
                                 }
                             } else if (url != null) {
                                 val userAgent = WebSettings.getDefaultUserAgent(activity)
-                                val cookie = PetalGeckoCookieBridge.getCookies(url, false)
                                 val extraHeaders = HashMap<String, String>().apply {
                                     put("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8")
                                     put("Accept-Language", getAcceptLanguage(activity))
@@ -242,7 +240,7 @@ object PetalAndroidUtils {
                                 }
                                 val isPrivateSession = (activity as? MainActivity)?.viewModel?.activeTab?.value?.content?.private == true
                                 PetalFetchDownloadBridge.enqueueMediaDownload(
-                                    activity, url, finalFileName, null, userAgent, cookie, extraHeaders, isPrivateSession
+                                    activity, url, finalFileName, null, userAgent, null, extraHeaders, isPrivateSession
                                 )
                             }
                         } catch (e: Exception) {

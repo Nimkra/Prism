@@ -1171,11 +1171,6 @@
     <string name="ui_note_content">Note ki content</string>
     <string name="ui_enter_text_to_add_to">Document me jodne ke liye text likhein…</string>
     <string name="ui_add_note">Note Jodein</string>
-    <string name="ui_edit_text">Text Badlein</string>
-    <string name="ui_line_text">Line text</string>
-    <string name="ui_close_text_editing">Text editing band karein</string>
-    <string name="ui_edit_document_text">Document text badlein</string>
-    <string name="ui_undo_last_text_edit">Aakhiri text edit undo karein</string>
     <string name="ui_page_of">Page %1$s / %2$s</string>
     <string name="ui_find_text">Text dhoondein</string>
     <string name="ui_edit_annotate">Edit aur Annotate</string>

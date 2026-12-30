@@ -102,9 +102,6 @@ import com.petal.browser.predictive.PetalContentSnapshot
 import com.petal.browser.ui.components.PetalAddressBar
 import com.petal.browser.ui.components.PetalMergedBar
 import com.petal.browser.ui.components.BarPrefs
-import com.petal.browser.appleduo.appleDuoFoldEffect
-import com.petal.browser.ui.components.PetalAiChatSheet
-import com.petal.browser.ui.components.PetalAiSearchResultSheet
 import com.petal.browser.ui.components.PetalBottomNavBar
 import com.petal.browser.ui.components.PetalNavTab
 import com.petal.browser.ui.components.PetalOmniboxPage
@@ -116,7 +113,6 @@ import com.petal.browser.ui.components.shouldUsePetalBetaMenu
 import com.petal.browser.ui.components.PetalPrivacyShieldBottomSheet
 import com.petal.browser.ui.components.PetalPrivacyShieldSheet
 import com.petal.browser.ui.components.PetalSiteInfoBridge
-import com.petal.browser.tools.PetalDevConsoleSheet
 import com.petal.browser.activity.MainActivity
 import com.petal.browser.unit.PetalBrowserUtils
 import com.petal.browser.unit.TabThumbnailCache
@@ -193,12 +189,9 @@ fun PetalRootApp(
     LaunchedEffect(activeTab?.id) { PetalTabHistoryState.dismiss() }
 
     val findInPageQuery by viewModel.findInPageQuery.collectAsStateWithLifecycle()
-    val isAiSheetOpen by viewModel.isAiSheetOpen.collectAsStateWithLifecycle()
-    val aiSheetQuery by viewModel.aiSheetQuery.collectAsStateWithLifecycle()
     val isDesktopMode by viewModel.isDesktopMode.collectAsStateWithLifecycle()
     val isBookmarked by viewModel.isCurrentUrlBookmarked.collectAsStateWithLifecycle()
     val isAdBlockEnabled by viewModel.isAdBlockEnabled.collectAsStateWithLifecycle()
-    val isDevConsoleOpen by viewModel.isDevConsoleOpen.collectAsStateWithLifecycle()
     val isMediaPlaying = (activity as? MainActivity)?.isMediaPlaying == true
     val pendingExtensionPopup by PetalExtensionManager.pendingPopup.collectAsStateWithLifecycle()
     val settingsCategory by viewModel.settingsCategory.collectAsStateWithLifecycle()
@@ -415,8 +408,6 @@ fun PetalRootApp(
             isAccountSyncOpen ||
             isDeleteOpen ||
             isSafeLockerOpen ||
-            isAiSheetOpen ||
-            isDevConsoleOpen ||
             isFindInPageOpen ||
             pendingExtensionPopup != null
 
@@ -432,15 +423,15 @@ fun PetalRootApp(
         // Screens mounted as Android Views over this root (presentComposeScreen: bridges, viewers) sit
         // above the same live page, so they qualify too instead of falling back to a snapshot.
         (isOverlayShowing || (activity as? MainActivity)?.hasPresentedScreens == true) &&
-            !isOmniboxOpen && !isTabSwitcherOpen && !isAiSheetOpen &&
-            !isDevConsoleOpen && !isFindInPageOpen &&
+            !isOmniboxOpen && !isTabSwitcherOpen &&
+            !isFindInPageOpen &&
             pendingExtensionPopup == null
     )
 
     // Capture page underlay snapshot off the composition/main wait path so overlays open smoothly without 180ms stalls.
     val overlayHold = remember { OverlaySnapshotHold() }
     val wantsPageSnapshot = isOverlayShowing && !isHome && !isOmniboxOpen && !isTabSwitcherOpen &&
-        !isAiSheetOpen && !isDevConsoleOpen && !isFindInPageOpen &&
+        !isFindInPageOpen &&
         pendingExtensionPopup == null && junctionPredictiveEnabled
     val menuWasOpen = overlayHold.menuOpen
     overlayHold.menuOpen = isMenuOpen
@@ -502,7 +493,6 @@ fun PetalRootApp(
     }
 
     val selectedTab = when {
-        isAiSheetOpen -> PetalNavTab.AI
         isMenuOpen -> PetalNavTab.MENU
         isHome -> PetalNavTab.HOME
         else -> PetalNavTab.TABS
@@ -544,8 +534,8 @@ fun PetalRootApp(
                     gestureStarted = true
                     val hasActiveSheetOrOverlay = (activity as? MainActivity)?.isReaderOverlayShowing == true ||
                         (activity as? MainActivity)?.hasPresentedScreens == true ||
-                        pendingExtensionPopup != null || isOmniboxOpen || isAiSheetOpen ||
-                        isDevConsoleOpen || isFindInPageOpen ||
+                        pendingExtensionPopup != null || isOmniboxOpen ||
+                        isFindInPageOpen ||
                         (viewModel.hasOpenOverlay && !isMenuOpen)
                     overlayMode = hasActiveSheetOrOverlay
                     initialTouchY = backEvent.touchY
@@ -607,13 +597,11 @@ fun PetalRootApp(
                     (activity as? MainActivity)?.hasPresentedScreens == true ||
                     pendingExtensionPopup != null ||
                     isOmniboxOpen ||
-                    isAiSheetOpen ||
-                    isDevConsoleOpen ||
                     isFindInPageOpen ||
                     (viewModel.hasOpenOverlay && !isMenuOpen)
 
             if (hasOpenOverlay) {
-                val wasAnimatedSheet = isOmniboxOpen || isAiSheetOpen
+                val wasAnimatedSheet = isOmniboxOpen
                 if (overlayMode) {
                     // Finish the sheet's own dismiss pose before the state flips so there is no jump.
                     // Settle with the selected style's own commit curve (spring for Prism).
@@ -638,8 +626,6 @@ fun PetalRootApp(
                     (activity as? MainActivity)?.hasPresentedScreens == true -> (activity as? MainActivity)?.dismissTopPresentedScreen(animate = !overlayMode)
                     pendingExtensionPopup != null -> PetalExtensionManager.dismissPopup()
                     isOmniboxOpen -> viewModel.setOmniboxOpen(false)
-                    isAiSheetOpen -> viewModel.setAiSheetOpen(false)
-                    isDevConsoleOpen -> viewModel.setDevConsoleOpen(false)
                     isFindInPageOpen -> viewModel.setFindInPageOpen(false)
                     viewModel.hasOpenOverlay -> viewModel.dismissTopOverlay()
                 }
@@ -835,7 +821,6 @@ fun PetalRootApp(
                             }
                             drawLayer(homeGraphicsLayer)
                         }
-                        .appleDuoFoldEffect(isWebsite = false)
                 ) {
                     if (isIncognito) {
                         PetalIncognitoHomeScreen(
@@ -942,7 +927,6 @@ fun PetalRootApp(
                     modifier = Modifier
                         .fillMaxSize()
                         .then(if (isImeVisible && !isFullscreen) Modifier.imePadding() else Modifier)
-                        .appleDuoFoldEffect(isWebsite = true)
                 )
 
                 if (!isFullscreen) {
@@ -1028,10 +1012,6 @@ fun PetalRootApp(
                                     onBookmarkClick = { viewModel.toggleBookmark(activeTitle, activeUrl) },
                                     onHistoryClick = { viewModel.openHistory() },
                                     onBookmarksManagerClick = { viewModel.openBookmarks() },
-                                    onAiResearchClick = { viewModel.openAiSheet(activeTitle) },
-                                    onMediaClick = {
-                                        com.petal.browser.media.sniffer.PetalMediaSnifferOverlayBridge.openMediaSheet()
-                                    },
                                     onSwipeNextTab = { viewModel.switchToNextTab() },
                                     onSwipePrevTab = { viewModel.switchToPreviousTab() },
                                     onSwipeUp = { viewModel.toggleTabSwitcher() },
@@ -1068,10 +1048,6 @@ fun PetalRootApp(
                                     onDownloadsClick = { viewModel.openDownloads() },
                                     onHistoryClick = { viewModel.openHistory() },
                                     onCustomizeClick = { viewModel.openSettings(com.petal.browser.compose.settings.SettingsCategory.ADDRESS_BAR) },
-                                    onAiResearchClick = { viewModel.openAiSheet(activeTitle) },
-                                    onMediaClick = {
-                                        com.petal.browser.media.sniffer.PetalMediaSnifferOverlayBridge.openMediaSheet()
-                                    },
                                     onReaderClick = { (activity as? MainActivity)?.showReaderMode() },
                                     onHardRefresh = { viewModel.reload() },
                                     onPasteAndGo = { clip -> viewModel.loadUrl(clip) },
@@ -1126,10 +1102,6 @@ fun PetalRootApp(
                             onBookmarkClick = { viewModel.toggleBookmark(activeTitle, activeUrl) },
                             onHistoryClick = { viewModel.openHistory() },
                             onBookmarksManagerClick = { viewModel.openBookmarks() },
-                            onAiResearchClick = { viewModel.openAiSheet(activeTitle) },
-                            onMediaClick = {
-                                com.petal.browser.media.sniffer.PetalMediaSnifferOverlayBridge.openMediaSheet()
-                            },
                             onSwipeNextTab = { viewModel.switchToNextTab() },
                             onSwipePrevTab = { viewModel.switchToPreviousTab() },
                             onSwipeUp = { viewModel.toggleTabSwitcher() },
@@ -1179,10 +1151,6 @@ fun PetalRootApp(
                             onDownloadsClick = { viewModel.openDownloads() },
                             onHistoryClick = { viewModel.openHistory() },
                             onCustomizeClick = { viewModel.openSettings(com.petal.browser.compose.settings.SettingsCategory.ADDRESS_BAR) },
-                            onAiResearchClick = { viewModel.openAiSheet(activeTitle) },
-                            onMediaClick = {
-                                com.petal.browser.media.sniffer.PetalMediaSnifferOverlayBridge.openMediaSheet()
-                            },
                             onReaderClick = { (activity as? MainActivity)?.showReaderMode() },
                             onHardRefresh = { viewModel.reload() },
                             onPasteAndGo = { clip -> viewModel.loadUrl(clip) },
@@ -1227,7 +1195,6 @@ fun PetalRootApp(
                 .zIndex(5f)
         ) {
             val navHomeClick = remember(viewModel, isIncognito) { { viewModel.goHome(isIncognito = isIncognito) } }
-            val navAiClick = remember(viewModel) { { viewModel.openAiSheet() } }
             val navNewTabClick = remember(viewModel, isIncognito) {
                 { viewModel.openNewTab(selectTab = true, private = isIncognito); Unit }
             }
@@ -1246,7 +1213,6 @@ fun PetalRootApp(
                 isBottomAddressBar = isBottomAddressBar,
                 glassSource = if (isHome) null else (activeWebEngineView ?: (activity as? android.app.Activity)?.findViewById(com.petal.browser.R.id.gecko_engine_content)),
                 onHomeClick = navHomeClick,
-                onAiClick = navAiClick,
                 onNewTabClick = navNewTabClick,
                 onTabsClick = navTabsClick,
                 onMenuClick = navMenuClick,
@@ -1580,10 +1546,6 @@ fun PetalRootApp(
                         viewModel.setMenuOpen(false)
                         (activity as? MainActivity)?.triggerSystemPipMode()
                     },
-                    onOpenPetalAi = {
-                        viewModel.setMenuOpen(false)
-                        viewModel.openAiSheet()
-                    },
                     onOpenExtensions = {
                         viewModel.setMenuOpen(false)
                         viewModel.openExtensions()
@@ -1603,10 +1565,6 @@ fun PetalRootApp(
                     onOpenExtensionSettings = { extensionId ->
                         viewModel.setMenuOpen(false)
                         activity?.let { PetalExtensionManager.openOptionsPage(extensionId, it) }
-                    },
-                    onOpenDevConsole = {
-                        viewModel.setMenuOpen(false)
-                        viewModel.openDevConsole()
                     },
                     onOpenSafeLocker = {
                         viewModel.setMenuOpen(false)
@@ -1735,10 +1693,6 @@ fun PetalRootApp(
                         viewModel.setMenuOpen(false)
                         (activity as? MainActivity)?.triggerSystemPipMode()
                     },
-                    onOpenPetalAi = {
-                        viewModel.setMenuOpen(false)
-                        viewModel.openAiSheet()
-                    },
                     onOpenExtensions = {
                         viewModel.setMenuOpen(false)
                         viewModel.openExtensions()
@@ -1758,10 +1712,6 @@ fun PetalRootApp(
                     onOpenExtensionSettings = { extensionId ->
                         viewModel.setMenuOpen(false)
                         activity?.let { PetalExtensionManager.openOptionsPage(extensionId, it) }
-                    },
-                    onOpenDevConsole = {
-                        viewModel.setMenuOpen(false)
-                        viewModel.openDevConsole()
                     },
                     onOpenSafeLocker = {
                         viewModel.setMenuOpen(false)
@@ -2029,71 +1979,6 @@ fun PetalRootApp(
                         .zIndex(11f)
                 )
             }
-
-            // AI Chat Bottom Sheet Overlay
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isAiSheetOpen,
-                enter = androidx.compose.animation.fadeIn(animationSpec = PetalSpring.calm()) +
-                        androidx.compose.animation.slideInVertically(animationSpec = PetalSpring.calm()) { it / 2 },
-                exit = androidx.compose.animation.fadeOut(animationSpec = PetalSpring.calm()) +
-                        androidx.compose.animation.slideOutVertically(animationSpec = PetalSpring.calm()) { it / 2 },
-                modifier = Modifier.fillMaxSize().zIndex(9f)
-                    .overlayBackPose(overlayPose, 0.5f, 1f)
-            ) {
-                PetalAiChatSheet(
-                    viewModel = viewModel,
-                    activeTabId = activeTab?.id.orEmpty(),
-                    activeTitle = activeTitle,
-                    activeUrl = activeUrl,
-                    isPrivate = isIncognito || (activeTab?.content?.private == true),
-                    onDismiss = { viewModel.setAiSheetOpen(false) }
-                )
-            }
-
-            // In-App Developer Console Sheet Overlay
-            if (isDevConsoleOpen) {
-                Box(
-                    modifier = Modifier.fillMaxSize().zIndex(11f)
-                        .overlayBackPose(overlayPose, 0.5f, 1f)
-                ) {
-                    PetalDevConsoleSheet(
-                        onExecuteScript = { script, callback ->
-                            (activity as? MainActivity)?.evaluateJavascriptInActiveTab(script, callback)
-                        },
-                        onDismissRequest = { viewModel.setDevConsoleOpen(false) }
-                    )
-                }
-            }
-
-            // Media Grabber sheet: opened by the address bar / quick tools / menu media buttons.
-            val mediaSheetRequested by com.petal.browser.media.sniffer.PetalMediaSnifferOverlayBridge.isSheetForcedOpen
-            if (mediaSheetRequested) {
-                com.petal.browser.media.ytdlp.PetalMediaGrabberSheet(
-                    pageUrl = activeUrl,
-                    onDismiss = {
-                        com.petal.browser.media.sniffer.PetalMediaSnifferOverlayBridge.isSheetForcedOpen.value = false
-                    },
-                    onPlayVideo = { videoUrl ->
-                        activity?.let {
-                            com.petal.browser.media.sniffer.PetalMediaSnifferOverlayBridge.openPlayer(
-                                it,
-                                com.petal.browser.media.sniffer.MediaInterceptor.MediaPlaybackRequest(
-                                    url = videoUrl,
-                                    mimeType = "video/mp4",
-                                    mediaType = com.petal.browser.media.sniffer.MediaInterceptor.MediaType.MP4
-                                )
-                            )
-                        }
-                    }
-                )
-            }
-
-        if (com.petal.browser.feedback.PetalFeedbackManager.isPromptSheetOpen.value) {
-            com.petal.browser.feedback.PetalFeedbackSheet(
-                onDismiss = { com.petal.browser.feedback.PetalFeedbackManager.dismissPromptSheet() },
-                isAutoPrompt = com.petal.browser.feedback.PetalFeedbackManager.isAutoPromptSession.value
-            )
-        }
 
         // Offer clipboard link import when Prism opens/resumes with links on the clipboard (opt-in setting).
         var rootImportLinks by remember { mutableStateOf<List<com.petal.browser.download.PetalLinkImport.ImportLink>?>(null) }

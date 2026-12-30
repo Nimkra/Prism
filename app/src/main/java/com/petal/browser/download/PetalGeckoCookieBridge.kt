@@ -1,14 +1,12 @@
 package com.petal.browser.download
 
-import android.content.Context
 import android.net.Uri
-import com.petal.browser.media.sniffer.PetalMediaSniffer
 import java.util.concurrent.ConcurrentHashMap
 
 /**
  * PetalGeckoCookieBridge
- * Authoritative cookie provider for Prism downloads, media extractors, yt-dlp,
- * and external managers.
+ * Short-lived in-memory cookie cache used to identify authenticated fallback downloads.
+ * Cookie values are never forwarded to external download managers.
  *
  * Problem Solved:
  * GeckoView maintains its own internal cookie jar and never writes to Chromium's
@@ -16,8 +14,8 @@ import java.util.concurrent.ConcurrentHashMap
  * webkit's CookieManager, returning empty or stale cookies which broke authenticated
  * downloads.
  *
- * This bridge captures and serves cookies from Gecko's active sessions and network
- * traffic, strictly separating standard from private browsing sessions.
+ * Page-wide cookie capture was removed with the media-sniffer extension. Gecko's own
+ * download service remains responsible for authenticated in-app downloads.
  */
 object PetalGeckoCookieBridge {
 
@@ -38,9 +36,6 @@ object PetalGeckoCookieBridge {
         val host = extractHost(url) ?: return
         val cache = if (isPrivate) privateCookieCache else standardCookieCache
         cache[host] = Cached(cookies, clock())
-        if (!isPrivate) {
-            PetalMediaSniffer.recordCookiesForUrl(url, cookies)
-        }
     }
 
     @JvmStatic
@@ -60,16 +55,6 @@ object PetalGeckoCookieBridge {
 
         if (!cached.isNullOrBlank()) {
             return cached
-        }
-
-        // 2. Fall back to PetalMediaSniffer captured cookies ONLY for standard sessions.
-        // Private sessions must NEVER access standard session cookies or sniffer storage.
-        if (!isPrivate) {
-            val snifferCookies = PetalMediaSniffer.getCookiesForUrl(url)
-            if (!snifferCookies.isNullOrBlank()) {
-                cache[host] = Cached(snifferCookies, now)
-                return snifferCookies
-            }
         }
 
         return null
@@ -97,7 +82,6 @@ object PetalGeckoCookieBridge {
     fun clearAllCookies() {
         standardCookieCache.clear()
         privateCookieCache.clear()
-        PetalMediaSniffer.clearCookies()
     }
 
     @JvmStatic
@@ -111,7 +95,6 @@ object PetalGeckoCookieBridge {
         privateCookieCache.keys.filter { it.endsWith(".$host") || host.endsWith(".$it") }.forEach {
             privateCookieCache.remove(it)
         }
-        PetalMediaSniffer.clearCookiesForHost(host)
     }
 
     private fun extractHost(url: String): String? {

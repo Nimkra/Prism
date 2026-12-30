@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">Not içeriği</string>
     <string name="ui_enter_text_to_add_to">Belgeye eklenecek metni girin…</string>
     <string name="ui_add_note">Not Ekle</string>
-    <string name="ui_edit_text">Metni Düzenle</string>
-    <string name="ui_line_text">Satır metni</string>
-    <string name="ui_close_text_editing">Metin düzenlemeyi kapat</string>
-    <string name="ui_edit_document_text">Belge metnini düzenle</string>
-    <string name="ui_undo_last_text_edit">Son metin düzenlemesini geri al</string>
     <string name="ui_page_of">Sayfa %1$s / %2$s</string>
     <string name="ui_find_text">Metin bul</string>
     <string name="ui_edit_annotate">Düzenle ve Açıklama Ekle</string>

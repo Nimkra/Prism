@@ -225,12 +225,7 @@ class MainActivity : FragmentActivity(), BrowserController {
             }
         }
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) {
-            com.petal.browser.feedback.PetalFeedbackManager.recordLaunch(sp)
-        }
         com.petal.browser.browser.PetalTabMetadataStore.preload(this)
-        // Keep the next cold-start splash in sync with the selected app icon (Android 13+; no-op elsewhere).
-        com.petal.browser.appicon.PetalAppIcons.syncSplashTheme(this)
         com.petal.browser.unit.PetalHighRefreshRateManager.applyHighRefreshRate(this)
         com.petal.browser.engine.gecko.PetalFileUploadMiddleware.attachActivity(this)
         enableEdgeToEdge()
@@ -291,6 +286,12 @@ class MainActivity : FragmentActivity(), BrowserController {
         val launchHandled = newIntentReceived
         window.decorView.postDelayed({
             if (isFinishing || isDestroyed) return@postDelayed
+            try {
+                com.petal.browser.compose.downloads.PetalFetchDownloadBridge.ensureInitialized(applicationContext)
+                com.petal.browser.download.queue.DownloadQueueManager.start(applicationContext)
+            } catch (t: Throwable) {
+                android.util.Log.w("MainActivity", "Deferred download initialization failed", t)
+            }
             PetalExtensionManager.attach(applicationContext)
             PetalBuiltInExtensionManager.installAll(applicationContext)
             PetalFolderSync.onAppStart(this)
@@ -300,20 +301,6 @@ class MainActivity : FragmentActivity(), BrowserController {
             }
         }, 250L)
 
-        // Check Play Store + GitHub stars engagement cadence only after splash, ripple, welcome,
-        // and external link checks settle.
-        window.decorView.postDelayed({
-            if (isFinishing || isDestroyed) return@postDelayed
-            val splashActiveNow = com.petal.browser.compose.splash.PetalSplashState.splashActive.value
-            val welcomeShown = sp.getBoolean("sp_welcome_shown", false)
-            val appLockEnabled = sp.getBoolean("sp_app_lock_enabled", false)
-            val isExternalViewIntent = intent?.action == Intent.ACTION_VIEW
-            if (!splashActiveNow && welcomeShown && !appLockEnabled && !isExternalViewIntent &&
-                com.petal.browser.feedback.PetalFeedbackManager.shouldAutoPrompt(sp)
-            ) {
-                com.petal.browser.feedback.PetalFeedbackManager.openPromptSheet(autoPrompt = true)
-            }
-        }, 2600L)
     }
 
     override fun onStart() {
@@ -337,7 +324,6 @@ class MainActivity : FragmentActivity(), BrowserController {
             isSessionUnlockedForAppLock = false
             stoppedForAppLock = true
         }
-        com.petal.browser.appicon.PetalAppIcons.applyPendingIfNeeded(applicationContext, activity = this)
         window.decorView.removeCallbacks(suspendSweep)
         com.petal.browser.account.sync.PetalFolderSync.onAppBackground(this)
         val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
@@ -527,10 +513,6 @@ class MainActivity : FragmentActivity(), BrowserController {
     @JvmOverloads
     fun openSettingsScreen(category: SettingsCategory? = null) {
         viewModel.openSettings(category ?: SettingsCategory.OVERVIEW)
-    }
-
-    fun openApiIntegrationsHub() {
-        viewModel.openSettings(SettingsCategory.API_INTEGRATIONS)
     }
 
     fun showDownloads() {
@@ -1253,7 +1235,7 @@ class MainActivity : FragmentActivity(), BrowserController {
         if (Intent.ACTION_PROCESS_TEXT == action) {
             val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
             if (!text.isNullOrBlank()) {
-                viewModel.openAiSheet(query = "", selectedQuote = text)
+                viewModel.openOmnibox(text)
             }
             return
         }
@@ -1271,12 +1253,6 @@ class MainActivity : FragmentActivity(), BrowserController {
             com.petal.browser.widget.PetalSearchWidgetProvider.ACTION_OPEN_DOWNLOADS -> {
                 viewModel.openDownloads()
             }
-            com.petal.browser.widget.PetalSearchWidgetProvider.ACTION_OPEN_AI_SEARCH -> {
-                val query = intent.getStringExtra("query")
-                    ?: intent.getStringExtra(Intent.EXTRA_TEXT)
-                    ?: ""
-                viewModel.openAiSheet(query)
-            }
             // The search bar opens the search page on the current tab (it used to just open a blank new tab).
             com.petal.browser.widget.PetalSearchWidgetProvider.ACTION_OPEN_SEARCH -> {
                 viewModel.openOmnibox()
@@ -1286,11 +1262,6 @@ class MainActivity : FragmentActivity(), BrowserController {
                 com.petal.browser.ui.components.PetalVoiceSearchBridge.showVoiceSearchSheet(this) { result ->
                     if (result.isNotBlank()) viewModel.loadUrl(result.trim())
                 }
-            }
-            com.petal.browser.widget.PetalSearchWidgetProvider.ACTION_OPEN_LENS,
-            com.petal.browser.widget.PetalSearchWidgetProvider.ACTION_OPEN_SNAP_CAMERA -> {
-                val scannerIntent = Intent(this, com.petal.browser.lens.PetalScannerActivity::class.java)
-                startActivity(scannerIntent)
             }
             com.petal.browser.widget.PetalSearchWidgetProvider.ACTION_OPEN_MENU -> {
                 viewModel.setMenuOpen(true)

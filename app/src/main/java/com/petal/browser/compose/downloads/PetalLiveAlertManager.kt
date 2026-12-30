@@ -45,7 +45,7 @@ object PetalLiveAlertManager {
         ensureNotificationChannel(appContext)
         PetalFetchDownloadBridge.ensureInitialized(appContext)
         // Process lifetime is held by the engine that owns the row: Mozilla's download service for
-        // HTTP downloads, PetalSocialDownloadService for yt-dlp. This manager only renders
+        // HTTP downloads and app-managed local download rows. This manager only renders
         // notifications for rows Mozilla's service does not own.
         startGlobalDownloadObserver(appContext)
     }
@@ -255,7 +255,7 @@ object PetalLiveAlertManager {
 
     /**
      * Builds the live notification for a running / pending / paused row. Used both for rows Prism
-     * posts itself (yt-dlp, streams, page data) and for Mozilla-owned rows, whose own notification
+     * posts itself (legacy rows and page data) and for Mozilla-owned rows, whose own notification
      * is swapped for this one by [com.petal.browser.download.PetalMozillaNotificationSwapper] so
      * the user only ever sees ONE notification per download.
      */
@@ -293,7 +293,7 @@ object PetalLiveAlertManager {
             flags
         )
         val cancel = receiverIntent(PetalDownloadCancelReceiver.ACTION_CANCEL_DOWNLOAD, id.toInt())
-        // Only Mozilla-owned rows can be paused; yt-dlp / page-data rows get no toggle.
+        // Only Mozilla-owned rows can be paused; app-managed page-data rows get no toggle.
         val toggle = if (item.source.isMozillaOwned) {
             if (isPaused) receiverIntent(PetalDownloadCancelReceiver.ACTION_RESUME_DOWNLOAD, id.toInt() + 30000)
             else receiverIntent(PetalDownloadCancelReceiver.ACTION_PAUSE_DOWNLOAD, id.toInt() + 50000)

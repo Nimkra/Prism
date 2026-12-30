@@ -21,7 +21,7 @@ import mozilla.components.browser.state.store.BrowserStore
  *
  *  1. read `content.download` of the selected tab,
  *  2. consume it (so it never fires twice),
- *  3. extensions and torrents/magnets go to their handlers,
+ *  3. extensions go to their installer,
  *  4. everything else shows [com.petal.browser.ui.components.PetalDownloadDialogBridge] and then
  *     goes to [PetalDownloadRouter] (http/https) or straight to Mozilla's manager (blob:/data:,
  *     whose bytes live in the original [DownloadState]).
@@ -95,10 +95,6 @@ object PetalDownloadPromptObserver {
                     )
                     return@runOnUiThread
                 }
-                if (com.petal.browser.torrent.PetalTorrentEngineManager.handleTorrentOrMagnet(activity, url, resolvedName, mimeType)) {
-                    return@runOnUiThread
-                }
-
                 val isStream = url.startsWith("blob:", ignoreCase = true) || url.startsWith("data:", ignoreCase = true)
                 val startDownload: (String) -> Unit = { confirmedName ->
                     val finalName = confirmedName.ifBlank { resolvedName }
@@ -127,8 +123,6 @@ object PetalDownloadPromptObserver {
                         contentDisposition = contentDisposition,
                         mimeType = mimeType,
                         contentLength = contentLength,
-                        referrerUrl = download.referrerUrl,
-                        isPrivate = download.private,
                         onCancel = { synchronized(handledIds) { handledIds.remove(download.id) } },
                         onConfirmDownload = startDownload
                     )

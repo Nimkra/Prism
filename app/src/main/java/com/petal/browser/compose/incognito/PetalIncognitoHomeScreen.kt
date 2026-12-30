@@ -44,7 +44,6 @@ import androidx.preference.PreferenceManager
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.R
 import com.petal.browser.haptics.PetalHapticEngine
-import com.petal.browser.lens.PetalLensBridge
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.IconSwitch
 import com.petal.browser.ui.components.PetalVoiceSearchBridge
@@ -629,20 +628,14 @@ private fun IncognitoDecoySearchBar(
             modifier = Modifier.weight(1f)
         )
 
-        // Visual search shortcut
+        // Search shortcut
         IconButton(
-            onClick = {
-                if (activity != null) {
-                    PetalLensBridge.showPetalScannerDirectly(activity)
-                } else {
-                    onSearch()
-                }
-            },
+            onClick = onSearch,
             modifier = Modifier.size(36.dp)
         ) {
             Icon(
-                imageVector = Icons.Rounded.CenterFocusWeak,
-                contentDescription = stringResource(R.string.ui_visual_search),
+                imageVector = Icons.Rounded.Search,
+                contentDescription = stringResource(R.string.ui_search),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(19.dp)
             )

@@ -82,12 +82,10 @@ interface PetalOverflowMenuActionHandler {
     fun onViewSource()
     fun onOpenSettings()
     fun onTriggerMediaMode() {}
-    fun onOpenPetalAi() {}
     fun onOpenExtensions() {}
     fun onOpenExtensionsMenu() { onOpenExtensions() }
     fun onOpenExtensionAction(extensionId: String) {}
     fun onOpenExtensionSettings(extensionId: String) {}
-    fun onOpenDevConsole() {}
     fun onOpenSafeLocker() {}
     fun onOpenQuickTools() {}
 }
@@ -263,10 +261,6 @@ object PetalOverflowBridge {
                                 dialog.dismiss()
                                 handler.onTriggerMediaMode()
                             },
-                            onOpenPetalAi = {
-                                dialog.dismiss()
-                                handler.onOpenPetalAi()
-                            },
                             onOpenExtensions = {
                                 dialog.dismiss()
                                 handler.onOpenExtensions()
@@ -288,10 +282,6 @@ object PetalOverflowBridge {
                                     handler.onOpenExtensionSettings(extensionId)
                                 }
                                 dialog.dismiss()
-                            },
-                            onOpenDevConsole = {
-                                dialog.dismiss()
-                                handler.onOpenDevConsole()
                             },
                             onOpenSafeLocker = {
                                 dialog.dismiss()
@@ -364,12 +354,10 @@ fun PetalOverflowMenuSheet(
     onViewSource: () -> Unit,
     onOpenSettings: () -> Unit,
     onTriggerMediaMode: () -> Unit = {},
-    onOpenPetalAi: () -> Unit = {},
     onOpenExtensions: () -> Unit = {},
     onOpenExtensionsMenu: () -> Unit = onOpenExtensions,
     onOpenExtensionAction: (String) -> Unit = {},
     onOpenExtensionSettings: (String) -> Unit = {},
-    onOpenDevConsole: () -> Unit = {},
     onOpenSafeLocker: () -> Unit = {},
     onOpenQuickTools: () -> Unit = {},
     handleBackInternally: Boolean = false
@@ -524,12 +512,6 @@ fun PetalOverflowMenuSheet(
                             title = "View Page Source",
                             isSubItem = true,
                             onClick = onViewSource
-                        )
-                        MenuRowItem(
-                            icon = Icons.Rounded.Terminal,
-                            title = stringResource(R.string.ui_developer_console),
-                            isSubItem = true,
-                            onClick = onOpenDevConsole
                         )
                         MenuRowItem(
                             icon = Icons.Rounded.Lock,

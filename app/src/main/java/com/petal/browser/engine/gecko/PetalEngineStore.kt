@@ -223,11 +223,6 @@ object PetalEngineStore {
                     errorType: ErrorType,
                     uri: String?
                 ): RequestInterceptor.ErrorResponse? {
-                    try {
-                        com.petal.browser.offlinegame.PetalOfflineGameRegistry.notifyError(session, uri, errorType.name)
-                    } catch (t: Throwable) {
-                        Log.w(TAG, "Offline game hook failed", t)
-                    }
                     return try {
                         // Mozilla's page recolored with the live Prism theme (see PetalErrorPageTheme).
                         val errorPageUri = PetalErrorPageTheme.createErrorPageUri(appContext, errorType, uri)

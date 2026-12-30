@@ -57,21 +57,8 @@ val availableSearchEngines = listOf(
     SearchEngineItem(7, "Ecosia", "Search engine that supports climate action", "https://www.ecosia.org/search?q=%s")
 )
 
-val torraysSearchEngine = SearchEngineItem(
-    8,
-    "Torrays",
-    "Open-source, ad-free torrent search index",
-    "https://torrays.vercel.app/?q=%s"
-)
-
 fun getStandardSearchEngines(context: Context): List<SearchEngineItem> {
-    val sp = PreferenceManager.getDefaultSharedPreferences(context)
-    val isTorraysEnabled = sp.getBoolean("petal_builtin_torrays", true)
-    return if (isTorraysEnabled) {
-        availableSearchEngines + torraysSearchEngine
-    } else {
-        availableSearchEngines
-    }
+    return availableSearchEngines
 }
 
 private const val CUSTOM_ENGINES_KEY = "sp_custom_search_engines"

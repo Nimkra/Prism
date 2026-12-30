@@ -166,7 +166,6 @@ fun AppearanceThemePage(
                         onCheckedChange = { newValue ->
                             reveal.reveal {
                                 onAmoledModeChange(newValue)
-                                PetalSearchWidgetProvider.updateAllWidgets(context)
                             }
                         }
                     )
@@ -186,7 +185,6 @@ fun AppearanceThemePage(
                         onCheckedChange = { newValue ->
                             reveal.reveal {
                                 onDynamicColorChange(newValue)
-                                PetalSearchWidgetProvider.updateAllWidgets(context)
                             }
                         }
                     )
@@ -217,7 +215,6 @@ fun AppearanceThemePage(
                                                     .edit().putBoolean("sp_palette_manually_selected", true).apply()
                                                 onPaletteIdChange(pal.id)
                                                 onDynamicColorChange(false)
-                                                PetalSearchWidgetProvider.updateAllWidgets(context)
                                             }
                                         },
                                     contentAlignment = Alignment.Center
@@ -248,7 +245,6 @@ fun AppearanceThemePage(
                                                     .edit().putBoolean("sp_palette_manually_selected", true).apply()
                                                 onPaletteIdChange(com.petal.browser.ui.theme.CUSTOM_PALETTE_ID)
                                                 onDynamicColorChange(false)
-                                                PetalSearchWidgetProvider.updateAllWidgets(context)
                                             }
                                         }
                                     },
@@ -318,7 +314,6 @@ fun AppearanceThemePage(
                         onSelect = { style ->
                             reveal.reveal {
                                 onColorStyleChange(style)
-                                PetalSearchWidgetProvider.updateAllWidgets(context)
                             }
                         }
                     )
@@ -382,7 +377,6 @@ internal fun AppearanceCustomColorPickerDialog(
                     },
                     picked.toArgb() or (0xFF shl 24)
                 ).apply()
-                PetalSearchWidgetProvider.updateAllWidgets(context)
             }
         }
     )

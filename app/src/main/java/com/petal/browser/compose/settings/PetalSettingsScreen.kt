@@ -55,16 +55,15 @@ import com.petal.browser.ui.theme.*
 
 enum class SettingsCategory(val title: String, val subtitle: String, val iconRes: Int) {
     OVERVIEW("Settings", "Browse all settings categories", com.petal.browser.R.drawable.settings_filled),
-    API_INTEGRATIONS("API & Integrations Hub", "AndroidX WebKit, Google Credential Manager & Palette APIs", com.petal.browser.R.drawable.ic_ai_stars),
     APPEARANCE("Appearance & Theme", "Fonts, theme modes, color palettes, AMOLED & Material You", com.petal.browser.R.drawable.brightness_medium_filled),
-    APP_ICON("App Icon & Intro", "Pick your Prism icon, launch style & ripple effect", com.petal.browser.R.drawable.ic_petal_filled),
+    APP_ICON("Launch & Ripple", "Launch animation and startup effects", com.petal.browser.R.drawable.ic_petal_filled),
     PRIVACY("Privacy & Security", "AdBlock, HTTPS-only, Private DNS & cookies", com.petal.browser.R.drawable.layers_filled),
     APP_LOCK("App Lock", "Fingerprint or passcode protection for Prism", com.petal.browser.R.drawable.lock_filled),
     SEARCH_HOMEPAGE("Search Engine & Home", "Default search engine and custom homepage", com.petal.browser.R.drawable.home_filled),
     DISPLAY_ZOOM("Accessibility", "Haptics, text font scaling, page zoom & experimental", com.petal.browser.R.drawable.mobile_vibrate_filled),
     ADDRESS_BAR("Address Bar", "Position, size, gestures and toolbar actions", com.petal.browser.R.drawable.ic_search),
-    MEDIA("Media", "Video player, media sniffer & picture-in-picture", com.petal.browser.R.drawable.video_filled),
-    DOWNLOADS("Downloads", "Download engine, external downloaders & storage management", com.petal.browser.R.drawable.icon_download),
+    MEDIA("Media", "Video player and picture-in-picture", com.petal.browser.R.drawable.video_filled),
+    DOWNLOADS("Downloads", "Download queue, file handling and storage management", com.petal.browser.R.drawable.icon_download),
     TABS("Tabs", "Tab groups, startup restore and tab cleanup", com.petal.browser.R.drawable.icon_tab),
     ACCOUNT_SYNC("Account & Sync", "Your profile and sync through storage you own", com.petal.browser.R.drawable.layers_filled),
     EXTENSIONS("Extensions & Add-ons", "Manage web extensions, ad blockers & custom scripts", com.petal.browser.R.drawable.app_registration),
@@ -78,7 +77,7 @@ enum class SettingsCategory(val title: String, val subtitle: String, val iconRes
  * Prism's semantic icon accent mapping per Settings category:
  * - Primary: Core navigation and browsing infrastructure.
  * - Secondary: Supporting tools, media, extensions and downloads.
- * - Tertiary: Expressive customization, privacy shields, AI and security.
+ * - Tertiary: Expressive customization, privacy shields and security.
  * - Neutral: General info, updater and diagnostics.
  */
 fun SettingsCategory.iconAccent(): com.petal.browser.ui.theme.PetalIconAccent = when (this) {
@@ -93,7 +92,6 @@ fun SettingsCategory.iconAccent(): com.petal.browser.ui.theme.PetalIconAccent = 
     SettingsCategory.EXTENSIONS,
     SettingsCategory.DATA_STORAGE -> com.petal.browser.ui.theme.PetalIconAccent.SECONDARY
 
-    SettingsCategory.API_INTEGRATIONS,
     SettingsCategory.APPEARANCE,
     SettingsCategory.APP_ICON,
     SettingsCategory.PRIVACY,
@@ -441,9 +439,6 @@ private fun RenderCategoryContent(
     CompositionLocalProvider(com.petal.browser.ui.theme.LocalPetalIconAccent provides category.iconAccent()) {
         when (category) {
         SettingsCategory.OVERVIEW -> {}
-        SettingsCategory.API_INTEGRATIONS -> {
-            ApiIntegrationsSettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId)
-        }
         SettingsCategory.APPEARANCE -> {
             AppearanceSettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId, onNavigateToAppIcon = onNavigateToAppIcon)
         }

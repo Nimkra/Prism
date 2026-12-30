@@ -280,8 +280,6 @@ fun AddressBarSettingsScreen(
                                 onDownloadsClick = {},
                                 onFindInPageClick = {},
                                 onBookmarkClick = {},
-                                onAiResearchClick = {},
-                                onMediaClick = {},
                                 onSwipeNextTab = {},
                                 onSwipePrevTab = {},
                                 isReaderEligible = !previewIsHome,
@@ -307,8 +305,6 @@ fun AddressBarSettingsScreen(
                                 onFindInPageClick = {},
                                 onDownloadsClick = {},
                                 onHistoryClick = {},
-                                onAiResearchClick = {},
-                                onMediaClick = {},
                                 onSwipeNextTab = {},
                                 onSwipePrevTab = {},
                                 isReaderEligible = !previewIsHome,
@@ -394,7 +390,6 @@ fun AddressBarSettingsScreen(
                                     isFloatingStyle = floatingTabBar,
                                     isBottomAddressBar = isBottomPos,
                                     onHomeClick = { previewNavTab = PetalNavTab.HOME; previewIsHome = true },
-                                    onAiClick = { previewNavTab = PetalNavTab.AI },
                                     onNewTabClick = { previewNavTab = PetalNavTab.NEW_TAB },
                                     onTabsClick = { previewNavTab = PetalNavTab.TABS; previewIsHome = false },
                                     onMenuClick = { previewNavTab = PetalNavTab.MENU },
@@ -1107,7 +1102,6 @@ fun AddressBarSettingsScreen(
 }
 
 private fun getActionDescription(action: BarAction): String = when (action) {
-    BarAction.AI -> "Ask Prism AI assistant about this page"
     BarAction.TABS -> "Switch, view and manage open tabs"
     BarAction.NEW_TAB -> "Instantly open a fresh new tab"
     BarAction.HOME -> "Navigate directly to your home start page"
@@ -1117,7 +1111,6 @@ private fun getActionDescription(action: BarAction): String = when (action) {
     BarAction.RELOAD -> "Refresh and reload active web page"
     BarAction.SHARE -> "Share current web link with other apps"
     BarAction.BOOKMARK -> "Save current web page to bookmarks"
-    BarAction.AI_RESEARCH -> "Deep AI web research and summary"
     BarAction.READER -> "Distraction-free clean reader mode"
     BarAction.DOWNLOADS -> "Open downloaded files manager"
     BarAction.FIND_IN_PAGE -> "Find text and keywords on current page"

@@ -3,7 +3,6 @@ package com.petal.browser.compose.settings.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.petal.browser.data.repository.SettingsRepository
-import com.petal.browser.unit.ExternalDownloadManagerHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,9 +14,6 @@ import javax.inject.Inject
 class DownloadSettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
-
-    val downloadManagerMode: StateFlow<String> = settingsRepository.downloadManagerMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ExternalDownloadManagerHelper.MODE_IN_APP)
 
     val confirmDownloadDelete: StateFlow<Boolean> = settingsRepository.confirmDownloadDelete
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
@@ -59,10 +55,6 @@ class DownloadSettingsViewModel @Inject constructor(
     fun setVerifyDownloadChecksums(enabled: Boolean) = viewModelScope.launch { settingsRepository.setVerifyDownloadChecksums(enabled) }
     fun setPostDownloadActionsJson(json: String) = viewModelScope.launch { settingsRepository.setPostDownloadActionsJson(json) }
     fun setOfferClipboardImport(enabled: Boolean) = viewModelScope.launch { settingsRepository.setOfferClipboardImport(enabled) }
-
-    fun setDownloadManagerMode(mode: String) = viewModelScope.launch {
-        settingsRepository.setDownloadManagerMode(mode)
-    }
 
     fun setConfirmDownloadDelete(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setConfirmDownloadDelete(enabled)

@@ -166,14 +166,12 @@ object PetalBackupManager {
                 "sp_app_lock_passcode" == key || "sp_app_lock_type" == key ||
                 "sp_private_dns_mode" == key || "sp_custom_doh_url" == key ||
                 "sp_nextdns_profile_id" == key ||
-                "sp_torrent_engine" == key || "sp_download_manager_mode" == key ||
                 "sp_custom_font_name" == key || "sp_custom_font_path" == key ||
                 "sp_custom_font_last_valid_path" == key ||
                 "sp_home_wallpaper_uri" == key || "sp_custom_homepage_url" == key ||
                 "sp_home_type" == key || "sp_tab_display_mode" == key ||
                 "sp_inactive_tab_display_mode" == key || "sp_etp_mode" == key ||
-                "sp_ai_provider" == key || "sp_ai_default_action" == key ||
-                "sp_ai_custom_endpoint" == key || "sp_recently_closed_lock_type" == key ||
+                "sp_recently_closed_lock_type" == key ||
                 "sp_recently_closed_pwd_hash" == key || "sp_recently_closed_records_json" == key ||
                 "sp_custom_home_shortcuts_json_v3" == key || "sp_quick_tools_order_v1" == key ||
                 "sp_petal_active_profile_id_v1" == key || "sp_petal_profiles_list_v1" == key ||
@@ -868,7 +866,7 @@ object PetalBackupManager {
                             rec.time = time
                             val ic = o.optLong("iconColor", if (time > 0) time else 1L)
                             rec.iconColor = if (ic > 0) ic else (if (time > 0) time else 1L)
-                            repo.addBookmark(rec, countProgress = false)
+                            repo.addBookmark(rec)
                             if (reading) { repo.setBookmarkReadingList(url, true); readingAdded++ } else bookmarksAdded++
                         } else if (reading) {
                             repo.setBookmarkReadingList(url, true)

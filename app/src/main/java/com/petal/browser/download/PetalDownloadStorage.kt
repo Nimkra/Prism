@@ -14,7 +14,7 @@ import java.io.IOException
 /**
  * The one place that writes finished files into the public Downloads collection.
  *
- * Used by every engine that produces a file itself (HLS/DASH stream remux, yt-dlp). The engines
+ * Used by post-download handling when a file needs to be moved or published. Callers
  * build their output in app-private cache first, then call [publish]:
  *  - Android 10+ : a `MediaStore.Downloads` row is inserted with IS_PENDING=1 and the category
  *    RELATIVE_PATH (when smart routing is on), the bytes are streamed in, and IS_PENDING is

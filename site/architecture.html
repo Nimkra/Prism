@@ -158,7 +158,7 @@
 <li><strong>Engine Core</strong>: <code>org.mozilla.geckoview:geckoview</code> 159.0.20261102144711</li>
 <li><strong>Component Stack</strong>: Mozilla Android Components 159.0.1 (<code>concept-engine</code>, <code>browser-engine-gecko</code>, <code>browser-state</code>, <code>browser-store</code>, <code>feature-downloads</code>, <code>service-firefox-accounts</code>)</li>
 <li><strong>Runtime Singleton</strong>: <code>com.petal.browser.engine.gecko.PetalGeckoRuntime</code> configures Firefox Enhanced Tracking Protection (ETP), Total Cookie Protection, cookie banner blocker, safe browsing, and WebExtensions.</li>
-<li><strong>Authoritative Cookie Bridge</strong>: <code>PetalGeckoCookieBridge</code> interfaces with GeckoView's <code>StorageController</code> with strict isolation between standard and private tab contexts.</li>
+<li><strong>Cookie handling</strong>: GeckoView owns browser cookie storage and private-session isolation. Prism no longer captures page cookies or forwards cookies to external download managers.</li>
 <li><strong>Built-in Network Blocker</strong>: <code>petal_network_blocker</code> WebExtension intercepts all subresource network requests at <code>webRequest.onBeforeRequest</code> and runs early cosmetic CSS injection at <code>document_start</code>.</li>
 <li><strong>Unified Tab Surface</strong>: <code>PetalTabSurface</code> defines the tab contract across active <code>PetalTabViewController</code> and background <code>PlaceholderTabController</code> instances.</li>
 </ul>

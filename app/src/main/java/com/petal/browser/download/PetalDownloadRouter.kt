@@ -6,8 +6,6 @@ import android.net.Uri
 import android.os.Build
 import android.webkit.WebSettings
 import com.petal.browser.compose.downloads.PetalFetchDownloadBridge
-import com.petal.browser.media.sniffer.PetalMediaSniffer
-import com.petal.browser.unit.ExternalDownloadManagerHelper
 import com.petal.browser.unit.PetalAndroidUtils
 import com.petal.browser.unit.PetalBackupManager
 import com.petal.browser.view.PetalToast
@@ -21,8 +19,7 @@ import com.petal.browser.view.PetalToast
  * GeckoViewFetchClient and parallel Range segmenting), completely replacing the
  * legacy Android system DownloadManager.
  *
- * If the user configured an external download manager (1DM, ADM, AB Download Manager,
- * Navi, or Auto), requests are routed with full headers, cookies, referer, and user-agent.
+ * Requests are queued in the browser's own download service.
  */
 object PetalDownloadRouter {
 
@@ -66,7 +63,6 @@ object PetalDownloadRouter {
         referrerUrl: String? = null,
         isPrivate: Boolean = false,
         userAgent: String? = null,
-        cookie: String? = null,
         headers: Map<String, String> = emptyMap(),
         onEnqueued: ((Long) -> Unit)? = null,
         onFailed: (() -> Unit)? = null
@@ -83,25 +79,7 @@ object PetalDownloadRouter {
             return
         }
 
-        // 1. External Download Manager preference check (1DM, ADM, AB Download Manager, Navi, Auto).
-        //    Private downloads never leave the browser: an external manager would receive the URL,
-        //    cookies and referrer of a private session.
-        if (!isPrivate && ExternalDownloadManagerHelper.isExternalPreferred(context)) {
-            // Cookies for external managers come from the bridge (standard session only).
-            val externalCookie = cookie?.takeIf { it.isNotBlank() }
-                ?: PetalGeckoCookieBridge.getCookies(verifiedUrl, isPrivate = false)
-            val launched = ExternalDownloadManagerHelper.launchDownloadInExternalManager(
-                context, verifiedUrl, fileName, mimeType, null,
-                effectiveUserAgent(context, userAgent), externalCookie, referrerUrl, headers
-            )
-            if (launched) {
-                return
-            }
-            // The chosen manager failed: tell the user and carry on in-app instead of dropping the download.
-            PetalFetchDownloadBridge.notifyMessage(context, "Download manager unavailable, downloading in Prism")
-        }
-
-        // 2. Storage permission check for Android 9 and older
+        // 1. Storage permission check for Android 9 and older
         val hasPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q || PetalBackupManager.checkPermissionStorage(context)
         if (!hasPermission) {
             if (context is Activity) {
@@ -111,7 +89,7 @@ object PetalDownloadRouter {
             return
         }
 
-        // 3. Everything in-app goes through the persistent queue: it starts right away when a slot is
+        // 2. Downloads go through the persistent queue: they start right away when a slot is
         //    free and the network rules allow it, and otherwise waits.
         val effectiveUa = effectiveUserAgent(context, userAgent)
         val extraHeaders = LinkedHashMap<String, String>()
@@ -131,7 +109,7 @@ object PetalDownloadRouter {
         } catch (t: Throwable) {
             // The queue must never be able to lose a download: fall back to starting it directly.
             android.util.Log.w("PetalDownloadRouter", "Queue unavailable, starting directly: ${t.message}")
-            downloadImmediate(context, verifiedUrl, resolvedFileName, mimeType, referrerUrl, isPrivate, effectiveUa, null, extraHeaders, onEnqueued, onFailed)
+            downloadImmediate(context, verifiedUrl, resolvedFileName, mimeType, referrerUrl, isPrivate, effectiveUa, extraHeaders, onEnqueued, onFailed)
         }
     }
 
@@ -145,7 +123,6 @@ object PetalDownloadRouter {
         referrerUrl: String?,
         isPrivate: Boolean,
         userAgent: String?,
-        cookie: String?,
         headers: Map<String, String>,
         onEnqueued: ((Long) -> Unit)?,
         onFailed: (() -> Unit)?

@@ -1,6 +1,5 @@
 package com.petal.browser.compose.downloads
 
-import android.app.Activity
 import com.petal.browser.ui.theme.PetalText
 import android.content.ClipboardManager
 import android.content.Context
@@ -41,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.petal.browser.download.DownloadPrefs
 import com.petal.browser.download.PetalDownloadRouter
 import com.petal.browser.download.PetalLinkImport
-import com.petal.browser.torrent.PetalTorrentEngineManager
 import com.petal.browser.ui.components.PetalChoiceButtonGroup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
@@ -101,7 +99,7 @@ object PetalLinkImportSource {
  * Batch import sheet: filter, per-link checklist (name + size), Select all, destination info and a
  * primary "Download N" button that enqueues through the download queue.
  *
- * [isPrivate]: private context never probes over the network and never uses external managers.
+ * [isPrivate]: private context never probes over the network.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -131,7 +129,7 @@ fun PetalLinkImportSheet(
             )
             Spacer(Modifier.height(12.dp))
             PetalChoiceButtonGroup(
-                labels = listOf("All", "Files", "Media", "Magnet"),
+                labels = listOf("All", "Files", "Media"),
                 selectedIndex = filterIndex,
                 onSelectIndex = { filterIndex = it },
                 modifier = Modifier.fillMaxWidth()
@@ -149,7 +147,7 @@ fun PetalLinkImportSheet(
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                 items(visible, key = { it.url }) { link ->
                     val probe by produceState<PetalLinkImportSource.Probe?>(null, link.url, isPrivate) {
-                        value = if (isPrivate || link.kind == PetalLinkImport.Kind.MAGNET) null else PetalLinkImportSource.probe(link.url)
+                        value = if (isPrivate) null else PetalLinkImportSource.probe(link.url)
                     }
                     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
@@ -209,15 +207,9 @@ fun PetalLinkImportSheet(
     }
 }
 
-// Sends the chosen links through the router (and so the queue). Magnets go to the torrent hand-off.
+// Sends the chosen links through the in-app download queue.
 fun enqueueImportedLinks(context: Context, links: List<PetalLinkImport.ImportLink>, isPrivate: Boolean) {
     for (link in links) {
-        if (link.kind == PetalLinkImport.Kind.MAGNET) {
-            val activity = context as? Activity
-            // Never hand a private link to another app.
-            if (!isPrivate && activity != null) PetalTorrentEngineManager.handleTorrentOrMagnet(activity, link.url, link.suggestedName, null)
-            continue
-        }
         PetalDownloadRouter.download(
             context = context, url = link.url, fileName = link.suggestedName, isPrivate = isPrivate
         )

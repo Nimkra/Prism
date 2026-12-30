@@ -171,22 +171,8 @@ fun PetalAboutDeveloperScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val haptics = remember { PetalHapticEngine.getInstance(context) }
 
-    var showFuelSheet by remember { mutableStateOf(false) }
-    var showFeedbackSheet by remember { mutableStateOf(false) }
-    var showReviewsSheet by remember { mutableStateOf(false) }
     var showBuildInfoDialog by remember { mutableStateOf(false) }
     var showNoticesDialog by remember { mutableStateOf(false) }
-
-    val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    var githubStarsCount by remember {
-        mutableStateOf(com.petal.browser.feedback.PetalFeedbackManager.cachedGitHubStars(sp))
-    }
-    LaunchedEffect(Unit) {
-        val fetched = com.petal.browser.feedback.PetalFeedbackManager.fetchGitHubStarsIfNeeded(sp)
-        if (fetched != null) {
-            githubStarsCount = fetched
-        }
-    }
 
     val pInfo = remember {
         try {
@@ -273,20 +259,13 @@ fun PetalAboutDeveloperScreen(
         }
     }
 
-    fun rateApp() {
-        showFeedbackSheet = true
-    }
-
     fun sendFeedback() {
         com.petal.browser.feedback.PetalFeedbackManager.sendFeedbackReport(context)
     }
 
-    val hasSubOverlay = showFuelSheet || showFeedbackSheet || showReviewsSheet || showBuildInfoDialog || showNoticesDialog
+    val hasSubOverlay = showBuildInfoDialog || showNoticesDialog
     if (hasSubOverlay) {
         BackHandler(enabled = true) {
-            showFuelSheet = false
-            showFeedbackSheet = false
-            showReviewsSheet = false
             showBuildInfoDialog = false
             showNoticesDialog = false
         }
@@ -458,13 +437,12 @@ fun PetalAboutDeveloperScreen(
                                 title = "Project & Source",
                                 icon = Icons.Rounded.Code,
                                 cardId = "about_repo",
-                                highlightIds = listOf("about_star_github", "about_send_feedback"),
+                                highlightIds = listOf("about_send_feedback"),
                                 targetHighlightId = targetHighlightItemId
                             ) {
                                 ProjectSourceGroup(
                                     onOpenUrl = { openUrl(it) },
-                                    onFeedbackClick = { sendFeedback() },
-                                    githubStarsCount = githubStarsCount
+                                    onFeedbackClick = { sendFeedback() }
                                 )
                             }
                         }
@@ -488,15 +466,11 @@ fun PetalAboutDeveloperScreen(
                             PetalSettingsSection(
                                 title = "Ecosystem & Community",
                                 icon = Icons.Rounded.Favorite,
-                                cardId = "about_community",
-                                highlightIds = listOf("about_rate_play_store"),
-                                targetHighlightId = targetHighlightItemId
+                                cardId = "about_community"
                             ) {
                                 CommunityEcosystemGroup(
                                     onOpenUrl = { openUrl(it) },
-                                    onFuelTheCode = { showFuelSheet = true },
-                                    onShareApp = { shareApp() },
-                                    onRateApp = { rateApp() }
+                                    onShareApp = { shareApp() }
                                 )
                             }
                         }
@@ -560,47 +534,6 @@ fun PetalAboutDeveloperScreen(
     }
 
     // Sub-overlays and dialogs
-    if (showFuelSheet) {
-        com.petal.browser.account.progress.PetalFuelTheCodeSheet(
-            onDismiss = { showFuelSheet = false },
-            onMessage = { msg ->
-                coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
-            },
-            onOpenFeedbackStars = {
-                showFuelSheet = false
-                showFeedbackSheet = true
-            }
-        )
-    }
-
-    if (showFeedbackSheet) {
-        com.petal.browser.feedback.PetalFeedbackSheet(
-            onDismiss = { showFeedbackSheet = false },
-            isAutoPrompt = false,
-            onMessage = { msg ->
-                coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
-            },
-            onOpenReviews = {
-                showFeedbackSheet = false
-                // F-Droid builds stay free of Google network services: open the website page instead.
-                if (com.petal.browser.BuildConfig.IS_FDROID_BUILD) {
-                    openUrl(PetalWebLinks.WEBSITE.trimEnd('/') + "/reviews")
-                } else {
-                    showReviewsSheet = true
-                }
-            }
-        )
-    }
-
-    if (showReviewsSheet) {
-        com.petal.browser.feedback.PetalReviewsSheet(
-            onDismiss = { showReviewsSheet = false },
-            onMessage = { msg ->
-                coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
-            }
-        )
-    }
-
     if (showBuildInfoDialog) {
         PetalMaterialAlertDialog(
             onDismissRequest = { showBuildInfoDialog = false },
@@ -1024,8 +957,7 @@ fun AppInfoGroup(
 @Composable
 fun ProjectSourceGroup(
     onOpenUrl: (String) -> Unit,
-    onFeedbackClick: () -> Unit = {},
-    githubStarsCount: Int? = null
+    onFeedbackClick: () -> Unit = {}
 ) {
     PetalGroup(rowCount = 5, modifier = Modifier.fillMaxWidth()) { index, position ->
         when (index) {
@@ -1046,11 +978,7 @@ fun ProjectSourceGroup(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = if (githubStarsCount != null) {
-                                "shreyagarwal72/petal • ★ ${java.text.NumberFormat.getInstance().format(githubStarsCount)} stars"
-                            } else {
-                                "shreyagarwal72/petal • Branch main"
-                            },
+                            text = "shreyagarwal72/petal • Branch main",
                             style = PetalText.rowSubtitle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1377,20 +1305,20 @@ fun HelpLegalGroup(
     }
 }
 
-// Community & Ecosystem containment group with developer support, community links, sharing, and rating.
+// Community & Ecosystem containment group with developer support, community links, and sharing.
 @Composable
 fun CommunityEcosystemGroup(
     onOpenUrl: (String) -> Unit,
-    onFuelTheCode: () -> Unit = {},
-    onShareApp: () -> Unit = {},
-    onRateApp: () -> Unit = {}
+    onShareApp: () -> Unit = {}
 ) {
-    PetalGroup(rowCount = 5, modifier = Modifier.fillMaxWidth()) { index, position ->
+    PetalGroup(rowCount = 4, modifier = Modifier.fillMaxWidth()) { index, position ->
         when (index) {
             0 -> {
                 PetalGroupListRow(
                     position = position,
-                    onClick = onFuelTheCode,
+                    onClick = {
+                        onOpenUrl("https://t.me/hereyourchampion?text=I%20want%20to%20support%20Petal%20Browser")
+                    },
                     leading = {
                         PetalGroupIconBadge(
                             icon = Icons.Rounded.VolunteerActivism,
@@ -1501,38 +1429,6 @@ fun CommunityEcosystemGroup(
                         )
                         Text(
                             text = stringResource(R.string.about_share_app_desc),
-                            style = PetalText.rowSubtitle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    },
-                    trailing = {
-                        Icon(
-                            Icons.Rounded.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                )
-            }
-            4 -> {
-                PetalGroupListRow(
-                    position = position,
-                    onClick = onRateApp,
-                    leading = {
-                        PetalGroupIconBadge(
-                            icon = Icons.Rounded.Star,
-                            variant = PetalBadgeVariant.PRIMARY
-                        )
-                    },
-                    content = {
-                        Text(
-                            text = stringResource(R.string.about_rate_app),
-                            style = PetalText.rowTitle,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Rate on Google Play or star us on GitHub",
                             style = PetalText.rowSubtitle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

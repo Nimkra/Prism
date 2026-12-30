@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">Conteúdo da nota</string>
     <string name="ui_enter_text_to_add_to">Insira o texto para adicionar ao documento…</string>
     <string name="ui_add_note">Adicionar nota</string>
-    <string name="ui_edit_text">Editar texto</string>
-    <string name="ui_line_text">Texto de linha</string>
-    <string name="ui_close_text_editing">Fechar edição de texto</string>
-    <string name="ui_edit_document_text">Editar texto do documento</string>
-    <string name="ui_undo_last_text_edit">Desfazer a última edição de texto</string>
     <string name="ui_page_of">Página %1$s de %2$s</string>
     <string name="ui_find_text">Encontrar texto</string>
     <string name="ui_edit_annotate">Editar e anotar</string>

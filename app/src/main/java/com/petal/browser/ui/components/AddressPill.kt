@@ -61,13 +61,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.preference.PreferenceManager
 import com.petal.browser.ui.theme.PetalText
-import com.petal.browser.compose.ai.PetalAiResearchEngine
 import com.petal.browser.database.HistoryBookmarkContract
 import com.petal.browser.database.HistoryBookmarkRepository
 import com.petal.browser.database.Record
 import com.petal.browser.haptics.PetalHapticEngine
-import com.petal.browser.media.sniffer.PetalMediaSniffer
-import com.petal.browser.media.sniffer.PetalNativeSnifferEngine
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.view.PetalToast
 
@@ -81,7 +78,7 @@ import com.petal.browser.view.PetalToast
  * - Long-press Quick Actions sheet (Clean URL Copy, Paste & Go, Bookmark toggle, Hard Refresh)
  * - Swipe left/right gesture to switch adjacent tabs
  * - Subtle loading progress indicator
- * - Reader Mode button, Contextual Action (AI / Bookmark / None), Media Sniffer badge
+ * - Reader Mode button and contextual action (AI / Bookmark / None)
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,8 +90,6 @@ fun AddressPill(
     isIncognito: Boolean = false,
     isLoading: Boolean = false,
     onAddressClick: () -> Unit,
-    onAiResearchClick: () -> Unit = {},
-    onMediaClick: () -> Unit = {},
     onSwipeNextTab: () -> Unit = {},
     onSwipePrevTab: () -> Unit = {},
     // Swipe up on the bar opens the tab switcher.
@@ -116,15 +111,7 @@ fun AddressPill(
 
     var showQuickActionsMenu by remember { mutableStateOf(false) }
 
-    // Media sniffer button pref & stream availability
-    val isMediaButtonPrefEnabled = settings.mediaButton
-    val hasPlayableMedia by PetalMediaSniffer.interceptor.hasPlayableMedia.collectAsStateWithLifecycle()
-    val nativeResources by PetalNativeSnifferEngine.currentTabResources.collectAsStateWithLifecycle()
-    val capturedMedia by com.petal.browser.media.sniffer.PetalMediaCaptureStore.currentTabMedia.collectAsStateWithLifecycle()
-
-    val totalMediaCount = maxOf(capturedMedia.size, nativeResources.size + (if (hasPlayableMedia) 1 else 0))
     val isBlankOrSearch = url.isEmpty() || url == "about:blank" || url.startsWith("file:///android_asset/")
-    val showMediaButton = isMediaButtonPrefEnabled && (totalMediaCount > 0 || hasPlayableMedia || com.petal.browser.media.ytdlp.YtDlpSites.isLikelySupported(url)) && !isBlankOrSearch
 
     val urlParts = remember(url) { if (isBlankOrSearch) null else UrlDisplay.parse(url) }
     val isHttps = urlParts?.isHttps == true
@@ -195,7 +182,6 @@ fun AddressPill(
         Column(modifier = Modifier.fillMaxWidth()) {
             val translateController = rememberTranslateChipController()
             val extensionActions = rememberExtensionChipActions(url)
-            val isProperSite = remember(url) { PetalAiResearchEngine.isProperWebSite(url) }
             val isBookmarked by rememberIsBookmarked(url)
             val bookmarkScope = rememberCoroutineScope()
             var showPillOverflowMenu by remember { mutableStateOf(false) }
@@ -219,67 +205,51 @@ fun AddressPill(
                 val minUrlWidth = minOf(120.dp, (maxWidth - leftFixedWidth).coerceAtLeast(48.dp))
                 val chipBudget = (maxWidth - leftFixedWidth - minUrlWidth).coerceAtLeast(0.dp)
 
-                // Classic right-side action is exclusively for Classic split mode; Merge Bar configures AI/Bookmark directly.
-                val showRightAction = !inMergedBar && !isBlankOrSearch && when (addressBarAction.uppercase()) {
-                    "AI" -> isProperSite
-                    "BOOKMARK" -> true
-                    else -> false
-                }
-
-                val aiLabel = stringResource(R.string.bar_petal_ai)
+                val showRightAction = !inMergedBar && !isBlankOrSearch &&
+                    addressBarAction.equals("BOOKMARK", true)
                 val bookmarkLabel = if (isBookmarked) stringResource(R.string.ui_remove_from_bookmarks) else stringResource(R.string.ui_bookmark_this_page)
                 val readerLabel = stringResource(R.string.bar_reader_view)
-                val mediaLabel = stringResource(R.string.bar_media_found, totalMediaCount)
 
                 // Priority order (highest first; lowest priority dropped first into More chip):
-                // 1. Contextual AI/Bookmark  2. Reader  3. Media  4. Translate  5. Extension chips
+                // 1. Bookmark  2. Reader  3. Translate  4. Extension chips
                 val pillItems = buildList<PillChipEntry> {
                     if (showRightAction) {
-                        val isAi = addressBarAction.equals("AI", true)
                         add(
                             PillChipEntry(
                                 id = "right_action",
-                                label = if (isAi) aiLabel else bookmarkLabel,
-                                icon = if (isAi) Icons.Rounded.AutoAwesome else if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                label = bookmarkLabel,
+                                icon = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
                                 onClick = {
-                                    if (isAi) {
-                                        onAiResearchClick()
-                                    } else {
-                                        bookmarkScope.launch {
-                                            val was = isBookmarked
-                                            val now = BookmarkChanges.toggle(context, url, title, was)
-                                            if (now != null) {
-                                                PetalToast.show(
-                                                    context,
-                                                    context.getString(if (now) R.string.ui_saved_to_bookmarks else R.string.ui_bookmark_removed)
-                                                )
-                                            }
+                                    bookmarkScope.launch {
+                                        val was = isBookmarked
+                                        val now = BookmarkChanges.toggle(context, url, title, was)
+                                        if (now != null) {
+                                            PetalToast.show(
+                                                context,
+                                                context.getString(if (now) R.string.ui_saved_to_bookmarks else R.string.ui_bookmark_removed)
+                                            )
                                         }
                                     }
                                 },
                                 renderVisual = { slotW ->
                                     IconButton(
                                         onClick = {
-                                            if (isAi) {
-                                                onAiResearchClick()
-                                            } else {
-                                                bookmarkScope.launch {
-                                                    val was = isBookmarked
-                                                    val now = BookmarkChanges.toggle(context, url, title, was)
-                                                    if (now != null) {
-                                                        PetalToast.show(
-                                                            context,
-                                                            context.getString(if (now) R.string.ui_saved_to_bookmarks else R.string.ui_bookmark_removed)
-                                                        )
-                                                    }
+                                            bookmarkScope.launch {
+                                                val was = isBookmarked
+                                                val now = BookmarkChanges.toggle(context, url, title, was)
+                                                if (now != null) {
+                                                    PetalToast.show(
+                                                        context,
+                                                        context.getString(if (now) R.string.ui_saved_to_bookmarks else R.string.ui_bookmark_removed)
+                                                    )
                                                 }
                                             }
                                         },
                                         modifier = Modifier.width(slotW).heightIn(min = 48.dp)
                                     ) {
                                         Icon(
-                                            imageVector = if (isAi) Icons.Rounded.AutoAwesome else if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                            contentDescription = if (isAi) aiLabel else bookmarkLabel,
+                                            imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                            contentDescription = bookmarkLabel,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -306,53 +276,6 @@ fun AddressPill(
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(20.dp)
                                         )
-                                    }
-                                }
-                            )
-                        )
-                    }
-                    if (showMediaButton) {
-                        val hasVideo = capturedMedia.any { it.kind == com.petal.browser.media.sniffer.capture.MediaKind.VIDEO } || hasPlayableMedia
-                        val hasAudio = capturedMedia.any { it.kind == com.petal.browser.media.sniffer.capture.MediaKind.AUDIO }
-                        val mediaIcon = when {
-                            hasVideo -> Icons.Rounded.VideoLibrary
-                            hasAudio -> Icons.Rounded.Audiotrack
-                            else -> Icons.Rounded.TravelExplore
-                        }
-                        add(
-                            PillChipEntry(
-                                id = "media",
-                                label = mediaLabel,
-                                icon = mediaIcon,
-                                onClick = onMediaClick,
-                                renderVisual = { _ ->
-                                    Surface(
-                                        shape = ExpressiveButtonShape,
-                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                                        modifier = Modifier
-                                            .padding(end = 4.dp)
-                                            .minimumInteractiveComponentSize()
-                                            .clickable { onMediaClick() }
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.5.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(
-                                                imageVector = mediaIcon,
-                                                contentDescription = mediaLabel,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            if (totalMediaCount > 0) {
-                                                Spacer(Modifier.width(3.5.dp))
-                                                Text(
-                                                    text = if (totalMediaCount > 99) "99+" else totalMediaCount.toString(),
-                                                    style = PetalText.badge,
-                                                    color = MaterialTheme.colorScheme.primary
-                                                )
-                                            }
-                                        }
                                     }
                                 }
                             )
@@ -736,20 +659,6 @@ fun AddressPill(
                             if (act != null) {
                                 PetalPrivacyShieldSheet.show(act, url) {}
                             }
-                        }
-                    )
-                )
-
-                actions.add(
-                    QuickActionItem(
-                        icon = Icons.Rounded.AutoAwesome,
-                        title = context.getString(R.string.bar_ai_assist),
-                        subtitle = context.getString(R.string.bar_ai_assist_desc),
-                        iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                        onClick = {
-                            showQuickActionsMenu = false
-                            onAiResearchClick()
                         }
                     )
                 )

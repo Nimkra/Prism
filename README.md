@@ -43,6 +43,9 @@ Prism is a heavily customized derivative of [Petal Browser](https://github.com/s
   - Sort/settings/top tab controls removed.
 - Removed startup launch splash/overlay behavior and launch ripple from the normal app-start path.
 - Changed splash themes/icons toward a static/no-animation launcher presentation.
+- Removed optional scanner/Lens/QR, AI chat/research, offline game, torrent/external-download handoff, PDF text-editing, developer/storage panels, and home-screen widget features.
+- Removed the in-app wallpaper pickers and widget-specific accessibility/live-wallpaper services.
+- Kept GeckoView browsing, regular PDF viewing/annotation/printing, PWA support, and Reader View.
 
 ## Search and browsing behavior
 
@@ -70,6 +73,8 @@ The development fork includes a strict/default-hardened privacy configuration:
 - HTTPS-only enabled in strict-profile defaults.
 - RFP/resist-fingerprinting preferences and hardware/sensor API restrictions.
 - Tracking/cryptomining protections.
+- Removed page-wide media stream sniffing and the bundled yt-dlp/Python/FFmpeg extraction engine.
+- External download managers no longer receive browser session cookies; in-app downloads still use GeckoView's own download pipeline.
 - Live remote search suggestions disabled.
 - WebGL disabled in strict/reset defaults.
 - DRM and login autofill disabled in recommended/reset defaults.
@@ -108,7 +113,7 @@ Camera/lens, voice search, geolocation and all-files workflows may be unavailabl
 
 - The in-app first-run/setup overlay was removed from the root app composition.
 - Setup-related code remains in the repository but is no longer mounted on normal startup.
-- Any one-time setup/preferences previously set by that overlay may not run.
+- Setup screens and related source files have been removed; existing user preferences remain unchanged.
 
 ## Engine
 
@@ -123,7 +128,7 @@ Camera/lens, voice search, geolocation and all-files workflows may be unavailabl
 - Added staged tab-close/fade work intended to reduce the tab return glitch.
 - Gated/removed some startup-heavy work:
   - Liquid-glass cold-start wallpaper rebake removed.
-  - Fold/AppleDuo startup gated by large-screen/foldable use.
+  - Apple Duo fold effects and their sensor/shader setup removed.
   - Remote search suggestions disabled.
 - Startup splash/overlay animation removed or disabled in normal app-start code.
 - Full runtime performance and animation verification is still needed.
@@ -137,6 +142,8 @@ Camera/lens, voice search, geolocation and all-files workflows may be unavailabl
 - Privacy settings may depend on GeckoView preference support and profile/user.js application.
 - Tab, splash and icon behavior should be verified from a clean install on the target phone.
 - No complete bug sweep or independent privacy/security audit was completed.
+- Removing the media scanner also removes its extension-driven reader/PWA prompts; normal website media playback remains in GeckoView.
+- Startup database compaction and temporary-file sweeps no longer run on every launch; this is intended to reduce launch-time storage contention, but needs on-device timing and memory verification.
 
 ## Building
 

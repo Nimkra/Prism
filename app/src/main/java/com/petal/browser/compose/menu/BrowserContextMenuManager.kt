@@ -10,12 +10,9 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.petal.browser.activity.MainActivity
-import com.petal.browser.compose.ai.ResearchMode
-import com.petal.browser.compose.mlkit.PetalImageScannerBridge
 import com.petal.browser.database.HistoryBookmarkRepository
 import com.petal.browser.database.Record
 import com.petal.browser.download.DownloadFileNameResolver
-import com.petal.browser.ui.components.PetalAiResearchBridge
 import com.petal.browser.unit.PetalAndroidUtils
 import com.petal.browser.unit.PetalBrowserUtils
 import com.petal.browser.unit.ImageActionHelper
@@ -200,28 +197,6 @@ object BrowserContextMenuManager {
                     }
                 }
 
-                override fun onAnalyzeWithPetalAi() {
-                    if (imageURL.isNotBlank()) {
-                        PetalAiResearchBridge.showAiResearchSheet(
-                            activity = activity,
-                            pageTitle = "Image Analysis",
-                            pageUrl = imageURL,
-                            pageContent = "Please analyze this image and explain what it depicts, key details, and context: $imageURL",
-                            initialMode = ResearchMode.DEEP_RESEARCH,
-                            autoStart = true
-                        )
-                    } else {
-                        PetalToast.show(activity, "No valid image URL found")
-                    }
-                }
-
-                override fun onScanImage() {
-                    if (imageURL.isNotBlank()) {
-                        PetalImageScannerBridge.show(activity, imageURL)
-                    } else {
-                        PetalToast.show(activity, "No valid image URL found")
-                    }
-                }
 
                 override fun onShareImage() {
                     if (imageURL.isNotBlank()) {
@@ -400,11 +375,6 @@ object BrowserContextMenuManager {
                     activity.shareLink(displayTitle, urlResult)
                 }
 
-                override fun onScanImage() {
-                    if (urlResult.isNotBlank()) {
-                        PetalImageScannerBridge.show(activity, urlResult)
-                    }
-                }
 
                 override fun onSendEmail(mailto: String) {
                     try {
@@ -632,21 +602,6 @@ object BrowserContextMenuManager {
                     PetalToast.show(activity, "Search opened in background tab")
                 }
 
-                override fun onResearchWithPetalAi(text: String) {
-                    activity.viewModel.openAiSheet(query = "", selectedQuote = text)
-                }
-
-                override fun onTranslateText(text: String) {
-                    PetalAiResearchBridge.showAiResearchSheet(
-                        activity = activity,
-                        pageTitle = "Translate Text",
-                        pageUrl = "",
-                        pageContent = "Please translate the following text to English:\n\n$text",
-                        initialMode = ResearchMode.CUSTOM,
-                        autoStart = true
-                    )
-                }
-
                 override fun onCopySelectedText(text: String) {
                     PetalAndroidUtils.copy(activity, text)
                     PetalToast.show(activity, "Text copied")
@@ -754,20 +709,6 @@ object BrowserContextMenuManager {
                     activity.addAlbum("Source: " + PetalAndroidUtils.domain(pageUrl), sourceUrl, true)
                 }
 
-                override fun onAiSummarizePage() {
-                    try {
-                        PetalAiResearchBridge.showAiResearchSheet(
-                            activity = activity,
-                            pageTitle = title,
-                            pageUrl = pageUrl,
-                            pageContent = "Summarize this web page and extract key takeaways:\n\nTitle: $title\nURL: $pageUrl",
-                            initialMode = ResearchMode.SUMMARY,
-                            autoStart = true
-                        )
-                    } catch (e: Exception) {
-                        PetalToast.show(activity, "Prism AI summary unavailable")
-                    }
-                }
 
                 override fun onSavePageAs() {
                     try {
@@ -799,33 +740,6 @@ object BrowserContextMenuManager {
                     }
                 }
 
-                override fun onInspectPage() {
-                    try {
-                        val tab = activity.currentAlbumController as? com.petal.browser.browser.PetalTabViewController
-                            ?: activity.getOrCreateTabViewController()
-                        val composeView = androidx.compose.ui.platform.ComposeView(activity).apply {
-                            setViewTreeLifecycleOwner(activity)
-                            setViewTreeViewModelStoreOwner(activity)
-                            setViewTreeSavedStateRegistryOwner(activity)
-                            setContent {
-                                com.petal.browser.ui.theme.PetalExpressiveTheme {
-                                    com.petal.browser.tools.PetalDevConsoleSheet(
-                                        onExecuteScript = { script, callback ->
-                                            tab?.evaluateJavascript(script, callback)
-                                                ?: callback("Error: Web session not active")
-                                        },
-                                        onDismissRequest = {
-                                            (parent as? android.view.ViewGroup)?.removeView(this)
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                        activity.presentComposeScreen(composeView)
-                    } catch (e: Exception) {
-                        PetalToast.show(activity, "DevTools unavailable")
-                    }
-                }
             }
         )
     }
@@ -1006,28 +920,6 @@ object BrowserContextMenuManager {
                     }
                 }
 
-                override fun onAnalyzeWithPetalAi() {
-                    if (imageUrl.isNotBlank()) {
-                        PetalAiResearchBridge.showAiResearchSheet(
-                            activity = activity,
-                            pageTitle = "Image Analysis",
-                            pageUrl = imageUrl,
-                            pageContent = "Please analyze this image and explain what it depicts, key details, and context: $imageUrl",
-                            initialMode = ResearchMode.DEEP_RESEARCH,
-                            autoStart = true
-                        )
-                    } else {
-                        PetalToast.show(activity, "No valid image URL found")
-                    }
-                }
-
-                override fun onScanImage() {
-                    if (imageUrl.isNotBlank()) {
-                        PetalImageScannerBridge.show(activity, imageUrl)
-                    } else {
-                        PetalToast.show(activity, "No valid image URL found")
-                    }
-                }
             }
         )
     }

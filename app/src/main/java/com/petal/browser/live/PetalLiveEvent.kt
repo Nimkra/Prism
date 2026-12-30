@@ -60,7 +60,6 @@ enum class LiveEventKind(
 
     // Downloads (extra to the existing progress card)
     DOWNLOAD_FAILED(LiveEventCategory.DOWNLOADS, LiveEventPriority.URGENT, 10_000L, 0xFFFF5252),
-    TORRENT_PROGRESS(LiveEventCategory.DOWNLOADS, LiveEventPriority.PROGRESS, 0L),
     SOCIAL_DOWNLOAD(LiveEventCategory.DOWNLOADS, LiveEventPriority.PROGRESS, 0L),
 
     // Tabs

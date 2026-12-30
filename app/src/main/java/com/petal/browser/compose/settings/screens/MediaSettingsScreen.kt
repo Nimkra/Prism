@@ -1,7 +1,6 @@
 /*
  * MediaSettingsScreen.kt
- * Material 3 Expressive Media & Sniffer Settings Screen for Prism Browser.
- * Implements MEDIA ENGINE management suite.
+ * Material 3 Expressive playback settings screen for Prism Browser.
  *
  * Copyright (c) 2026 Prism Browser
  */
@@ -55,10 +54,6 @@ fun MediaSettingsScreen(
     var nativeVideoPlayer by remember { mutableStateOf(sp.getBoolean("sp_native_video_player", false)) }
     var backgroundPlay by remember { mutableStateOf(sp.getBoolean("sp_background_play", false)) }
     var autoPip by remember { mutableStateOf(sp.getBoolean("sp_auto_pip", true)) }
-    var detectBackground by remember { mutableStateOf(sp.getBoolean("sp_media_detect_background", true)) }
-    var showMediaButton by remember { mutableStateOf(sp.getBoolean("sp_media_button_address_bar", true)) }
-    var autoOpenPanel by remember { mutableStateOf(sp.getBoolean("sp_media_auto_open_panel", false)) }
-    var validateStreams by remember { mutableStateOf(sp.getBoolean("sp_media_validate_streams", true)) }
     var playerStyle by remember { mutableStateOf(sp.getString("sp_native_player_style", "LIQUID_GLASS") ?: "LIQUID_GLASS") }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -70,7 +65,7 @@ fun MediaSettingsScreen(
                     modifier = headerModifier,
                     backdrop = headerBackdrop,
                     title = "Media & Playback",
-                    subtitle = "Video player, media sniffer & picture-in-picture",
+                    subtitle = "Video player and picture-in-picture",
                     onBack = onNavigateBack
                 )
             }
@@ -93,10 +88,6 @@ fun MediaSettingsScreen(
                     cardId = "media_engine",
                     highlightIds = listOf(
                         "media_native_player",
-                        "media_detect_background",
-                        "media_button_address_bar",
-                        "media_auto_open_panel",
-                        "media_validate_streams",
                         "media_background_play",
                         "media_auto_pip"
                     ),
@@ -128,62 +119,6 @@ fun MediaSettingsScreen(
                             val newStyle = if (checked) "LIQUID_GLASS" else "EXPRESSIVE"
                             playerStyle = newStyle
                             sp.edit().putString("sp_native_player_style", newStyle).apply()
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
-                        }
-                    )
-
-                    // Media Sniffer / Fetcher
-                    PetalSettingsToggleRow(
-                        position = PetalGroupPosition.MIDDLE,
-                        title = stringResource(R.string.ui_detect_media_in_background),
-                        subtitle = stringResource(R.string.ui_continuously_sniff_video_audio_streams),
-                        icon = Icons.Rounded.Sensors,
-                        checked = detectBackground,
-                        onCheckedChange = { checked ->
-                            detectBackground = checked
-                            sp.edit().putBoolean("sp_media_detect_background", checked).apply()
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
-                        }
-                    )
-
-                    // Show Media Button in address bar
-                    PetalSettingsToggleRow(
-                        position = PetalGroupPosition.MIDDLE,
-                        title = stringResource(R.string.ui_show_media_button),
-                        subtitle = stringResource(R.string.ui_display_quick_access_media_sniffer),
-                        icon = Icons.Rounded.SmartDisplay,
-                        checked = showMediaButton,
-                        onCheckedChange = { checked ->
-                            showMediaButton = checked
-                            sp.edit().putBoolean("sp_media_button_address_bar", checked).apply()
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
-                        }
-                    )
-
-                    // Automatically open media panel
-                    PetalSettingsToggleRow(
-                        position = PetalGroupPosition.MIDDLE,
-                        title = stringResource(R.string.ui_automatically_open_media_panel),
-                        subtitle = stringResource(R.string.ui_pop_up_the_media_fetcher),
-                        icon = Icons.Rounded.OpenInNew,
-                        checked = autoOpenPanel,
-                        onCheckedChange = { checked ->
-                            autoOpenPanel = checked
-                            sp.edit().putBoolean("sp_media_auto_open_panel", checked).apply()
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
-                        }
-                    )
-
-                    // Validate media before showing
-                    PetalSettingsToggleRow(
-                        position = PetalGroupPosition.MIDDLE,
-                        title = stringResource(R.string.ui_validate_media_before_showing),
-                        subtitle = stringResource(R.string.ui_perform_lightweight_head_check_on),
-                        icon = Icons.Rounded.Verified,
-                        checked = validateStreams,
-                        onCheckedChange = { checked ->
-                            validateStreams = checked
-                            sp.edit().putBoolean("sp_media_validate_streams", checked).apply()
                             com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                         }
                     )

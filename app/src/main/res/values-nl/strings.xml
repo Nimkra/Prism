@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">Let op de inhoud</string>
     <string name="ui_enter_text_to_add_to">Voer tekst in om toe te voegen aan document…</string>
     <string name="ui_add_note">Notitie toevoegen</string>
-    <string name="ui_edit_text">Tekst bewerken</string>
-    <string name="ui_line_text">Lijntekst</string>
-    <string name="ui_close_text_editing">Sluit tekstbewerking</string>
-    <string name="ui_edit_document_text">Documenttekst bewerken</string>
-    <string name="ui_undo_last_text_edit">Laatste tekstbewerking ongedaan maken</string>
     <string name="ui_page_of">Pagina %1$s van %2$s</string>
     <string name="ui_find_text">Zoek tekst</string>
     <string name="ui_edit_annotate">Bewerken en annoteren</string>
