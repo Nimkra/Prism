@@ -1,4 +1,4 @@
-# Prism Browser — modifications from the upstream Petal Browser
+# Prism Browser, modifications from the upstream Petal Browser
 
 Prism is a heavily customized derivative of [Petal Browser](https://github.com/shreyagarwal72/petal), an Android browser built on Firefox GeckoView and Jetpack Compose. It preserves the upstream browser engine and most core browsing features, but this fork has a different brand, privacy defaults, permission set, and simplified UI.
 
@@ -7,7 +7,7 @@ Prism is a heavily customized derivative of [Petal Browser](https://github.com/s
 ## Branding
 
 - Visible app name changed from **Petal** to **Prism**.
-- Launcher artwork replaced with the supplied Prism image.
+- Launcher artwork replaced with the new Prism image.
 - Default and alternate launcher aliases/resources were updated toward the Prism icon.
 - Several visible resource strings and comments were renamed.
 - Internal package names, classes, resources, assets and extensions that still contain `Petal` are legacy identifiers and may not match the visible brand.
