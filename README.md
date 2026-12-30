@@ -1,5 +1,19 @@
 # Prism Browser, modifications from the upstream Petal Browser
-
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="./assets/banner-dark.png"
+  >
+  <source
+    media="(prefers-color-scheme: light)"
+    srcset="./assets/banner-light.png"
+  >
+  <img
+    src="./assets/banner-light.png"
+    alt="Prism Browser"
+    width="100%"
+  >
+</picture>
 Prism is a heavily customized derivative of [Petal Browser](https://github.com/shreyagarwal72/petal), an Android browser built on Firefox GeckoView and Jetpack Compose. It preserves the upstream browser engine and most core browsing features, but this fork has a different brand, privacy defaults, permission set, and simplified UI.
 
 > Status: this is a development build/experimental fork. Several screens and features were removed or disabled, and runtime behavior should be verified on a clean install.
