@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">Märkige sisu</string>
     <string name="ui_enter_text_to_add_to">Sisestage dokumendile lisamiseks tekst…</string>
     <string name="ui_add_note">Lisa märkus</string>
-    <string name="ui_edit_text">Redigeeri teksti</string>
-    <string name="ui_line_text">Rea tekst</string>
-    <string name="ui_close_text_editing">Sule teksti redigeerimine</string>
-    <string name="ui_edit_document_text">Redigeeri dokumendi teksti</string>
-    <string name="ui_undo_last_text_edit">Võta tagasi viimane tekstimuudatus</string>
     <string name="ui_page_of">Lehekülg %1$s/%2$s</string>
     <string name="ui_find_text">Otsige teksti</string>
     <string name="ui_edit_annotate">Redigeerimine ja märkuste tegemine</string>

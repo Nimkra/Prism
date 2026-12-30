@@ -68,7 +68,6 @@ private class MergedBarCallbacks(
     val onBookmarkClick: () -> Unit,
     val onHistoryClick: () -> Unit,
     val onBookmarksManagerClick: () -> Unit,
-    val onAiResearchClick: () -> Unit,
     val onReaderClick: () -> Unit,
     val onHardRefresh: () -> Unit,
     val onCustomizeClick: () -> Unit
@@ -102,8 +101,6 @@ fun PetalMergedBar(
     onBookmarkClick: () -> Unit = {},
     onHistoryClick: () -> Unit = {},
     onBookmarksManagerClick: () -> Unit = onBookmarkClick,
-    onAiResearchClick: () -> Unit = {},
-    onMediaClick: () -> Unit = {},
     onSwipeNextTab: () -> Unit = {},
     onSwipePrevTab: () -> Unit = {},
     onSwipeUp: () -> Unit = {},
@@ -149,7 +146,6 @@ fun PetalMergedBar(
     val currentBookmark by rememberUpdatedState(onBookmarkClick)
     val currentHistory by rememberUpdatedState(onHistoryClick)
     val currentBookmarksManager by rememberUpdatedState(onBookmarksManagerClick)
-    val currentAiResearch by rememberUpdatedState(onAiResearchClick)
     val currentReader by rememberUpdatedState(onReaderClick)
     val currentHardRefresh by rememberUpdatedState(onHardRefresh)
     val currentCustomize by rememberUpdatedState(onCustomizeClick)
@@ -170,7 +166,6 @@ fun PetalMergedBar(
             onBookmarkClick = { currentBookmark() },
             onHistoryClick = { currentHistory() },
             onBookmarksManagerClick = { currentBookmarksManager() },
-            onAiResearchClick = { currentAiResearch() },
             onReaderClick = { currentReader() },
             onHardRefresh = { currentHardRefresh() },
             onCustomizeClick = { currentCustomize() }
@@ -301,8 +296,6 @@ fun PetalMergedBar(
                             isIncognito = isIncognito,
                             isLoading = isLoading,
                             onAddressClick = onAddressClick,
-                            onAiResearchClick = onAiResearchClick,
-                            onMediaClick = onMediaClick,
                             onSwipeNextTab = onSwipeNextTab,
                             onSwipePrevTab = onSwipePrevTab,
                             onSwipeUp = onSwipeUp,
@@ -438,8 +431,6 @@ fun PetalMergedBar(
                                 isIncognito = isIncognito,
                                 isLoading = isLoading,
                                 onAddressClick = onAddressClick,
-                                onAiResearchClick = onAiResearchClick,
-                                onMediaClick = onMediaClick,
                                 onSwipeNextTab = onSwipeNextTab,
                                 onSwipePrevTab = onSwipePrevTab,
                                 onSwipeUp = onSwipeUp,
@@ -630,7 +621,6 @@ private fun dispatchBarAction(
         BarAction.RELOAD -> if (isLoading) callbacks.onStopClick() else callbacks.onReloadClick()
         BarAction.SHARE -> callbacks.onShareClick()
         BarAction.BOOKMARK -> callbacks.onBookmarkClick()
-        BarAction.AI_RESEARCH, BarAction.AI -> callbacks.onAiResearchClick()
         BarAction.READER -> callbacks.onReaderClick()
         BarAction.DOWNLOADS -> callbacks.onDownloadsClick()
         BarAction.FIND_IN_PAGE -> callbacks.onFindInPageClick()

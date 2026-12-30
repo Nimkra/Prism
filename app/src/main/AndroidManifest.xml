@@ -50,18 +50,6 @@
         </intent>
         <package android:name="com.google.android.googlequicksearchbox" />
         <package android:name="com.google.android.apps.photos" />
-        <package android:name="idm.internet.download.manager" />
-        <package android:name="idm.internet.download.manager.adm.lite" />
-        <package android:name="idm.internet.download.manager.plus" />
-        <!-- Advanced Download Manager (ADM) -->
-        <package android:name="com.dv.adm" />
-        <package android:name="com.dv.adm.pay" />
-        <!-- AB Download Manager -->
-        <package android:name="com.abdownloadmanager" />
-        <package android:name="com.ab.abdownloadmanager" />
-        <!-- Navi Download Manager -->
-        <package android:name="com.arun.navi" />
-        <package android:name="com.arun.navi.pro" />
         <intent>
             <action android:name="android.intent.action.SEND" />
             <data android:mimeType="image/*" />
@@ -215,13 +203,14 @@
             android:resizeableActivity="true"
             android:launchMode="singleTask">
 
-            <!-- Launcher-Eintrag -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <!-- No LAUNCHER category here: the home-screen entry is provided by exactly one of the
-                     com.petal.browser.appicon.* activity-aliases below (see PetalAppIcons). -->
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
 
             <!-- Standard Web Navigation (HTTP/HTTPS/PETAL) -->
             <intent-filter android:priority="999" android:order="1">
@@ -333,155 +322,6 @@
             android:name="com.petal.browser.activity.BrowserActivity"
             android:targetActivity="com.petal.browser.activity.MainActivity"
             android:exported="true" />
-
-        <!--
-          Selectable app icons (Settings > App Icon). Exactly one alias is enabled at a time; it owns the
-          LAUNCHER entry. Bloom is the default. PetalAppIcons switches them with PackageManager.
-        -->
-        <activity-alias
-            android:name="com.petal.browser.appicon.Bloom"
-            android:targetActivity="com.petal.browser.activity.MainActivity"
-            android:enabled="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/ic_launcher_round"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name="com.petal.browser.appicon.Swirl"
-            android:targetActivity="com.petal.browser.activity.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_swirl"
-            android:roundIcon="@mipmap/ic_launcher_swirl_round"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name="com.petal.browser.appicon.Tabs"
-            android:targetActivity="com.petal.browser.activity.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_tabs"
-            android:roundIcon="@mipmap/ic_launcher_tabs_round"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name="com.petal.browser.appicon.P"
-            android:targetActivity="com.petal.browser.activity.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_p"
-            android:roundIcon="@mipmap/ic_launcher_p_round"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name="com.petal.browser.appicon.Lens"
-            android:targetActivity="com.petal.browser.activity.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_lens"
-            android:roundIcon="@mipmap/ic_launcher_lens_round"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name="com.petal.browser.appicon.Shield"
-            android:targetActivity="com.petal.browser.activity.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_shield"
-            android:roundIcon="@mipmap/ic_launcher_shield_round"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name="com.petal.browser.appicon.Globe"
-            android:targetActivity="com.petal.browser.activity.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_globe"
-            android:roundIcon="@mipmap/ic_launcher_globe_round"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name="com.petal.browser.appicon.Pointer"
-            android:targetActivity="com.petal.browser.activity.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_pointer"
-            android:roundIcon="@mipmap/ic_launcher_pointer_round"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name="com.petal.browser.appicon.Window"
-            android:targetActivity="com.petal.browser.activity.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_window"
-            android:roundIcon="@mipmap/ic_launcher_window_round"
-            android:label="@string/app_name">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
 
         <!--
           Standalone Dedicated Viewers & Players:
@@ -697,129 +537,6 @@
             android:name="com.petal.browser.engine.gecko.WebNotificationActionReceiver"
             android:exported="false" />
 
-
-
-        <!-- Widget configure + customization screen (add-time and "Reconfigure"; also opened from app settings). -->
-        <activity
-            android:name="com.petal.browser.widget.glance.PetalWidgetSettingsActivity"
-            android:label="@string/pw_settings_label"
-            android:theme="@style/AppTheme"
-            android:configChanges="orientation|uiMode|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
-            android:windowSoftInputMode="adjustResize"
-            android:excludeFromRecents="true"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
-            </intent-filter>
-        </activity>
-
-
-
-        <receiver
-            android:name="com.petal.browser.widget.glance.PetalWallpaperChangedReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.WALLPAPER_CHANGED" />
-            </intent-filter>
-        </receiver>
-
-        <receiver
-            android:name="com.petal.browser.widget.glance.PetalSearchPetal1WidgetReceiver"
-            android:label="@string/widget_search_petal1_name"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/petal_search_petal1_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name="com.petal.browser.widget.glance.PetalSearchPetal2WidgetReceiver"
-            android:label="@string/widget_search_petal2_name"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/petal_search_petal2_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name="com.petal.browser.widget.glance.PetalSearchPetal3WidgetReceiver"
-            android:label="@string/widget_search_petal3_name"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/petal_search_petal3_widget_info" />
-        </receiver>
-
-        <!-- Dedicated Liquid Glass Widgets -->
-        <receiver
-            android:name="com.petal.browser.widget.liquidglass.PetalLiquidGlassSearchWidgetReceiver"
-            android:label="@string/widget_liquid_glass_search_name"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/petal_liquid_glass_search_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name="com.petal.browser.widget.liquidglass.PetalLiquidGlassPillWidgetReceiver"
-            android:label="@string/widget_liquid_glass_pill_name"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/petal_liquid_glass_pill_widget_info" />
-        </receiver>
-
-        <activity
-            android:name="com.petal.browser.widget.liquidglass.PetalLiquidGlassSettingsActivity"
-            android:label="@string/widget_liquid_glass_settings_title"
-            android:theme="@style/AppTheme"
-            android:excludeFromRecents="true"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
-            </intent-filter>
-        </activity>
-
-        <service
-            android:name="com.petal.browser.widget.liquidglass.PetalGlassAccessibilityService"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/petal_glass_accessibility_service_config" />
-        </service>
-
-        <service
-            android:name="com.petal.browser.widget.liquidglass.PetalGlassWallpaperService"
-            android:label="@string/petal_glass_wallpaper_label"
-            android:permission="android.permission.BIND_WALLPAPER"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.wallpaper.WallpaperService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.service.wallpaper"
-                android:resource="@xml/petal_glass_wallpaper_config" />
-        </service>
-
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -830,7 +547,6 @@
                 android:resource="@xml/provider_paths" />
         </provider>
 
-        <activity android:name="com.petal.browser.lens.PetalScannerActivity" android:exported="false" android:screenOrientation="portrait" />
         <!-- Quick Settings Tiles & Preferences Alias -->
         <activity-alias
             android:name="com.petal.browser.tiles.PetalTilePreferencesAlias"
@@ -840,20 +556,6 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>
         </activity-alias>
-
-        <service
-            android:name="com.petal.browser.lens.PetalScannerTileService"
-            android:label="@string/quick_tile_scanner_label"
-            android:icon="@drawable/ic_tile_scanner"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.service.quicksettings.ACTIVE_TILE"
-                android:value="true" />
-        </service>
 
         <service
             android:name="com.petal.browser.tiles.PetalNewTabTileService"
@@ -898,34 +600,6 @@
         </service>
 
         <service
-            android:name="com.petal.browser.tiles.PetalLensTileService"
-            android:label="@string/quick_tile_lens_label"
-            android:icon="@drawable/ic_tile_lens"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.service.quicksettings.ACTIVE_TILE"
-                android:value="true" />
-        </service>
-
-        <service
-            android:name="com.petal.browser.tiles.PetalSnapCameraTileService"
-            android:label="@string/quick_tile_snap_camera_label"
-            android:icon="@drawable/ic_tile_camera"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.service.quicksettings.ACTIVE_TILE"
-                android:value="true" />
-        </service>
-
-        <service
             android:name="com.petal.browser.tiles.PetalSearchTileService"
             android:label="@string/quick_tile_search_label"
             android:icon="@drawable/ic_tile_search"
@@ -957,20 +631,6 @@
             android:name="com.petal.browser.tiles.PetalBookmarksTileService"
             android:label="@string/quick_tile_bookmarks_label"
             android:icon="@drawable/ic_tile_bookmarks"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.service.quicksettings.ACTIVE_TILE"
-                android:value="true" />
-        </service>
-
-        <service
-            android:name="com.petal.browser.tiles.PetalAiSearchTileService"
-            android:label="@string/quick_tile_ai_search_label"
-            android:icon="@drawable/ic_tile_ai"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
             android:exported="true">
             <intent-filter>

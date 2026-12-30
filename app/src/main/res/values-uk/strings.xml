@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">Зміст ноти</string>
     <string name="ui_enter_text_to_add_to">Введіть текст, щоб додати до документа…</string>
     <string name="ui_add_note">Додати примітку</string>
-    <string name="ui_edit_text">Редагувати текст</string>
-    <string name="ui_line_text">Рядковий текст</string>
-    <string name="ui_close_text_editing">Закрити редагування тексту</string>
-    <string name="ui_edit_document_text">Редагувати текст документа</string>
-    <string name="ui_undo_last_text_edit">Скасувати останнє редагування тексту</string>
     <string name="ui_page_of">Сторінка %1$s з %2$s</string>
     <string name="ui_find_text">Знайди текст</string>
     <string name="ui_edit_annotate">Редагувати та додавати примітки</string>

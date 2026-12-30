@@ -2,13 +2,13 @@
  * PetalFetchDownloadBridge.kt
  * Single entry point and state bridge for Prism downloads.
  *
- * HTTP downloads (browser, media sniffer, in-app updater) run on Mozilla's official download
+ * HTTP downloads (browser, in-app updater) run on Mozilla's official download
  * pipeline (Android Components feature-downloads / AbstractFetchDownloadService over Gecko's
  * network stack, as in Firefox/Fenix). Their state lives in the BrowserStore and is mirrored here
  * into DownloadItem rows (with sampled speed/ETA) for the Compose UI. Mozilla's service owns their
  * notifications; PetalLiveAlertManager skips them via isMozillaOwned().
  *
- * Work that Mozilla's service cannot do (yt-dlp extraction, blob:/data: payloads written by Prism)
+ * Work that Mozilla's service cannot do (blob:/data: payloads written by Prism)
  * is tracked as "local rows" with the same DownloadItem model, tagged by [DownloadSource], so the
  * Downloads screen and the live notifications treat every source uniformly.
  */
@@ -98,7 +98,7 @@ object PetalFetchDownloadBridge {
 
     // Rows derived from Mozilla's BrowserStore, keyed by Mozilla's download id (UUID).
     private val downloadRepository = LinkedHashMap<String, DownloadItem>()
-    // Rows owned by Prism itself (yt-dlp, blob:/data:), keyed by their own task key.
+    // Rows owned by Prism itself (blob:/data:), keyed by their own task key.
     private val localRows = LinkedHashMap<String, DownloadItem>()
     private val localCancel = ConcurrentHashMap<String, () -> Unit>()
     private val localRetry = ConcurrentHashMap<String, () -> Unit>()
@@ -456,7 +456,7 @@ object PetalFetchDownloadBridge {
             url.contains("github-production-release-asset", ignoreCase = true)
         // Never set Cookie here: GeckoViewFetchClient uses Gecko's own cookie jar, and a stale cached
         // header would override the fresh cookie (403s). The `cookie` parameter is kept for call-site
-        // compatibility; only external managers and yt-dlp consume bridge cookies.
+        // compatibility; external managers do not receive browser cookies.
         var referrer = referrerUrl
         headers.forEach { (name, value) ->
             if (name.isBlank() || value.isBlank()) return@forEach
@@ -513,7 +513,7 @@ object PetalFetchDownloadBridge {
         )
     }
 
-    // Local rows (yt-dlp, blob:/data:)
+    // Local rows (blob:/data:)
 
     // Creates or updates a Prism-owned row. [key] is the caller's stable task key.
     @JvmStatic
@@ -598,7 +598,7 @@ object PetalFetchDownloadBridge {
     fun pause(context: Context, id: Long) {
         ensureInitialized(context)
         val item = findItem(id) ?: return
-        if (!item.source.isMozillaOwned) return // yt-dlp / page-data rows cannot be paused
+        if (!item.source.isMozillaOwned) return // app-owned page-data rows cannot be paused
         val appContext = context.applicationContext
         com.petal.browser.download.queue.DownloadQueueManager.clearAutoPaused(item.downloadId)
         if (com.petal.browser.download.PetalDownloadServiceState.isRunning(appContext)) {

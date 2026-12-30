@@ -72,15 +72,6 @@ fun PetalSiteInfoBottomSheet(
     val isInternalPage = currentUrl.startsWith("petal:") || currentUrl.startsWith("about:")
     val isPrivate = (currentTab?.content?.private == true) || (tabViewController?.isIncognito == true)
 
-    // Cookie Count for domain
-    var cookieCount by remember(currentUrl) {
-        mutableIntStateOf(
-            try {
-                com.petal.browser.download.PetalGeckoCookieBridge.getCookieCount(currentUrl)
-            } catch (e: Exception) { 0 }
-        )
-    }
-
     // Real Gecko site permission states backed by PetalSitePermissionsBridge
     val sp = remember { PreferenceManager.getDefaultSharedPreferences(context) }
 
@@ -497,12 +488,12 @@ fun PetalSiteInfoBottomSheet(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.ui_stored_cookies_cache),
+                            text = stringResource(R.string.ui_cookies_site_data),
                             style = PetalText.cardTitle
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = if (cookieCount > 0) "$cookieCount active cookies" else "No active cookies stored",
+                            text = "Cookie values are not read by Prism",
                             style = PetalText.cardBody
                         )
                     }
@@ -514,7 +505,6 @@ fun PetalSiteInfoBottomSheet(
                             onPrimaryClick = {
                                 try {
                                     com.petal.browser.unit.PetalCacheManager.clearSiteData(context, domain, includeCookies = true, includePermissions = false)
-                                    cookieCount = 0
                                     onResetSiteData()
                                 } catch (e: Exception) {
                                     e.printStackTrace()
@@ -542,7 +532,6 @@ fun PetalSiteInfoBottomSheet(
                                     siteResetExpanded = false
                                     try {
                                         com.petal.browser.unit.PetalCacheManager.clearSiteData(context, domain, includeCookies = true, includePermissions = false)
-                                        cookieCount = 0
                                     } catch (_: Exception) {}
                                 }
                             )

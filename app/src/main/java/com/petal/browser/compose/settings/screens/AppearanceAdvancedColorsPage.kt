@@ -143,7 +143,6 @@ fun AppearanceAdvancedColorsPage(
                                             if (index == 1) com.petal.browser.ui.theme.PetalCustomPalette.KEY_SECONDARY
                                             else com.petal.browser.ui.theme.PetalCustomPalette.KEY_TERTIARY, 0
                                         ).apply()
-                                        PetalSearchWidgetProvider.updateAllWidgets(context)
                                     }
                                 }) { Text("Reset") }
                             }

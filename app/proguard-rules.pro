@@ -1,6 +1,6 @@
 # Petal release shrinking (R8).
 #
-# Libraries with their own consumer rules (GeckoView, Gson, OkHttp, PDFBox, Hilt, AndroidX,
+# Libraries with their own consumer rules (GeckoView, Gson, OkHttp, Hilt, AndroidX,
 # Compose, Play services) need nothing here. What follows covers the code that is reached by
 # name at runtime: Gson models, JavaScript bridges, reflection into Mozilla Components and
 # GeckoView, and yt-dlp's JSON mapping.
@@ -54,12 +54,6 @@
     *** surfaceType;
 }
 
-# ---- PDFBox ---------------------------------------------------------------------------------
-# JPEG 2000 support is an optional dependency that is not bundled.
--dontwarn com.gemalto.jp2.**
-
-
-
 # Keep WorkManager components instantiated via reflection (WorkDatabase and workers used by Unity Ads)
 -keep class androidx.work.impl.WorkDatabase_Impl { *; }
 -keep class * extends androidx.work.ListenableWorker { <init>(android.content.Context, androidx.work.WorkerParameters); }
@@ -82,8 +76,4 @@
 
 
 
-# yt-dlp (youtubedl-android): reflection/Jackson-bound models and native bridge
--keep class com.yausername.youtubedl_android.** { *; }
--keep class com.yausername.ffmpeg.** { *; }
--keepclassmembers class com.yausername.youtubedl_android.mapper.** { *; }
 -dontwarn com.yausername.**

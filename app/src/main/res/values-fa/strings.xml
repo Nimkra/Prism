@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">مطالب را یادداشت کنید</string>
     <string name="ui_enter_text_to_add_to">متنی را برای افزودن به سند وارد کنید…</string>
     <string name="ui_add_note">اضافه کردن یادداشت</string>
-    <string name="ui_edit_text">ویرایش متن</string>
-    <string name="ui_line_text">متن خط</string>
-    <string name="ui_close_text_editing">ویرایش متن را ببندید</string>
-    <string name="ui_edit_document_text">ویرایش متن سند</string>
-    <string name="ui_undo_last_text_edit">لغو آخرین ویرایش متن</string>
     <string name="ui_page_of">صفحه %1$s از %2$s</string>
     <string name="ui_find_text">متن را پیدا کنید</string>
     <string name="ui_edit_annotate">ویرایش و حاشیه نویسی</string>

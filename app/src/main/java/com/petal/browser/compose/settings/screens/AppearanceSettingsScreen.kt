@@ -93,7 +93,6 @@ enum class AppearanceSubPage(val group: String, val title: String, val subtitle:
     TOOLBARS("Interface", "Toolbars & tabs", "Tab bar, header & selection toolbar", Icons.Rounded.SpaceBar),
     CONTROLS("Interface", "Controls", "Switches, sliders, scrolling & refresh", Icons.Rounded.Tune),
     MOTION_PERFORMANCE("Interface", "Motion & performance", "Refresh rate, motion blur & ambient shapes", Icons.Rounded.Speed),
-    WIDGETS("App", "Home screen widgets", "Customize each Prism widget", Icons.Rounded.Widgets),
     LANGUAGE("App", "App language", "Display language and website language", Icons.Rounded.Translate);
 
     companion object {
@@ -117,7 +116,6 @@ enum class AppearanceSubPage(val group: String, val title: String, val subtitle:
                 has("containment", "button_shape", "shape", "corner") -> SHAPES
                 has("layout", "tab_bar", "selection_toolbar", "header") -> TOOLBARS
                 has("font", "typograph") -> TYPOGRAPHY
-                has("widget") -> WIDGETS
                 has("language") -> LANGUAGE
                 has("theme", "amoled", "color", "palette") -> THEME_COLORS
                 else -> null
@@ -193,7 +191,6 @@ fun AppearanceSettingsScreen(
                         AppearanceSubPage.TOOLBARS -> AppearanceToolbarsPage(onBack = close, targetHighlightItemId = highlight)
                         AppearanceSubPage.CONTROLS -> AppearanceControlsPage(onBack = close, targetHighlightItemId = highlight)
                         AppearanceSubPage.MOTION_PERFORMANCE -> AppearanceMotionPage(onBack = close, targetHighlightItemId = highlight)
-                        AppearanceSubPage.WIDGETS -> AppearanceWidgetsPage(onBack = close, targetHighlightItemId = highlight)
                         AppearanceSubPage.LANGUAGE -> AppearanceLanguagePage(onBack = close, targetHighlightItemId = highlight)
                         null -> Unit
                     }
@@ -215,8 +212,8 @@ fun AppearanceSettingsScreen(
                             PetalSettingsSection(title = group) {
                                 if (extra == 1) {
                                     com.petal.browser.ui.containment.PetalGroupNavigationRow(
-                                        title = "App icon & intro",
-                                        subtitle = "Launcher icon and launch animation",
+                                        title = "Launch & ripple",
+                                        subtitle = "Startup animation and effects",
                                         position = com.petal.browser.ui.containment.petalGroupPositionFor(0, pages.size + extra),
                                         onClick = onNavigateToAppIcon,
                                         leadingIcon = { Icon(Icons.Rounded.Apps, contentDescription = null) }

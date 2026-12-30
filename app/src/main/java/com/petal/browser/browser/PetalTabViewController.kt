@@ -13,7 +13,6 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.petal.browser.R
 import com.petal.browser.unit.TabThumbnailCache
 import com.petal.browser.view.PetalCrashOverlayHelper
-import com.petal.browser.offlinegame.PetalOfflineGameOverlay
 import com.petal.browser.engine.gecko.PetalEngineStore
 import com.petal.browser.engine.gecko.PetalContentDelegateWrapper
 import mozilla.components.browser.state.action.ContentAction
@@ -287,7 +286,6 @@ class PetalTabViewController private constructor(
         override fun onLocationChange(url: String, hasUserGesture: Boolean) {
             lastNavEventAt = android.os.SystemClock.uptimeMillis()
             dismissCrashErrorState()
-            maybeDismissOfflineGame(url)
             android.util.Log.d("PetalTabNav", "observer.onLocationChange: url=$url gesture=$hasUserGesture oldPageUrl=$pageUrl")
             if (isStaleInitialBlank(url)) {
                 android.util.Log.d("PetalTabNav", "ignoring initial about:blank while loading $pendingNavUrl")
@@ -631,7 +629,6 @@ class PetalTabViewController private constructor(
         }
         engineView.render(session)
         session.register(observer)
-        com.petal.browser.offlinegame.PetalOfflineGameRegistry.register(session, this)
         val geckoSession = getGeckoSession()
         // Extensions: no manual attach. WebExtensionSupport observes the BrowserStore and binds this session
         // as soon as it is linked (LinkEngineSessionAction in materializeTabSession / createTabSession).
@@ -759,7 +756,6 @@ class PetalTabViewController private constructor(
                 act != null && com.petal.browser.engine.gecko.PetalEngineBridge.handleExternalScheme(act, uri)
             }
             val connectivityErrorCallback: (String?, Int) -> Unit = { failedUrl, code ->
-                PetalOfflineGameOverlay.nameForWebRequestCode(code)?.let { onEngineLoadError(failedUrl, it) }
             }
             if (engineNavigation !is ExternalSchemeNavigationDelegate) {
                 val inner = engineNavigation ?: object : org.mozilla.geckoview.GeckoSession.NavigationDelegate {}
@@ -1030,7 +1026,6 @@ class PetalTabViewController private constructor(
 
     fun loadUrl(url: String) {
         dismissCrashErrorState()
-        dismissOfflineGame()
         val rawUrl = url.trim()
         if (rawUrl.isEmpty()) return
         if (rawUrl.equals("Prism Home", ignoreCase = true) || rawUrl.equals("Prism Start", ignoreCase = true)) {
@@ -1092,7 +1087,6 @@ class PetalTabViewController private constructor(
     fun reloadBypassCache(): Boolean = reloadInternal(org.mozilla.geckoview.GeckoSession.LOAD_FLAGS_BYPASS_CACHE)
 
     private fun reloadInternal(flags: Int): Boolean {
-        dismissOfflineGame()
         // Runs inside the touch-release callback of pull-to-refresh: nothing here may throw.
         // (Firefox's SwipeRefreshFeature just calls the reload use case.)
         try {
@@ -1816,66 +1810,6 @@ class PetalTabViewController private constructor(
         crashErrorView = PetalCrashOverlayHelper.dismissCrashErrorState(this, crashErrorView)
     }
 
-    // --- Prism Hop offline game (shown instead of the error page for connectivity failures) ---
-    private var offlineGameView: android.view.View? = null
-    private var offlineGameUrl: String? = null
-    private var offlineGameShownAt = 0L
-
-    // Called by [PetalOfflineGameRegistry] from the engine's error-page interceptor.
-    fun onEngineLoadError(failedUrl: String?, errorName: String) {
-        post { showOfflineGame(failedUrl, errorName) }
-    }
-
-    private fun showOfflineGame(failedUrl: String?, errorName: String) {
-        if (!PetalOfflineGameOverlay.isEnabled(context)) return
-        if (!PetalOfflineGameOverlay.isConnectivityErrorName(errorName)) return
-        offlineGameUrl = failedUrl
-        if (offlineGameView == null) offlineGameShownAt = android.os.SystemClock.uptimeMillis()
-        val hostError = PetalOfflineGameOverlay.isHostErrorName(errorName)
-        offlineGameView = PetalOfflineGameOverlay.show(this, offlineGameView, failedUrl, hostError) { url ->
-            val target = url ?: offlineGameUrl
-            dismissOfflineGame()
-            if (!target.isNullOrBlank()) loadUrl(target) else reload()
-        }
-        requestLayout()
-    }
-
-    private fun dismissOfflineGame() {
-        if (offlineGameView == null) return
-        offlineGameView = PetalOfflineGameOverlay.dismiss(this, offlineGameView)
-        offlineGameUrl = null
-    }
-
-    // The error page itself (and the failed URL it reports) must not tear the game down.
-    private fun maybeDismissOfflineGame(newUrl: String) {
-        if (offlineGameView == null) return
-        // The error page's own location events arrive right after the error; never react to those.
-        if (android.os.SystemClock.uptimeMillis() - offlineGameShownAt < 2000L) return
-        val lower = newUrl.lowercase()
-        if (lower.startsWith("data:") || lower.startsWith("about:")) return
-        val failed = offlineGameUrl
-        if (failed != null && newUrl.trimEnd('/').equals(failed.trimEnd('/'), ignoreCase = true)) return
-        dismissOfflineGame()
-    }
-
-    // SwipeRefreshLayout only measures/lays out its first child, so the overlay is placed by hand.
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-        offlineGameView?.measure(
-            View.MeasureSpec.makeMeasureSpec(measuredWidth, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(measuredHeight, View.MeasureSpec.EXACTLY)
-        )
-    }
-
-    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
-        super.onLayout(changed, left, top, right, bottom)
-        offlineGameView?.layout(0, 0, right - left, bottom - top)
-    }
-
-    // Taps and holds belong to the game; pull-to-refresh must not steal them.
-    override fun onInterceptTouchEvent(ev: android.view.MotionEvent): Boolean =
-        if (offlineGameView != null) false else super.onInterceptTouchEvent(ev)
-
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         dismissCrashErrorState()
@@ -2032,26 +1966,6 @@ class PetalTabViewController private constructor(
             runCapture()
         } else {
             previewMainHandler.post { runCapture() }
-        }
-    }
-
-    fun setUserAgent(customUserAgent: String?) {
-        try {
-            val gs = getGeckoSession() ?: return
-            if (!customUserAgent.isNullOrBlank()) {
-                gs.settings.userAgentMode = org.mozilla.geckoview.GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
-                gs.settings.userAgentOverride = customUserAgent
-            } else {
-                gs.settings.userAgentOverride = null
-                val desktopEnabled = preferences.getBoolean("sp_desktop_site", false)
-                gs.settings.userAgentMode = if (desktopEnabled) {
-                    org.mozilla.geckoview.GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
-                } else {
-                    org.mozilla.geckoview.GeckoSessionSettings.USER_AGENT_MODE_MOBILE
-                }
-            }
-        } catch (e: Exception) {
-            android.util.Log.w("PetalTabViewController", "Failed to setUserAgent: ${e.message}")
         }
     }
 

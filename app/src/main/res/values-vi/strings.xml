@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">Ghi chú nội dung</string>
     <string name="ui_enter_text_to_add_to">Nhập văn bản để thêm vào tài liệu…</string>
     <string name="ui_add_note">Thêm ghi chú</string>
-    <string name="ui_edit_text">Chỉnh sửa văn bản</string>
-    <string name="ui_line_text">Dòng văn bản</string>
-    <string name="ui_close_text_editing">Đóng chỉnh sửa văn bản</string>
-    <string name="ui_edit_document_text">Chỉnh sửa văn bản tài liệu</string>
-    <string name="ui_undo_last_text_edit">Hoàn tác chỉnh sửa văn bản cuối cùng</string>
     <string name="ui_page_of">Trang %1$s trong số %2$s</string>
     <string name="ui_find_text">Tìm văn bản</string>
     <string name="ui_edit_annotate">Chỉnh sửa &amp; chú thích</string>

@@ -14,7 +14,6 @@ import android.util.Base64
 import android.webkit.URLUtil
 import androidx.core.content.FileProvider
 import com.petal.browser.download.PetalDownloadRouter
-import com.petal.browser.download.PetalGeckoCookieBridge
 import com.petal.browser.download.SafeDownloadValues
 import com.petal.browser.view.PetalToast
 import okhttp3.OkHttpClient
@@ -51,10 +50,6 @@ object ImageActionHelper {
                         if (!referrerUrl.isNullOrBlank()) {
                             headBuilder.header("Referer", referrerUrl.trim())
                         }
-                        val cookies = PetalGeckoCookieBridge.getCookies(imageUrl, isPrivate)
-                        if (!cookies.isNullOrBlank()) {
-                            headBuilder.header("Cookie", cookies.trim())
-                        }
                         val headRequest = headBuilder.build()
                         val response = okHttpClient.newCall(headRequest).execute()
                         val contentDisposition = response.header("Content-Disposition")
@@ -80,7 +75,6 @@ object ImageActionHelper {
                         "image/*",
                         referrerUrl,
                         isPrivate,
-                        null,
                         null,
                         Collections.emptyMap(),
                         null,

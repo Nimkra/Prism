@@ -140,7 +140,7 @@ data class DownloadItem(
     val connections: Int = 1,
     // Authoritative stable UUID or identifier from the unified download repository.
     val downloadId: String = "",
-    // Which subsystem produced this row (browser core, yt-dlp, updater, page data, ...).
+    // Which subsystem produced this row (browser core, legacy media download, updater, page data, ...).
     val source: com.petal.browser.download.DownloadSource = com.petal.browser.download.DownloadSource.HTTP_MOZILLA,
     // Short human-readable reason for a FAILED row (null when unknown or not failed).
     val failureReason: String? = null,
@@ -419,8 +419,8 @@ fun PetalDownloadManagerScreen(
             dismissButton = { TextButton(onClick = { showNotificationPermissionDialog = false; maybePromptBattery() }) { Text(stringResource(R.string.ui_not_now)) } }
         )
     }
-    // PetalFetchDownloadBridge merges every engine (Mozilla's download service for browser/media
-    // downloads and the updater, plus yt-dlp and page-data rows) into one live list, so this screen updates
+    // PetalFetchDownloadBridge merges every engine (Mozilla's download service for browser
+    // downloads and the updater, plus legacy and page-data rows) into one live list, so this screen updates
     // instantly on progress/pause/resume/completion without polling the system DownloadManager.
     var isLoading by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -919,7 +919,7 @@ fun PetalDownloadManagerScreen(
                 text = {
                     com.petal.browser.ui.kit.TextField(
                         value = manualText, onValueChange = { manualText = it },
-                        placeholder = { Text("https://… or magnet:?…") }, minLines = 2
+                        placeholder = { Text("https://…") }, minLines = 2
                     )
                 },
                 confirmButton = {
@@ -1278,7 +1278,7 @@ private fun DownloadRowItem(
                     isSelectionMode = isSelectionMode,
                     onTogglePauseResume = {
                         when (item.status) {
-                            // yt-dlp and page-data rows cannot be paused; only Mozilla-owned rows can.
+                            // Legacy and page-data rows cannot be paused; only Mozilla-owned rows can.
                             DownloadStatus.STATUS_RUNNING ->
                                 if (item.source.isMozillaOwned) PetalLiveAlertManager.pauseDownload(context, item.id)
                             DownloadStatus.STATUS_PAUSED -> PetalLiveAlertManager.resumeDownload(context, item.id)

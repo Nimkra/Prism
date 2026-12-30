@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">Напомена садржаја</string>
     <string name="ui_enter_text_to_add_to">Унесите текст за додавање у документ…</string>
     <string name="ui_add_note">Додај напомену</string>
-    <string name="ui_edit_text">Уреди текст</string>
-    <string name="ui_line_text">Текст линије</string>
-    <string name="ui_close_text_editing">Затворите уређивање текста</string>
-    <string name="ui_edit_document_text">Уредите текст документа</string>
-    <string name="ui_undo_last_text_edit">Опозовите последњу измену текста</string>
     <string name="ui_page_of">Страница __Т0__ од __Т1__</string>
     <string name="ui_find_text">Пронађите текст</string>
     <string name="ui_edit_annotate">Уреди и додај коментаре</string>

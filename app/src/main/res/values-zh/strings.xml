@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">备注内容</string>
     <string name="ui_enter_text_to_add_to">输入要添加到文档的文本...</string>
     <string name="ui_add_note">添加注释</string>
-    <string name="ui_edit_text">编辑文本</string>
-    <string name="ui_line_text">行文字</string>
-    <string name="ui_close_text_editing">关闭文本编辑</string>
-    <string name="ui_edit_document_text">编辑文档文本</string>
-    <string name="ui_undo_last_text_edit">撤消上次文本编辑</string>
     <string name="ui_page_of">第 %1$s 页（共 %2$s）</string>
     <string name="ui_find_text">查找文字</string>
     <string name="ui_edit_annotate">编辑和注释</string>

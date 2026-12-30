@@ -127,13 +127,12 @@ import kotlinx.coroutines.launch
 import androidx.compose.material3.Icon
 
 enum class PetalNavTab {
-    HOME, AI, NEW_TAB, TABS, MENU, SEARCH
+    HOME, NEW_TAB, TABS, MENU, SEARCH
 }
 
 @Stable
 internal class PetalNavCallbacks(
     val onHomeClick: () -> Unit,
-    val onAiClick: () -> Unit,
     val onNewTabClick: () -> Unit,
     val onTabsClick: () -> Unit,
     val onMenuClick: () -> Unit,
@@ -190,7 +189,6 @@ fun PetalBottomNavBar(
     isBottomAddressBar: Boolean = false,
     glassSource: android.view.View? = null,
     onHomeClick: () -> Unit,
-    onAiClick: () -> Unit = {},
     onNewTabClick: () -> Unit,
     onTabsClick: () -> Unit,
     onMenuClick: () -> Unit,
@@ -208,7 +206,6 @@ fun PetalBottomNavBar(
     val context = LocalContext.current
     val barSettings = rememberBarSettings()
     val currentHome by rememberUpdatedState(onHomeClick)
-    val currentAi by rememberUpdatedState(onAiClick)
     val currentNewTab by rememberUpdatedState(onNewTabClick)
     val currentTabs by rememberUpdatedState(onTabsClick)
     val currentMenu by rememberUpdatedState(onMenuClick)
@@ -221,7 +218,6 @@ fun PetalBottomNavBar(
     val callbacks = remember {
         PetalNavCallbacks(
             onHomeClick = { currentHome() },
-            onAiClick = { currentAi() },
             onNewTabClick = { currentNewTab() },
             onTabsClick = { currentTabs() },
             onMenuClick = { currentMenu() },
@@ -279,8 +275,7 @@ fun PetalBottomNavBar(
     val navSwipeEnabled = barSettings.navSwipeTabs && !isPreview
 
     val isHomeTab = selectedTab == PetalNavTab.HOME
-    // AI lives on the home page only; the Search button is for every other page (unless hidden).
-    val onHomePage = selectedTab == PetalNavTab.HOME || selectedTab == PetalNavTab.AI
+    val onHomePage = isHomeTab
     val searchAllowed = showSearch && !onHomePage && navSearchStyle != NavSearchButtonStyle.HIDDEN
     val ambientGlassSource = com.petal.browser.ui.glass.LocalPetalGlassSource.current
     val resolvedGlassSource = if (isHomeTab || isPreview) null else (glassSource ?: ambientGlassSource ?: (context as? android.app.Activity)?.findViewById<android.view.View>(com.petal.browser.R.id.gecko_engine_content))
@@ -348,10 +343,9 @@ fun PetalBottomNavBar(
         PetalNewTabOrigin.mark(bounds, if (bounds != null) bounds.height / 2f else 24f)
     }
     val tabsDescription = stringResource(R.string.bar_tabs_count, tabCount)
-    val items = navOrder(false, centerSearch).map { tab ->
+    val items = navOrder(centerSearch).map { tab ->
         val label = when (tab) {
             PetalNavTab.HOME -> stringResource(R.string.bar_home)
-            PetalNavTab.AI -> stringResource(R.string.bar_ai)
             PetalNavTab.NEW_TAB -> newTabLabel
             PetalNavTab.SEARCH -> stringResource(R.string.bar_search)
             PetalNavTab.TABS -> stringResource(R.string.bar_tabs)
@@ -359,7 +353,6 @@ fun PetalBottomNavBar(
         }
         val onClick: () -> Unit = when (tab) {
             PetalNavTab.HOME -> callbacks.onHomeClick
-            PetalNavTab.AI -> callbacks.onAiClick
             PetalNavTab.NEW_TAB -> ({
                 if (midSlotSpec.isAddSlot) markOrigin(tab)
                 midSlotSpec.onClick()

@@ -34,7 +34,6 @@ import com.petal.browser.ui.containment.PetalGroupIconBadge
 import com.petal.browser.ui.containment.liquidGlassChrome
 
 enum class ExplainerFeatureType {
-    APPLE_DUO,
     EXPRESSIVE_MORPHING_SHAPES,
     MOTION_BLUR,
     ADDRESS_BAR_POSITION,
@@ -138,7 +137,6 @@ fun PetalFeatureExplainerDialog(
                     contentAlignment = Alignment.Center
                 ) {
                     when (feature.type) {
-                        ExplainerFeatureType.APPLE_DUO -> AppleDuoLivePreview()
                         ExplainerFeatureType.EXPRESSIVE_MORPHING_SHAPES -> MorphingShapesLivePreview()
                         ExplainerFeatureType.MOTION_BLUR -> MotionBlurLivePreview()
                         ExplainerFeatureType.ADDRESS_BAR_POSITION -> AddressBarPositionLivePreview()
@@ -189,105 +187,6 @@ fun PetalFeatureExplainerDialog(
 
 // Specialized Animated Micro-Interactive Previews
 
-
-// 1. Apple Duo Live Animated Preview: A 3D dual-pane card perspective-tilting with animated frosted glass blur and fold crease.
-@Composable
-private fun AppleDuoLivePreview() {
-    val animActive = com.petal.browser.ui.components.rememberAnimationActive()
-    val infiniteTransition = rememberInfiniteTransition(label = "appleDuoFold")
-    val animatedTilt by infiniteTransition.animateFloat(
-        initialValue = -16f,
-        targetValue = 16f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2800, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "tilt"
-    )
-    val tiltAngle = if (animActive) animatedTilt else 0f
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            modifier = Modifier
-                .width(220.dp)
-                .height(115.dp)
-                .graphicsLayer {
-                    rotationY = tiltAngle
-                    cameraDistance = 18f * density
-                },
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            // Left Pane
-            Surface(
-                shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp, topEnd = 4.dp, bottomEnd = 4.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.linearGradient(
-                                listOf(Color.White.copy(alpha = 0.25f), Color.Transparent)
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(Icons.Rounded.Description, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
-                        Text("Left Page", style = PetalText.badge)
-                    }
-                }
-            }
-
-            // Glass Fold Hinge Line
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .fillMaxHeight()
-                    .background(Color.White.copy(alpha = 0.4f))
-            )
-
-            // Right Pane
-            Surface(
-                shape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp, topStart = 4.dp, bottomStart = 4.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.linearGradient(
-                                listOf(Color.Transparent, Color.White.copy(alpha = 0.20f))
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(Icons.Rounded.Layers, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(24.dp))
-                        Text("Right Page", style = PetalText.badge)
-                    }
-                }
-            }
-        }
-    }
-}
 
 // 2. M3 Expressive Morphing Shapes Preview: Smoothly morphing shape with dynamic scale, rotation, and particle pulses.
 @Composable

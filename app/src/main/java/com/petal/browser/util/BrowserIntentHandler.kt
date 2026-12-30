@@ -12,9 +12,6 @@ import android.widget.Toast
 import com.petal.browser.R
 import com.petal.browser.activity.MainActivity
 import com.petal.browser.compose.incognito.PetalIncognitoSessionManager
-import com.petal.browser.compose.mlkit.PetalImageScannerBridge
-import com.petal.browser.lens.PetalLensBridge
-import com.petal.browser.ui.components.PetalAiSearchBridge
 import com.petal.browser.ui.components.PetalVoiceSearchBridge
 import com.petal.browser.unit.PetalBrowserUtils
 import com.petal.browser.view.PetalToast

@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">שימו לב לתוכן</string>
     <string name="ui_enter_text_to_add_to">הזן טקסט להוספה למסמך...</string>
     <string name="ui_add_note">הוסף הערה</string>
-    <string name="ui_edit_text">ערוך טקסט</string>
-    <string name="ui_line_text">טקסט שורה</string>
-    <string name="ui_close_text_editing">סגור את עריכת הטקסט</string>
-    <string name="ui_edit_document_text">ערוך את טקסט המסמך</string>
-    <string name="ui_undo_last_text_edit">בטל את עריכת הטקסט האחרונה</string>
     <string name="ui_page_of">עמוד %1$s מתוך %2$s</string>
     <string name="ui_find_text">מצא טקסט</string>
     <string name="ui_edit_annotate">ערוך והערה</string>

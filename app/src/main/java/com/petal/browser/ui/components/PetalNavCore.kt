@@ -94,9 +94,8 @@ internal data class NavItem(
     val onLongClick: (() -> Unit)?
 )
 
-internal fun navOrder(includeAi: Boolean, includeSearch: Boolean): List<PetalNavTab> = buildList {
+internal fun navOrder(includeSearch: Boolean): List<PetalNavTab> = buildList {
     add(PetalNavTab.HOME)
-    if (includeAi) add(PetalNavTab.AI)
     add(PetalNavTab.NEW_TAB)
     if (includeSearch) add(PetalNavTab.SEARCH)
     add(PetalNavTab.TABS)
@@ -232,7 +231,6 @@ internal fun NavGlyph(
     }
     val painter = when (tab) {
         PetalNavTab.HOME -> painterResource(if (selected) R.drawable.home_filled else R.drawable.home)
-        PetalNavTab.AI -> rememberVectorPainter(Icons.Rounded.AutoAwesome)
         PetalNavTab.NEW_TAB -> rememberVectorPainter(resolveNavMidSlot(midSlot, {}, {}, {}, {}).icon)
         PetalNavTab.SEARCH -> painterResource(R.drawable.ic_petal_search)
         else -> rememberVectorPainter(Icons.Rounded.MoreVert)

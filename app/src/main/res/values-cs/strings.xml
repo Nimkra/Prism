@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">Obsah poznámky</string>
     <string name="ui_enter_text_to_add_to">Zadejte text, který chcete přidat do dokumentu…</string>
     <string name="ui_add_note">Přidat poznámku</string>
-    <string name="ui_edit_text">Upravit text</string>
-    <string name="ui_line_text">Řádkový text</string>
-    <string name="ui_close_text_editing">Zavřít úpravy textu</string>
-    <string name="ui_edit_document_text">Upravit text dokumentu</string>
-    <string name="ui_undo_last_text_edit">Vrátit zpět poslední úpravu textu</string>
     <string name="ui_page_of">Strana %1$s z %2$s</string>
     <string name="ui_find_text">Najít text</string>
     <string name="ui_edit_annotate">Upravit a anotovat</string>

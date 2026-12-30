@@ -9,7 +9,6 @@ import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.WebExtension
 import org.mozilla.geckoview.WebExtensionController
-import com.petal.browser.media.sniffer.PetalMediaSniffer
 import java.util.Collections
 import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
@@ -28,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap
 object PetalBuiltInExtensionManager {
 
     private const val TAG = "PetalBuiltInExt"
-    private const val MEDIA_GRABBER_ID = "petal-media-grabber@petalbrowser.app"
+    private const val RETIRED_MEDIA_GRABBER_ID = "petal-media-grabber@petalbrowser.app"
     private const val DARK_WEBPAGES_ID = "petal-dark-webpages@petalbrowser.app"
     private const val SCRIPTLET_DEFUSER_ID = "petal-scriptlet-defuser@petalbrowser.app"
     private const val NETWORK_BLOCKER_ID = "petal-network-blocker@petalbrowser.app"
@@ -261,167 +260,6 @@ object PetalBuiltInExtensionManager {
         }
     }
 
-    private val mediaMessageDelegate = object : WebExtension.MessageDelegate {
-        override fun onMessage(nativeApp: String, message: Any, sender: WebExtension.MessageSender): GeckoResult<Any>? {
-            if (nativeApp != NATIVE_APP) return null
-            val json = runCatching { if (message is JSONObject) message else JSONObject(message.toString()) }.getOrNull()
-                ?: return null
-            val msgType = json.optString("type")
-
-            if (msgType == "GET_NATIVE_PLAYER_STATE") {
-                val resp = JSONObject().apply {
-                    put("enabled", true)
-                    put("youtubeEnabled", true)
-                }
-                return GeckoResult.fromValue(resp)
-            }
-
-            if (msgType == "PWA_MANIFEST_DETECTED") {
-                val manifestUrl = json.optString("manifestUrl").takeIf { it.isNotBlank() }
-                val pUrl = json.optString("pageUrl", "")
-                val pTitle = json.optString("pageTitle", "")
-                val pwaPrivate = runCatching {
-                    sender.session?.settings?.usePrivateMode == true ||
-                        appContext?.let { ctx ->
-                            val state = com.petal.browser.engine.gecko.PetalEngineStore.getStore(ctx).state
-                            state.tabs.firstOrNull { it.content.url == pUrl }?.content?.private
-                                ?: state.tabs.firstOrNull { it.id == state.selectedTabId }?.content?.private
-                        } == true
-                }.getOrDefault(false)
-                if (!manifestUrl.isNullOrBlank()) {
-                    com.petal.browser.pwa.PetalPwaManager.onManifestDiscovered(
-                        manifestUrl = manifestUrl,
-                        pageUrl = pUrl,
-                        pageTitle = pTitle,
-                        isPrivate = pwaPrivate
-                    )
-                }
-                return null
-            }
-
-            if (msgType == "READER_ELIGIBLE_DETECTED") {
-                val pUrl = json.optString("pageUrl", "")
-                val isArticle = json.optBoolean("isArticle", false)
-                com.petal.browser.compose.reader.PetalReaderBridge.onReaderEligibilityDetected(pUrl, isArticle)
-                return null
-            }
-
-            if (msgType == "READER_ARTICLE_DATA") {
-                val pUrl = json.optString("pageUrl", "")
-                val artObj = json.optJSONObject("article")
-                if (artObj != null) {
-                    val title = artObj.optString("title")
-                    val author = artObj.optString("author")
-                    val lead = artObj.optString("lead")
-                    val text = artObj.optString("text")
-                    com.petal.browser.compose.reader.PetalReaderBridge.onArticleReceived(pUrl, title, author, lead, text)
-                }
-                return null
-            }
-
-            val pageUrl = json.optString("pageUrl").takeIf { it.startsWith("http") }
-            val cookies = json.optString("cookies").takeIf { it.isNotBlank() }
-            if (pageUrl != null && PetalMediaSniffer.interceptor.isSearchEngineOrInternalUrl(pageUrl)) {
-                return null
-            }
-            val msgTabId = json.optString("tabId").takeIf { it.isNotBlank() }
-            val storeTab = appContext?.let { ctx ->
-                val state = com.petal.browser.engine.gecko.PetalEngineStore.getStore(ctx).state
-                if (msgTabId != null) {
-                    state.tabs.firstOrNull { it.id == msgTabId }
-                } else if (pageUrl != null) {
-                    state.tabs.firstOrNull { it.content.url == pageUrl } ?: state.tabs.firstOrNull { it.id == state.selectedTabId }
-                } else {
-                    state.tabs.firstOrNull { it.id == state.selectedTabId }
-                }
-            }
-            val privateSession = runCatching {
-                sender.session?.settings?.usePrivateMode == true || storeTab?.content?.private == true
-            }.getOrDefault(false)
-            val cookiePageUrl = pageUrl
-                ?: storeTab?.content?.url?.takeIf { it.startsWith("http") }
-                ?: json.optString("url").takeIf { it.startsWith("http") }
-            if (cookiePageUrl != null && cookies != null) {
-                // One capture point for every consumer (external managers, yt-dlp, image actions).
-                // Private sessions go to the in-memory private cache only, never to sniffer storage.
-                com.petal.browser.download.PetalGeckoCookieBridge.recordCookies(cookiePageUrl, cookies, privateSession)
-            }
-            val snifferCookies = if (privateSession) null else cookies
-
-            when (msgType) {
-                "DOM_RESOURCES_SNIFFED" -> {
-                    val items = json.optString("items")
-                    val sniffedPageUrl = json.optString("pageUrl", "")
-                    val tabId = msgTabId ?: com.petal.browser.media.sniffer.PetalNativeSnifferEngine.activeTabId.value
-                    if (!items.isNullOrBlank()) {
-                        com.petal.browser.media.sniffer.PetalNativeSnifferEngine.parseDomScanResult(tabId, sniffedPageUrl, items)
-                        com.petal.browser.media.sniffer.PetalMediaCaptureStore.parseDomScanResult(tabId, sniffedPageUrl, items)
-                    }
-                }
-                "MEDIA_GRABBED" -> {
-                    val url = json.optString("url").takeIf { it.startsWith("http") } ?: return null
-                    if (PetalMediaSniffer.interceptor.isSearchEngineOrInternalUrl(url)) return null
-                    val mime = json.optString("mimeType", "video/mp4")
-                    val size = json.optLong("sizeBytes", -1L).takeIf { it > 0 }
-                    PetalMediaSniffer.onAggressiveMedia(url, mime, snifferCookies, size)
-                    val tabId = msgTabId ?: com.petal.browser.media.sniffer.PetalNativeSnifferEngine.activeTabId.value
-                    com.petal.browser.media.sniffer.PetalNativeSnifferEngine.registerResource(
-                        tabId = tabId,
-                        url = url,
-                        mimeType = mime,
-                        sizeBytes = size,
-                        pageUrl = pageUrl ?: ""
-                    )
-                    com.petal.browser.media.sniffer.PetalMediaCaptureStore.registerMediaCandidate(
-                        url = url,
-                        tabId = tabId,
-                        pageUrl = pageUrl ?: ""
-                    )
-                }
-                "REQUEST_DOWNLOAD", "SITE_DOWNLOAD_REQUEST" -> {
-                    val url = json.optString("url").takeIf { it.startsWith("http") } ?: return null
-                    if (PetalMediaSniffer.interceptor.isSearchEngineOrInternalUrl(url)) return null
-                    val mime = json.optString("mimeType", "video/mp4")
-                    val size = json.optLong("sizeBytes", -1L).takeIf { it > 0 }
-                    val title = json.optString("title").takeIf { it.isNotBlank() } ?: "video_${System.currentTimeMillis()}"
-                    PetalMediaSniffer.onAggressiveMedia(url, mime, snifferCookies, size)
-                    val tabId = msgTabId ?: com.petal.browser.media.sniffer.PetalNativeSnifferEngine.activeTabId.value
-                    com.petal.browser.media.sniffer.PetalNativeSnifferEngine.registerResource(
-                        tabId = tabId,
-                        url = url,
-                        mimeType = mime,
-                        sizeBytes = size,
-                        pageUrl = pageUrl ?: ""
-                    )
-                    com.petal.browser.media.sniffer.PetalMediaCaptureStore.registerMediaCandidate(
-                        url = url,
-                        tabId = tabId,
-                        pageUrl = pageUrl ?: ""
-                    )
-                    appContext?.let { ctx ->
-                        val cleanTitle = title.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().take(100)
-                        val ext = when {
-                            mime.contains("audio", ignoreCase = true) -> ".mp3"
-                            mime.contains("webm", ignoreCase = true) -> ".webm"
-                            url.contains(".m3u8", ignoreCase = true) -> ".mp4"
-                            else -> ".mp4"
-                        }
-                        val fileName = if (cleanTitle.endsWith(ext, ignoreCase = true)) cleanTitle else "$cleanTitle$ext"
-                        com.petal.browser.compose.downloads.PetalFetchDownloadBridge.enqueueMediaDownload(
-                            context = ctx,
-                            url = url,
-                            fileName = fileName,
-                            mimeType = mime,
-                            cookie = cookies,
-                            isPrivate = privateSession
-                        )
-                    }
-                }
-            }
-            return null
-        }
-    }
-
     data class BuiltInSpec(
         val assetPath: String,
         val extensionId: String,
@@ -457,13 +295,6 @@ object PetalBuiltInExtensionManager {
             prefKey     = "petal_builtin_scriptlet_defuser"
         ),
         BuiltInSpec(
-            assetPath   = "web_extensions/media_grabber/",
-            extensionId = "petal-media-grabber@petalbrowser.app",
-            label       = "Prism Resource Sniffer",
-            description = "Native engine-level sniffer capturing videos, audios, high-res images, and documents.",
-            prefKey     = "petal_builtin_media_grabber"
-        ),
-        BuiltInSpec(
             assetPath   = "web_extensions/petal_consent_manager/",
             extensionId = "petal-consent-manager@petalbrowser.app",
             label       = "Auto Cookie Consent",
@@ -492,14 +323,6 @@ object PetalBuiltInExtensionManager {
             prefKey     = "petal_builtin_brave_news"
         ),
         BuiltInSpec(
-            assetPath   = "web_extensions/petal_torrays/",
-            extensionId = "petal-torrays@petalbrowser.app",
-            label       = "Torrays",
-            description = "Open-source, ad-free torrent and media search index with instant magnet links.",
-            prefKey     = "petal_builtin_torrays",
-            defaultOn   = true
-        ),
-        BuiltInSpec(
             assetPath   = "web_extensions/petal_network_blocker/",
             extensionId = NETWORK_BLOCKER_ID,
             label       = "Prism Network Shield & Blocker",
@@ -524,14 +347,6 @@ object PetalBuiltInExtensionManager {
         if (session == null) return
         synchronized(activeSessions) {
             activeSessions.add(session)
-        }
-        val mediaGrabber = installedExtensions[MEDIA_GRABBER_ID]
-        if (mediaGrabber != null) {
-            try {
-                session.webExtensionController.setMessageDelegate(mediaGrabber, mediaMessageDelegate, NATIVE_APP)
-            } catch (t: Throwable) {
-                Log.w(TAG, "Failed to attach media grabber delegate to session", t)
-            }
         }
         val scriptletDefuser = installedExtensions[SCRIPTLET_DEFUSER_ID]
         if (scriptletDefuser != null) {
@@ -563,10 +378,27 @@ object PetalBuiltInExtensionManager {
         }
         val sp = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
         val controller = runtime.webExtensionController
+        uninstallRetiredMediaGrabber(controller)
         for (spec in builtIns) {
             val enabled = sp.getBoolean(spec.prefKey, spec.defaultOn)
             installAndSync(controller, spec, enabled)
         }
+    }
+
+    private fun uninstallRetiredMediaGrabber(controller: WebExtensionController) {
+        controller.list().accept(
+            { extensions ->
+                val oldExtension = extensions?.firstOrNull { it.id == RETIRED_MEDIA_GRABBER_ID } ?: return@accept
+                controller.uninstall(oldExtension).accept(
+                    {
+                        installedExtensions.remove(RETIRED_MEDIA_GRABBER_ID)
+                        Log.i(TAG, "Uninstalled retired media-grabber extension")
+                    },
+                    { error -> Log.w(TAG, "Failed to uninstall retired media-grabber extension", error) }
+                )
+            },
+            { error -> Log.w(TAG, "Could not check for retired media-grabber extension", error) }
+        )
     }
 
     /**
@@ -622,21 +454,6 @@ object PetalBuiltInExtensionManager {
             { ext ->
                 if (ext == null) return@accept
                 installedExtensions[spec.extensionId] = ext
-                if (spec.extensionId == MEDIA_GRABBER_ID) {
-                    try {
-                        ext.setMessageDelegate(mediaMessageDelegate, NATIVE_APP)
-                    } catch (t: Throwable) {
-                        Log.w(TAG, "Failed to set global message delegate for media grabber", t)
-                    }
-                    val sessions = synchronized(activeSessions) { activeSessions.toList() }
-                    for (session in sessions) {
-                        try {
-                            session.webExtensionController.setMessageDelegate(ext, mediaMessageDelegate, NATIVE_APP)
-                        } catch (t: Throwable) {
-                            Log.w(TAG, "Failed to retroactively attach media grabber delegate to active session", t)
-                        }
-                    }
-                }
                 if (spec.extensionId == SCRIPTLET_DEFUSER_ID) {
                     try {
                         ext.setMessageDelegate(scriptletMessageDelegate, NATIVE_APP)

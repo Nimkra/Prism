@@ -181,10 +181,6 @@ object BrowserNavigationDelegate {
                     activity.openSettingsScreen()
                 }
 
-                override fun onOpenPetalAi() {
-                    PetalAiSearchBridge.showAiSearchResult(activity, "")
-                }
-
                 override fun onOpenExtensions() {
                     activity.showExtensionsScreen()
                 }
@@ -211,29 +207,6 @@ object BrowserNavigationDelegate {
                     }
                 }
 
-                override fun onOpenDevConsole() {
-                    val composeView = androidx.compose.ui.platform.ComposeView(activity).apply {
-                        setViewTreeLifecycleOwner(activity)
-                        setViewTreeViewModelStoreOwner(activity)
-                        setViewTreeSavedStateRegistryOwner(activity)
-                        setContent {
-                            com.petal.browser.ui.theme.PetalExpressiveTheme {
-                                com.petal.browser.tools.PetalDevConsoleSheet(
-                                    onExecuteScript = { script, callback ->
-                                        activity.evaluateJavascriptInActiveTab(script) { result ->
-                                            callback(result ?: "undefined")
-                                        }
-                                    },
-                                    onDismissRequest = {
-                                        (parent as? android.view.ViewGroup)?.removeView(this)
-                                    }
-                                )
-                            }
-                        }
-                    }
-                    val decor = activity.window.decorView as? android.view.ViewGroup
-                    decor?.addView(composeView)
-                }
 
                 override fun onOpenSafeLocker() {
                     activity.showSafeLocker()

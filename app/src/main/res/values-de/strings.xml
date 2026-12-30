@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">Inhalt beachten</string>
     <string name="ui_enter_text_to_add_to">Geben Sie Text ein, der dem Dokument hinzugefügt werden soll …</string>
     <string name="ui_add_note">Notiz hinzufügen</string>
-    <string name="ui_edit_text">Text bearbeiten</string>
-    <string name="ui_line_text">Zeilentext</string>
-    <string name="ui_close_text_editing">Textbearbeitung schließen</string>
-    <string name="ui_edit_document_text">Dokumenttext bearbeiten</string>
-    <string name="ui_undo_last_text_edit">Letzte Textbearbeitung rückgängig machen</string>
     <string name="ui_page_of">Seite %1$s von %2$s</string>
     <string name="ui_find_text">Text finden</string>
     <string name="ui_edit_annotate">Bearbeiten und kommentieren</string>

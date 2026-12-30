@@ -23,7 +23,7 @@ open class SettingsActivity : AppCompatActivity() {
     companion object {
         /**
          * Optional String extra naming a [SettingsCategory] enum constant (e.g.
-         * "API_INTEGRATIONS"). When present, Settings opens straight to that category's
+         * category name). When present, Settings opens straight to that category's
          * page instead of the root category list so the user lands directly on the actual
          * page they asked for, not a list they then have to tap through themselves.
          */

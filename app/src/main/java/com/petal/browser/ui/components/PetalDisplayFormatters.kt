@@ -79,12 +79,6 @@ fun formatDisplayUrl(rawUrl: String, maxPathChars: Int = 24): String {
         return if (header.isNotEmpty()) "data:$header\u2026" else "data:\u2026"
     }
 
-    if (trimmed.startsWith("magnet:", ignoreCase = true)) {
-        val clean = trimmed.substringBefore('&')
-        val cap = maxPathChars + 24
-        return if (clean.length > cap) clean.take(cap) + "\u2026" else clean
-    }
-
     val noQuery = trimmed.substringBefore('?').substringBefore('#')
     val isBlob = noQuery.startsWith("blob:", ignoreCase = true)
     val target = if (isBlob) noQuery.removePrefix("blob:") else noQuery

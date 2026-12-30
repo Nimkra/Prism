@@ -32,17 +32,6 @@ class SettingsRepositoryImpl @Inject constructor(
 
     private val sp: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(application)
 
-    // Held strongly: SharedPreferences only keeps weak references to its listeners.
-    private val glancePrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key.startsWith("sp_liquid_glass") || key == "useDynamicColor" || key == "sp_palette_id" || key == "sp_color_style" || key == "sp_amoled" || key == "sp_theme_config" || PetalFontPrefs.isFontKey(key)) {
-            com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater.refresh(application)
-        }
-    }
-
-    init {
-        sp.registerOnSharedPreferenceChangeListener(glancePrefsListener)
-    }
-
     private fun <T> preferenceFlow(key: String, getter: () -> T): Flow<T> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
             if (changedKey == null || changedKey == key) {
@@ -210,23 +199,6 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val liquidGlassOverflowBlurBg: Flow<Boolean> = preferenceFlow("sp_overflow_menu_blur_bg") {
         sp.getBoolean("sp_overflow_menu_blur_bg", true)
-    }
-
-    override val liquidGlassBgMode: Flow<String> = preferenceFlow("sp_liquid_glass_bg_mode") {
-        val mode = sp.getString("sp_liquid_glass_bg_mode", "BLOOM_GLASS") ?: "BLOOM_GLASS"
-        if (mode == "STRIDE" || mode == "MORPHING") "BLOOM_GLASS" else mode
-    }
-
-    override val liquidGlassBgImageUri: Flow<String> = preferenceFlow("sp_liquid_glass_bg_image_uri") {
-        sp.getString("sp_liquid_glass_bg_image_uri", "") ?: ""
-    }
-
-    override val liquidGlassBgDim: Flow<Float> = preferenceFlow("sp_liquid_glass_bg_dim") {
-        sp.getFloat("sp_liquid_glass_bg_dim", 0.35f)
-    }
-
-    override val liquidGlassBgBlur: Flow<Float> = preferenceFlow("sp_liquid_glass_bg_blur") {
-        sp.getFloat("sp_liquid_glass_bg_blur", 16f)
     }
 
     // Search & Homepage
@@ -448,8 +420,12 @@ class SettingsRepositoryImpl @Inject constructor(
         com.petal.browser.ui.components.AddressBarHeight.fromPref(sp.getString("sp_address_bar_height", null)).pref
     }
 
-    override val addressBarAction: Flow<String> = preferenceFlow(setOf("sp_address_bar_action", "sp_ai_search_address_bar")) {
-        sp.getString("sp_address_bar_action", if (sp.getBoolean("sp_ai_search_address_bar", true)) "AI" else "NONE") ?: "AI"
+    override val addressBarAction: Flow<String> = preferenceFlow("sp_address_bar_action") {
+        when (sp.getString("sp_address_bar_action", "BOOKMARK")?.uppercase()) {
+            "AI", "AI_RESEARCH" -> "BOOKMARK"
+            "BOOKMARK" -> "BOOKMARK"
+            else -> "NONE"
+        }
     }
 
     override val addressBarStyle: Flow<String> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_ADDRESS_BAR_STYLE) {
@@ -561,14 +537,6 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_check_update_on_launch", true)
     }
 
-    override val torrentEngineMode: Flow<String> = preferenceFlow("sp_torrent_engine") {
-        sp.getString("sp_torrent_engine", "1DM") ?: "1DM"
-    }
-
-    override val downloadManagerMode: Flow<String> = preferenceFlow(com.petal.browser.unit.ExternalDownloadManagerHelper.PREF_DOWNLOAD_MANAGER_MODE) {
-        sp.getString(com.petal.browser.unit.ExternalDownloadManagerHelper.PREF_DOWNLOAD_MANAGER_MODE, com.petal.browser.unit.ExternalDownloadManagerHelper.MODE_IN_APP) ?: com.petal.browser.unit.ExternalDownloadManagerHelper.MODE_IN_APP
-    }
-
     override val parallelDownloads: Flow<Boolean> = preferenceFlow(DownloadPrefs.KEY_PARALLEL_ENABLED) {
         sp.getBoolean(DownloadPrefs.KEY_PARALLEL_ENABLED, true)
     }
@@ -620,39 +588,6 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val liveUpdates: Flow<Boolean> = preferenceFlow("sp_live_updates") {
         sp.getBoolean("sp_live_updates", true)
-    }
-
-    // Apple Duo (BETA) Animation
-    override val appleDuoEnabled: Flow<Boolean> = preferenceFlow(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_ENABLED) {
-        sp.getBoolean(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_ENABLED, false)
-    }
-
-    override val appleDuoWebsites: Flow<Boolean> = preferenceFlow(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_WEBSITES) {
-        sp.getBoolean(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_WEBSITES, true)
-    }
-
-    override val appleDuoUseSensor: Flow<Boolean> = preferenceFlow(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_USE_SENSOR) {
-        sp.getBoolean(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_USE_SENSOR, true)
-    }
-
-    override val appleDuoManualTilt: Flow<Float> = preferenceFlow(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_MANUAL_TILT) {
-        sp.getFloat(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_MANUAL_TILT, 0f)
-    }
-
-    override val appleDuoAutoRecenter: Flow<Boolean> = preferenceFlow(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_AUTO_RECENTER) {
-        sp.getBoolean(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_AUTO_RECENTER, true)
-    }
-
-    override val appleDuoEyeDistance: Flow<Float> = preferenceFlow(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_EYE_DISTANCE) {
-        sp.getFloat(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_EYE_DISTANCE, 450f)
-    }
-
-    override val appleDuoBlurSpread: Flow<Float> = preferenceFlow(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_BLUR_SPREAD) {
-        sp.getFloat(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_BLUR_SPREAD, 0.12f)
-    }
-
-    override val appleDuoDarkening: Flow<Float> = preferenceFlow(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_DARKENING) {
-        sp.getFloat(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_DARKENING, 0.015f)
     }
 
     // Setters
@@ -710,27 +645,22 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setColorStyle(style: ColorStyle) {
         sp.edit().putString("sp_color_style", style.name).apply()
-        com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater.refresh(application)
     }
 
     override suspend fun setPaletteId(id: String) {
         sp.edit().putString("sp_palette_id", id).apply()
-        com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater.refresh(application)
     }
 
     override suspend fun setDynamicColor(enabled: Boolean) {
         sp.edit().putBoolean("useDynamicColor", enabled).apply()
-        com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater.refresh(application)
     }
 
     override suspend fun setAmoledMode(enabled: Boolean) {
         sp.edit().putBoolean("sp_amoled", enabled).apply()
-        com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater.refresh(application)
     }
 
     override suspend fun setThemeConfig(config: ThemeConfig) {
         sp.edit().putString("sp_theme_config", config.name).apply()
-        com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater.refresh(application)
     }
 
     override suspend fun setFloatingTabBar(enabled: Boolean) {
@@ -788,27 +718,22 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setLiquidGlassEnabled(enabled: Boolean) {
         sp.edit().putBoolean("sp_liquid_glass_enabled", enabled).apply()
-        com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater.refresh(application)
     }
 
     override suspend fun setLiquidGlassAlpha(alpha: Float) {
         sp.edit().putFloat("sp_liquid_glass_alpha", alpha).apply()
-        com.petal.browser.widget.glance.PetalSearchGlanceWidgetUpdater.refresh(application)
     }
 
     override suspend fun setLiquidGlassSheen(sheen: Float) {
         sp.edit().putFloat("sp_liquid_glass_sheen", sheen).apply()
-        try { com.petal.browser.widget.liquidglass.PetalWallpaperBlurHelper.rebakeAllFromWallpaper(application) } catch (_: Throwable) {}
     }
 
     override suspend fun setLiquidGlassRefraction(strength: Float) {
         sp.edit().putFloat("sp_liquid_glass_refraction", strength.coerceIn(0f, 2f)).apply()
-        try { com.petal.browser.widget.liquidglass.PetalWallpaperBlurHelper.rebakeAllFromWallpaper(application) } catch (_: Throwable) {}
     }
 
     override suspend fun setLiquidGlassRefractionWidth(width: Float) {
         sp.edit().putFloat("sp_liquid_glass_refraction_width", width.coerceIn(0f, 2f)).apply()
-        try { com.petal.browser.widget.liquidglass.PetalWallpaperBlurHelper.rebakeAllFromWallpaper(application) } catch (_: Throwable) {}
     }
 
     override suspend fun setLiquidGlassContainments(enabled: Boolean) {
@@ -825,22 +750,6 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setLiquidGlassOverflowBlurBg(enabled: Boolean) {
         sp.edit().putBoolean("sp_overflow_menu_blur_bg", enabled).apply()
-    }
-
-    override suspend fun setLiquidGlassBgMode(mode: String) {
-        sp.edit().putString("sp_liquid_glass_bg_mode", mode).apply()
-    }
-
-    override suspend fun setLiquidGlassBgImageUri(uri: String) {
-        sp.edit().putString("sp_liquid_glass_bg_image_uri", uri).apply()
-    }
-
-    override suspend fun setLiquidGlassBgDim(dim: Float) {
-        sp.edit().putFloat("sp_liquid_glass_bg_dim", dim).apply()
-    }
-
-    override suspend fun setLiquidGlassBgBlur(blur: Float) {
-        sp.edit().putFloat("sp_liquid_glass_bg_blur", blur).apply()
     }
 
     override suspend fun setSearchEngineIndex(index: String) {
@@ -1259,14 +1168,6 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.edit().putBoolean("sp_check_update_on_launch", enabled).apply()
     }
 
-    override suspend fun setTorrentEngineMode(mode: String) {
-        sp.edit().putString("sp_torrent_engine", mode).apply()
-    }
-
-    override suspend fun setDownloadManagerMode(mode: String) {
-        sp.edit().putString(com.petal.browser.unit.ExternalDownloadManagerHelper.PREF_DOWNLOAD_MANAGER_MODE, mode).apply()
-    }
-
     override suspend fun setParallelDownloads(enabled: Boolean) {
         sp.edit().putBoolean(DownloadPrefs.KEY_PARALLEL_ENABLED, enabled).apply()
     }
@@ -1323,35 +1224,4 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.edit().putBoolean("sp_live_updates", enabled).apply()
     }
 
-    override suspend fun setAppleDuoEnabled(enabled: Boolean) {
-        sp.edit().putBoolean(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_ENABLED, enabled).apply()
-    }
-
-    override suspend fun setAppleDuoWebsites(enabled: Boolean) {
-        sp.edit().putBoolean(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_WEBSITES, enabled).apply()
-    }
-
-    override suspend fun setAppleDuoUseSensor(enabled: Boolean) {
-        sp.edit().putBoolean(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_USE_SENSOR, enabled).apply()
-    }
-
-    override suspend fun setAppleDuoManualTilt(tilt: Float) {
-        sp.edit().putFloat(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_MANUAL_TILT, tilt).apply()
-    }
-
-    override suspend fun setAppleDuoAutoRecenter(enabled: Boolean) {
-        sp.edit().putBoolean(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_AUTO_RECENTER, enabled).apply()
-    }
-
-    override suspend fun setAppleDuoEyeDistance(distance: Float) {
-        sp.edit().putFloat(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_EYE_DISTANCE, distance).apply()
-    }
-
-    override suspend fun setAppleDuoBlurSpread(spread: Float) {
-        sp.edit().putFloat(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_BLUR_SPREAD, spread).apply()
-    }
-
-    override suspend fun setAppleDuoDarkening(darkening: Float) {
-        sp.edit().putFloat(com.petal.browser.appleduo.AppleDuoManager.PREF_KEY_DARKENING, darkening).apply()
-    }
 }

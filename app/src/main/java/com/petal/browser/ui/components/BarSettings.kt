@@ -142,8 +142,6 @@ object BarSettings {
     const val KEY_SWIPE_TABS = "sp_address_bar_swipe_tabs"
     const val KEY_QUICK_ACTIONS = "sp_address_bar_quick_actions"
     const val KEY_ACTION = "sp_address_bar_action"
-    const val KEY_AI_LEGACY = "sp_ai_search_address_bar"
-    const val KEY_MEDIA_BUTTON = "sp_media_button_address_bar"
     const val KEY_SHOW_NAV_LABELS = "sp_show_nav_labels"
 
     var height by mutableStateOf(AddressBarHeight.DEFAULT); private set
@@ -155,7 +153,6 @@ object BarSettings {
     var showNavLabels by mutableStateOf(true); private set
     var swipeTabs by mutableStateOf(true); private set
     var quickActions by mutableStateOf(true); private set
-    var mediaButton by mutableStateOf(true); private set
     var hideBarsOnScroll by mutableStateOf(true); private set
     var extensionChips by mutableStateOf(true); private set
     var urlDisplayMode by mutableStateOf(UrlDisplayMode.FULL); private set
@@ -166,7 +163,7 @@ object BarSettings {
     var navSwipeTabs by mutableStateOf(true); private set
     var navShowOnPages by mutableStateOf(true); private set
     var navMidSlot by mutableStateOf(NavMidSlot.NEW_TAB); private set
-    var contextAction by mutableStateOf("AI"); private set
+    var contextAction by mutableStateOf("BOOKMARK"); private set
     var mergeActions by mutableStateOf<Pair<List<BarAction>, List<BarAction>>>(emptyList<BarAction>() to emptyList()); private set
 
     private var prefs: SharedPreferences? = null
@@ -189,7 +186,7 @@ object BarSettings {
         listOf(
             KEY_HEIGHT, BarPrefs.KEY_ADDRESS_BAR_POSITION, BarPrefs.KEY_BAR_COLLAPSE_STYLE,
             BarPrefs.KEY_ADDRESS_BAR_STYLE, BarPrefs.KEY_MERGE_LAYOUT, KEY_FLOATING,
-            KEY_SHOW_NAV_LABELS, KEY_SWIPE_TABS, KEY_QUICK_ACTIONS, KEY_MEDIA_BUTTON,
+            KEY_SHOW_NAV_LABELS, KEY_SWIPE_TABS, KEY_QUICK_ACTIONS,
             BarPrefs.KEY_HIDE_BARS_ON_SCROLL, BarPrefs.KEY_EXTENSION_CHIPS,
             BarPrefs.KEY_URL_DISPLAY_MODE, BarPrefs.KEY_PROGRESS_STYLE,
             BarPrefs.KEY_CLASSIC_OUTER_ACTION, BarPrefs.KEY_CLASSIC_SHOW_RELOAD,
@@ -212,7 +209,6 @@ object BarSettings {
             KEY_SHOW_NAV_LABELS -> showNavLabels = p.getBoolean(key, true)
             KEY_SWIPE_TABS -> swipeTabs = p.getBoolean(key, true)
             KEY_QUICK_ACTIONS -> quickActions = p.getBoolean(key, true)
-            KEY_MEDIA_BUTTON -> mediaButton = p.getBoolean(key, true)
             BarPrefs.KEY_HIDE_BARS_ON_SCROLL -> hideBarsOnScroll = p.getBoolean(key, true)
             BarPrefs.KEY_EXTENSION_CHIPS -> extensionChips = p.getBoolean(key, true)
             BarPrefs.KEY_URL_DISPLAY_MODE -> urlDisplayMode = UrlDisplayMode.fromPref(p.getString(key, null))
@@ -223,8 +219,16 @@ object BarSettings {
             BarPrefs.KEY_NAV_SWIPE_TABS -> navSwipeTabs = p.getBoolean(key, true)
             BarPrefs.KEY_NAV_SHOW_ON_PAGES -> navShowOnPages = p.getBoolean(key, true)
             BarPrefs.KEY_NAV_MID_SLOT -> navMidSlot = NavMidSlot.fromPref(p.getString(key, null))
-            KEY_ACTION, KEY_AI_LEGACY ->
-                contextAction = p.getString(KEY_ACTION, "NONE")?.takeIf { it != "AI" && it != "AI_RESEARCH" } ?: "NONE"
+            KEY_ACTION -> {
+                val action = p.getString(KEY_ACTION, "BOOKMARK")
+                contextAction = if (action.equals("AI", true) || action.equals("AI_RESEARCH", true)) {
+                    "BOOKMARK"
+                } else if (action.equals("BOOKMARK", true)) {
+                    "BOOKMARK"
+                } else {
+                    "NONE"
+                }
+            }
             BarPrefs.KEY_MERGE_LEADING, BarPrefs.KEY_MERGE_TRAILING ->
                 mergeActions = BarPrefs.getSanitizedMergeActions(p)
         }

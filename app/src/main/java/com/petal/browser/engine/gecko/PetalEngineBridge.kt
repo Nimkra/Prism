@@ -417,8 +417,6 @@ object PetalEngineBridge {
                         contentDisposition = contentDisposition,
                         mimeType = mimeType,
                         contentLength = contentLength,
-                        referrerUrl = referrer,
-                        isPrivate = isPrivate,
                         onCancel = { runCatching { bodyStream.close() } }
                     ) { confirmedName ->
                         val finalName = confirmedName.ifBlank { fileName }
@@ -441,13 +439,9 @@ object PetalEngineBridge {
             }
         }
 
-        if (com.petal.browser.torrent.PetalTorrentEngineManager.handleTorrentOrMagnet(activity, responseUrl, fileName, mimeType)) {
-            return
-        }
-
         activity.runOnUiThread {
             com.petal.browser.ui.components.PetalDownloadDialogBridge.showDownloadConfirmation(
-                activity, responseUrl, contentDisposition, mimeType, contentLength, referrer, isPrivate
+                activity, responseUrl, contentDisposition, mimeType, contentLength
             ) { confirmedName ->
                 val finalName = confirmedName.ifBlank { fileName }
                 com.petal.browser.download.PetalDownloadRouter.download(

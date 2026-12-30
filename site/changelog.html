@@ -209,7 +209,7 @@
 <p><strong>Custom Homepage Resolution &amp; Navigation:</strong> Fixed custom homepage not working when tapping the Home button, opening new tabs, or returning from Settings. <code>PetalBrowserUtils.getEffectiveHomepageUrl</code> now correctly resolves custom URLs with schema normalization and falls back to <code>about:home</code> instead of <code>about:blank</code>. Added <code>viewModel.goHome()</code> and hooked up navigation dock and toolbar buttons.</p>
 </li>
 <li>
-<p><strong>Selectable App Icons &amp; Dynamic Launch Themes:</strong> Choose how Petal looks on your home screen in Settings &gt; App Icon (Bloom, Classic Swirl, Tab Bloom, Petal P, Lens, Shield) with adaptive monochrome styling, dynamic wallpaper coloring, and animated splash screen synchronization on Android 13+ (<code>AppIconSettingsScreen.kt</code>, <code>PetalAppIcons.kt</code>).</p>
+<p><strong>New launcher icon:</strong> Replaced the selectable legacy icons with the supplied blue Petal-and-globe artwork as the single app icon. The old icon picker and its assets have been removed.</p>
 </li>
 <li>
 <p><strong>No more black/gray block or page jump when the bars minimize or return:</strong> the page viewport is no longer resized on every animation frame. It resizes once per collapse/expand (<code>BarCollapseState.viewportCollapsed</code>), the page follows the bars with a view translation, and on collapse the bars wait ~110 ms so Gecko has painted the freed area before they fade (<code>ComposeEngineViewport.kt</code>, <code>MainActivity.settlePillFraction</code>).</p>

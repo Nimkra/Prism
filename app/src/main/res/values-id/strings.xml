@@ -1151,11 +1151,6 @@
     <string name="ui_note_content">Catatan konten</string>
     <string name="ui_enter_text_to_add_to">Masukkan teks untuk ditambahkan ke dokumen…</string>
     <string name="ui_add_note">Tambahkan Catatan</string>
-    <string name="ui_edit_text">Sunting Teks</string>
-    <string name="ui_line_text">Teks baris</string>
-    <string name="ui_close_text_editing">Tutup pengeditan teks</string>
-    <string name="ui_edit_document_text">Edit teks dokumen</string>
-    <string name="ui_undo_last_text_edit">Membatalkan pengeditan teks terakhir</string>
     <string name="ui_page_of">Halaman %1$s dari %2$s</string>
     <string name="ui_find_text">Temukan teks</string>
     <string name="ui_edit_annotate">Edit &amp; Anotasi</string>

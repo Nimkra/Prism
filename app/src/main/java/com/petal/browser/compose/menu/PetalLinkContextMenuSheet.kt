@@ -92,8 +92,6 @@ interface PetalLinkContextMenuHandler {
     fun onCopyImageAddress() { onCopyLinkAddress() }
     fun onDownloadImage() {}
     fun onShareImage() {}
-    fun onScanImage() {}
-    fun onAnalyzeWithPetalAi() {}
 
     // Video actions
     fun onOpenVideoInNewTab() {}
@@ -115,8 +113,6 @@ interface PetalLinkContextMenuHandler {
     // Text selection actions
     fun onSearchWebText(text: String) {}
     fun onSearchWebTextInBackground(text: String) {}
-    fun onResearchWithPetalAi(text: String) {}
-    fun onTranslateText(text: String) {}
     fun onCopySelectedText(text: String) {}
     fun onShareSelectedText(text: String) {}
 
@@ -134,10 +130,8 @@ interface PetalLinkContextMenuHandler {
     fun onToggleReaderMode() {}
     fun onFindInPage() {}
     fun onViewPageSource() {}
-    fun onAiSummarizePage() {}
     fun onSavePageAs() {}
     fun onAddToHomeScreen() {}
-    fun onInspectPage() {}
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -226,7 +220,6 @@ private fun buildSections(
                 MenuAction("copy_image_address", "Copy image address", Icons.Rounded.Link, MenuTone.COPY) { handler.onCopyImageAddress() },
                 MenuAction("save_image", "Save image", Icons.Rounded.SaveAlt, MenuTone.SAVE) { handler.onDownloadImage() },
                 MenuAction("share_image", "Share image", Icons.Rounded.Share, MenuTone.SAVE) { handler.onShareImage() },
-                MenuAction("scan_qr", "Scan QR / Barcode", Icons.Rounded.QrCodeScanner, MenuTone.SEARCH) { handler.onScanImage() },
             ),
         ),
     )
@@ -238,7 +231,6 @@ private fun buildSections(
                 listOf(
                     MenuAction("search_text", "Search the web", Icons.Rounded.Search, MenuTone.SEARCH) { handler.onSearchWebText(text) },
                     MenuAction("search_background", "Search in background tab", Icons.Rounded.OpenInBrowser, MenuTone.SEARCH) { handler.onSearchWebTextInBackground(text) },
-                    MenuAction("translate_text", "Translate text", Icons.Rounded.Translate, MenuTone.SEARCH) { handler.onTranslateText(text) },
                 ),
             ),
             MenuSection(
@@ -366,7 +358,6 @@ private fun buildSections(
         MenuSection(
             "Search",
             listOf(
-                MenuAction("scan_qr", "Scan QR / Barcode", Icons.Rounded.QrCodeScanner, MenuTone.SEARCH) { handler.onScanImage() },
             ),
         ),
     )
@@ -414,7 +405,6 @@ private fun buildSections(
                 MenuAction("reader_mode", "Toggle Reader Mode", Icons.Rounded.MenuBook, MenuTone.OPEN) { handler.onToggleReaderMode() },
                 MenuAction("find_in_page", "Find in page", Icons.Rounded.FindInPage, MenuTone.SEARCH) { handler.onFindInPage() },
                 MenuAction("view_source", "View page source", Icons.Rounded.Code, MenuTone.OPEN) { handler.onViewPageSource() },
-                MenuAction("inspect_page", "Inspect element / DevTools", Icons.Rounded.Terminal, MenuTone.OPEN) { handler.onInspectPage() },
             ),
         ),
     )

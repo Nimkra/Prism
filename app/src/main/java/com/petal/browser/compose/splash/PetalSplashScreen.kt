@@ -7,7 +7,7 @@
  *   with the system/app MaterialTheme colorScheme (Light / Dark / AMOLED).
  * - Procedural web, privacy & security glyph stream with glowing headline.
  * - Clean brand typography without any app icon.
- * - Hand-off from the system launch splash (cookie + pinwheel, see ic_splash_petal_animated): the system
+ * - Hand-off from the system launch splash: the system
  *   splash fades out over this screen while the wordmark and glyph field ease in, so the cookie reads
  *   as "becoming" the title instead of cutting to it.
  */

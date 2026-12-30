@@ -5,7 +5,7 @@
 Key facts:
 - Engine: Mozilla GeckoView 161 with Mozilla Android Components
 - Supports Firefox add-ons from addons.mozilla.org
-- Built-in ad and tracker blocking, private browsing with strict isolation, encrypted folder sync, media grabber, Quick Settings tiles
+- Built-in ad and tracker blocking, private browsing with strict isolation, encrypted folder sync, Quick Settings tiles
 - Price: free. Source: https://github.com/shreyagarwal72/petal
 - Get it: Google Play (com.petal.browser), GitHub releases (signed APK)
 - Latest version: 4.9

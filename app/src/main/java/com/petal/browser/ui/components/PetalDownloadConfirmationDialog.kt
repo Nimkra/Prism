@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
-import com.petal.browser.ui.kit.FilledTonalButton
 import com.petal.browser.ui.kit.Button
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -53,12 +52,10 @@ fun PetalDownloadConfirmationDialog(
     fileSizeFormatted: String,
     isDuplicate: Boolean,
     onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-    onExternalDownload: (() -> Unit)? = null
+    onDismiss: () -> Unit
 ) {
     val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
     val context = androidx.compose.ui.platform.LocalContext.current
-    val sp = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
     val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
     val dialogShape = MaterialTheme.shapes.extraLarge
 
@@ -159,32 +156,6 @@ fun PetalDownloadConfirmationDialog(
 
             val downloadLabel = if (isDuplicate) "Download Again" else "Download"
 
-            if (onExternalDownload != null) {
-                FilledTonalButton(
-                    onClick = onExternalDownload,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        contentColor = MaterialTheme.colorScheme.primary
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 44.dp)
-                ) {
-                    Icon(
-                        Icons.Rounded.OpenInNew,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.ui_download_with_external_downloader),
-                        style = PetalText.button
-                    )
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-            }
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -235,189 +206,6 @@ fun PetalDownloadConfirmationDialog(
     }
 }
 
-@Composable
-fun PetalFirstTimeDownloadEngineDialog(
-    initialEngineKey: String,
-    onConfirm: (com.petal.browser.torrent.PetalTorrentEngineManager.TorrentEngineMode) -> Unit,
-    onDismiss: () -> Unit
-) {
-    var selectedKey by remember { mutableStateOf(initialEngineKey) }
-    val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val sp = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
-    val sheen = com.petal.browser.ui.glass.rememberGlassSheen(isGlass)
-    val dialogShape = MaterialTheme.shapes.extraLarge
-
-    com.petal.browser.ui.glass.PetalGlassContainer(
-        modifier = Modifier.fillMaxWidth(),
-        enabled = isGlass,
-        live = true
-    ) {
-        Surface(
-            shape = dialogShape,
-            color = if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = 0.dp,
-            shadowElevation = if (isGlass) 0.dp else 8.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .liquidGlassChrome(shape = dialogShape, enabled = isGlass, sheenIntensity = sheen),
-            border = null
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp)
-            ) {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(52.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Speed,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Text(
-                text = stringResource(R.string.ui_choose_default_download_engine),
-                style = PetalText.dialogTitle
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = stringResource(R.string.ui_select_your_preferred_high_speed),
-                style = PetalText.dialogBody
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            val engineModes = com.petal.browser.torrent.PetalTorrentEngineManager.TorrentEngineMode.values()
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                engineModes.forEachIndexed { index, mode ->
-                    val isSelected = mode.key.equals(selectedKey, ignoreCase = true)
-                    val blockShape = com.petal.browser.ui.containment.petalStackedBlockShape(index, engineModes.size)
-                    Surface(
-                        shape = blockShape,
-                        color = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        contentColor = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-                        tonalElevation = 0.dp,
-                        shadowElevation = 0.dp,
-                        border = null,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                selectedKey = mode.key
-                            }
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Surface(
-                                shape = com.petal.browser.ui.theme.ExpressiveButtonShape,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
-                                modifier = Modifier.size(36.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = when (mode) {
-                                            com.petal.browser.torrent.PetalTorrentEngineManager.TorrentEngineMode.ENGINE_1DM -> Icons.Rounded.Speed
-                                            com.petal.browser.torrent.PetalTorrentEngineManager.TorrentEngineMode.ENGINE_EMBEDDED -> Icons.Rounded.Download
-                                        },
-                                        contentDescription = null,
-                                        tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
-
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = mode.title,
-                                    style = PetalText.rowTitle,
-                                    maxLines = 2,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = mode.description,
-                                    style = PetalText.rowSubtitle
-                                )
-                            }
-
-                            RadioButton(
-                                selected = isSelected,
-                                onClick = { selectedKey = mode.key }
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Button(
-                    onClick = onDismiss,
-                    shape = RoundedCornerShape(topStart = 50.dp, bottomStart = 50.dp, topEnd = 6.dp, bottomEnd = 6.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.ui_skip),
-                        style = PetalText.button
-                    )
-                }
-
-                Button(
-                    onClick = {
-                        val chosenMode = engineModes.firstOrNull { it.key.equals(selectedKey, ignoreCase = true) }
-                            ?: com.petal.browser.torrent.PetalTorrentEngineManager.TorrentEngineMode.ENGINE_1DM
-                        onConfirm(chosenMode)
-                    },
-                    shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 50.dp, bottomEnd = 50.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.ui_set_as_default),
-                        style = PetalText.button
-                    )
-                }
-            }
-        }
-    }
-    }
-}
-
 object PetalDownloadDialogBridge {
 
     @JvmStatic
@@ -446,79 +234,6 @@ object PetalDownloadDialogBridge {
     }
 
     @JvmStatic
-    fun showFirstTimeEngineSelection(
-        activity: androidx.activity.ComponentActivity,
-        onComplete: () -> Unit
-    ) {
-        activity.runOnUiThread {
-            try {
-                lateinit var engineDialog: androidx.appcompat.app.AlertDialog
-
-                val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(activity)
-                val styleName = sp.getString("sp_color_style", "TONAL_SPOT") ?: "TONAL_SPOT"
-                val paletteId = sp.getString("sp_palette_id", com.petal.browser.ui.theme.defaultPaletteId) ?: com.petal.browser.ui.theme.defaultPaletteId
-                val dynamicColor = sp.getBoolean("useDynamicColor", com.petal.browser.ui.theme.isDynamicColorSupported)
-                val isAmoled = sp.getBoolean("sp_amoled", false)
-
-                val colorStyle = try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
-                val initialEngineKey = com.petal.browser.torrent.PetalTorrentEngineManager.getSelectedEngineMode(activity).key
-
-                val composeView = ComposeView(activity).apply {
-                    setViewTreeLifecycleOwner(activity)
-                    setViewTreeViewModelStoreOwner(activity)
-                    setViewTreeSavedStateRegistryOwner(activity)
-                    setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-                    setContent {
-                        val hostSource = activity.findViewById<android.view.View>(com.petal.browser.R.id.main)
-                            ?: activity.findViewById(android.R.id.content)
-                        val fontState = com.petal.browser.ui.theme.rememberFontState()
-                        CompositionLocalProvider(LocalPetalGlassSource provides hostSource) {
-                            PetalExpressiveTheme(
-                                dynamicColor = dynamicColor,
-                                useAmoled = isAmoled,
-                                fontState = fontState,
-                                colorStyle = colorStyle,
-                                paletteId = paletteId
-                            ) {
-                                PetalFirstTimeDownloadEngineDialog(
-                                    initialEngineKey = initialEngineKey,
-                                    onConfirm = { chosenMode ->
-                                        com.petal.browser.torrent.PetalTorrentEngineManager.setEngineMode(activity, chosenMode)
-                                        if (engineDialog.isShowing) engineDialog.dismiss()
-                                        onComplete()
-                                    },
-                                    onDismiss = {
-                                        com.petal.browser.torrent.PetalTorrentEngineManager.setEnginePromptCompleted(activity)
-                                        if (engineDialog.isShowing) engineDialog.dismiss()
-                                        onComplete()
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-
-                engineDialog = com.petal.browser.ui.components.PetalAlertDialogBuilder(activity)
-                    .setView(composeView)
-                    .setCancelable(true)
-                    .setOnCancelListener {
-                        com.petal.browser.torrent.PetalTorrentEngineManager.setEnginePromptCompleted(activity)
-                        onComplete()
-                    }
-                    .create()
-
-                engineDialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
-                engineDialog.show()
-                com.petal.browser.unit.PetalAndroidUtils.setupDialog(activity, engineDialog)
-            } catch (e: Exception) {
-                e.printStackTrace()
-                com.petal.browser.torrent.PetalTorrentEngineManager.setEnginePromptCompleted(activity)
-                onComplete()
-            }
-        }
-    }
-
-    @JvmStatic
     @JvmOverloads
     fun showDownloadConfirmation(
         context: Context,
@@ -526,8 +241,6 @@ object PetalDownloadDialogBridge {
         contentDisposition: String?,
         mimeType: String?,
         contentLength: Long,
-        referrerUrl: String? = null,
-        isPrivate: Boolean = false,
         onCancel: () -> Unit = {},
         onConfirmDownload: (String) -> Unit
     ) {
@@ -572,28 +285,6 @@ object PetalDownloadDialogBridge {
 
                     val colorStyle = try { com.petal.browser.ui.theme.ColorStyle.valueOf(styleName) } catch (e: Exception) { com.petal.browser.ui.theme.ColorStyle.TONAL_SPOT }
 
-                    // Magnet links can't go through the plain-URL external path (it would rewrite
-                    // "magnet:" to "https://magnet:"), so the option is hidden (null) for them.
-                    val externalDownloadAction: (() -> Unit)? =
-                        // Private downloads never leave the browser: no external manager option.
-                        if (isPrivate || url.startsWith("magnet:", ignoreCase = true)) {
-                            null
-                        } else {
-                            fun() {
-                                finishConfirm {
-                                    if (dialog.isShowing) dialog.dismiss()
-                                    val launched = com.petal.browser.unit.ExternalDownloadManagerHelper.launchDownloadInExternalManager(
-                                        activity, url, guessedFileName, mimeType, null,
-                                        null, null, referrerUrl
-                                    )
-                                    if (!launched) {
-                                        com.petal.browser.view.PetalToast.show(activity, "No external downloader found, downloading in Prism")
-                                        onConfirmDownload(guessedFileName)
-                                    }
-                                }
-                            }
-                        }
-
                     val composeView = ComposeView(activity).apply {
                         setViewTreeLifecycleOwner(activity)
                         setViewTreeViewModelStoreOwner(activity)
@@ -618,16 +309,13 @@ object PetalDownloadDialogBridge {
                                         onConfirm = {
                                             finishConfirm {
                                                 if (dialog.isShowing) dialog.dismiss()
-                                                if (!com.petal.browser.torrent.PetalTorrentEngineManager.handleTorrentOrMagnet(activity, url, guessedFileName, mimeType)) {
-                                                    onConfirmDownload(guessedFileName)
-                                                }
+                                                onConfirmDownload(guessedFileName)
                                             }
                                         },
                                         onDismiss = {
                                             if (dialog.isShowing) dialog.dismiss()
                                             finishCancel()
-                                        },
-                                        onExternalDownload = externalDownloadAction
+                                        }
                                     )
                                 }
                             }

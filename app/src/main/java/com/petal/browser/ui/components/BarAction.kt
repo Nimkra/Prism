@@ -93,22 +93,6 @@ enum class BarAction(
         supportsBadge = false,
         supportsLongPress = true
     ),
-    AI(
-        id = "AI",
-        label = "Prism AI",
-        icon = Icons.Rounded.AutoAwesome,
-        isAvailable = false,
-        supportsBadge = false,
-        supportsLongPress = false
-    ),
-    AI_RESEARCH(
-        id = "AI_RESEARCH",
-        label = "AI Research",
-        icon = Icons.Rounded.AutoAwesome,
-        isAvailable = false, // Legacy alias migrated to AI in fromId(); hidden from picker to prevent duplicate selection.
-        supportsBadge = false,
-        supportsLongPress = false
-    ),
     READER(
         id = "READER",
         label = "Reader View",
@@ -154,7 +138,6 @@ enum class BarAction(
     @get:androidx.annotation.StringRes
     val labelRes: Int
         get() = when (this) {
-            AI -> R.string.bar_ai
             TABS -> R.string.bar_tabs
             NEW_TAB -> R.string.bar_new_tab
             HOME -> R.string.bar_home
@@ -164,7 +147,6 @@ enum class BarAction(
             RELOAD -> R.string.bar_reload
             SHARE -> R.string.bar_share
             BOOKMARK -> R.string.bar_bookmark
-            AI_RESEARCH -> R.string.bar_ai_research
             READER -> R.string.bar_reader_view
             DOWNLOADS -> R.string.bar_downloads
             FIND_IN_PAGE -> R.string.bar_find_in_page
@@ -176,7 +158,6 @@ enum class BarAction(
         fun fromId(rawId: String?): BarAction? {
             if (rawId.isNullOrBlank()) return null
             val clean = rawId.trim().uppercase()
-            if (clean == "AI_RESEARCH") return AI
             return entries.firstOrNull { it.id.equals(clean, ignoreCase = true) }
         }
 

@@ -2,26 +2,16 @@ package com.petal.browser.compose.settings.screens
 
 import com.petal.browser.ui.theme.PetalText
 
-import com.petal.browser.ui.components.PetalSpring
-
 import android.graphics.drawable.AdaptiveIconDrawable
-import android.graphics.drawable.Animatable
 import android.graphics.drawable.LayerDrawable
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
@@ -37,17 +27,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -56,8 +38,6 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.petal.browser.R
-import com.petal.browser.appicon.PetalAppIcon
-import com.petal.browser.appicon.PetalAppIcons
 import com.petal.browser.compose.settings.viewmodel.AppearanceSettingsViewModel
 import com.petal.browser.compose.splash.PetalSplashScreen
 import com.petal.browser.compose.splash.PetalSplashState
@@ -72,13 +52,10 @@ import com.petal.browser.ui.containment.PetalSettingsSection
 import com.petal.browser.ui.containment.PetalSettingsToggleRow
 import com.petal.browser.ui.layout.LiquidRippleEffect
 
-private const val ICONS_PER_ROW = 3
-
 /**
- * Settings > App Icon & Intro.
+ * Settings > Launch & Ripple.
  *
- * Queues launcher icon switches cleanly in `sp_pending_app_icon` to apply when Prism closes or
- * backgrounds, configures startup launch style (`intro` / `quantum`), and manages launch ripple.
+ * Configures startup launch style (`intro` / `quantum`) and manages the launch ripple.
  */
 @Composable
 fun AppIconSettingsScreen(
@@ -87,10 +64,7 @@ fun AppIconSettingsScreen(
     targetHighlightItemId: String? = null,
     viewModel: AppearanceSettingsViewModel = hiltViewModel()
 ) {
-    val context = LocalContext.current
     val hostView = LocalView.current
-    val activeIcon = remember(context) { PetalAppIcons.current(context) }
-    var selected by remember(context) { mutableStateOf(PetalAppIcons.pending(context) ?: activeIcon) }
     val launchStyle by viewModel.launchStyle.collectAsStateWithLifecycle()
     val launchRippleEnabled by viewModel.launchRippleEnabled.collectAsStateWithLifecycle()
     var showIntro by remember { mutableStateOf(false) }
@@ -122,58 +96,6 @@ fun AppIconSettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 PetalSettingsSection(
-                    title = stringResource(R.string.app_icon_choose),
-                    icon = Icons.Rounded.Spa,
-                    cardId = "app_icon_choose",
-                    targetHighlightId = targetHighlightItemId
-                ) {
-                    Text(
-                        text = stringResource(R.string.app_icon_choose_hint),
-                        style = PetalText.caption,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
-                    )
-                    PetalAppIcon.values().toList().chunked(ICONS_PER_ROW).forEach { row ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
-                            row.forEach { icon ->
-                                IconChoice(
-                                    icon = icon,
-                                    selected = icon == selected,
-                                    onClick = { center ->
-                                        if (icon != selected) {
-                                            PetalAppIcons.queueIconChange(context, icon)
-                                            selected = icon
-                                            LiquidRippleEffect.trigger(hostView, center?.x, center?.y)
-                                        }
-                                    }
-                                )
-                            }
-                            repeat(ICONS_PER_ROW - row.size) { Spacer(Modifier.width(IconCellWidth)) }
-                        }
-                    }
-                    Text(
-                        text = stringResource(selected.descriptionRes),
-                        style = PetalText.cardBody,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
-                    )
-                    val selectedName = stringResource(selected.labelRes)
-                    Text(
-                        text = if (selected != activeIcon) {
-                            "The new $selectedName icon appears after you close Prism."
-                        } else {
-                            "The new icon appears after you close Prism."
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (selected != activeIcon) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-                    )
-                }
-
-                PetalSettingsSection(
                     title = "Launch style",
                     icon = Icons.Rounded.AutoAwesome,
                     cardId = "app_icon_intro",
@@ -184,7 +106,7 @@ fun AppIconSettingsScreen(
                         Triple(
                             PetalSplashState.STYLE_INTRO,
                             "App Intro",
-                            "Animated icon splash matched to your chosen Prism icon"
+                            "Standard Android launch splash with the Petal icon"
                         ),
                         Triple(
                             PetalSplashState.STYLE_QUANTUM,
@@ -288,7 +210,7 @@ fun AppIconSettingsScreen(
     }
 
     if (showIntro) {
-        IntroPreviewDialog(icon = selected, onDismiss = { showIntro = false })
+        IntroPreviewDialog(onDismiss = { showIntro = false })
     }
 
     if (showQuantumPreview) {
@@ -310,86 +232,8 @@ fun AppIconSettingsScreen(
     }
 }
 
-private val IconCellWidth = 100.dp
-
 @Composable
-private fun IconChoice(icon: PetalAppIcon, selected: Boolean, onClick: (Offset?) -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    val scale by animateFloatAsState(
-        targetValue = if (selected) 1f else 0.92f,
-        animationSpec = PetalSpring.calm(),
-        label = "app_icon_choice_scale"
-    )
-    var cardCenter by remember { mutableStateOf<Offset?>(null) }
-    val shape = RoundedCornerShape(24.dp)
-    Column(
-        modifier = Modifier
-            .width(IconCellWidth)
-            .onGloballyPositioned { coords ->
-                val pos = coords.positionInWindow()
-                cardCenter = Offset(
-                    pos.x + coords.size.width / 2f,
-                    pos.y + coords.size.height / 2f
-                )
-            }
-            .clip(RoundedCornerShape(20.dp))
-            .clickable { onClick(cardCenter) }
-            .padding(vertical = 8.dp, horizontal = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier
-                .size(72.dp)
-                .graphicsLayer { scaleX = scale; scaleY = scale }
-                .border(if (selected) 3.dp else 0.dp, scheme.primary, shape)
-                .clip(shape)
-        ) {
-            // Adaptive icons are 108dp with the visible area in the middle 72dp (2/3); scale the layers
-            // up by 1.5 so our own rounded clip shows exactly the visible part, full-bleed.
-            DrawableImage(
-                res = icon.launcherRes,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer { scaleX = 1.5f; scaleY = 1.5f },
-                flattenAdaptive = true
-            )
-            if (selected) {
-                Surface(
-                    color = scheme.primary,
-                    shape = CircleShape,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(4.dp)
-                        .size(22.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.Check,
-                            contentDescription = stringResource(R.string.app_icon_selected),
-                            tint = scheme.onPrimary,
-                            modifier = Modifier.size(14.dp)
-                        )
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(icon.labelRes),
-            style = PetalText.chip.copy(
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-            ),
-            color = if (selected) scheme.primary else scheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
-private fun IntroPreviewDialog(icon: PetalAppIcon, onDismiss: () -> Unit) {
-    var replay by remember { mutableStateOf(0) }
+private fun IntroPreviewDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(32.dp),
@@ -399,23 +243,19 @@ private fun IntroPreviewDialog(icon: PetalAppIcon, onDismiss: () -> Unit) {
                 modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // key(replay) re-creates the drawable, so Replay restarts the animation from frame 0.
-                key(replay) {
-                    DrawableImage(
-                        res = icon.introRes,
-                        modifier = Modifier.size(220.dp),
-                        animate = true
-                    )
-                }
+                DrawableImage(
+                    res = R.mipmap.ic_launcher,
+                    modifier = Modifier.size(220.dp),
+                    flattenAdaptive = true
+                )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = stringResource(icon.labelRes),
+                    text = stringResource(R.string.app_name),
                     style = PetalText.cardTitle,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { replay++ }) { Text(stringResource(R.string.app_icon_intro_replay)) }
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.app_icon_intro_done)) }
                 }
             }
@@ -424,15 +264,13 @@ private fun IntroPreviewDialog(icon: PetalAppIcon, onDismiss: () -> Unit) {
 }
 
 /**
- * Shows a framework drawable resource. [flattenAdaptive] draws an adaptive icon's background and
- * foreground layers unmasked (the caller applies its own shape); [animate] starts an AnimatedVectorDrawable.
+ * Draws an adaptive icon's background and foreground layers unmasked for the launch preview.
  */
 @Composable
 private fun DrawableImage(
     @DrawableRes res: Int,
     modifier: Modifier = Modifier,
-    flattenAdaptive: Boolean = false,
-    animate: Boolean = false
+    flattenAdaptive: Boolean = false
 ) {
     AndroidView(
         modifier = modifier,
@@ -444,8 +282,6 @@ private fun DrawableImage(
                     d = LayerDrawable(arrayOf(d.background, d.foreground))
                 }
                 setImageDrawable(d)
-                val animatable = d as? Animatable
-                if (animate && animatable != null) post { animatable.start() }
             }
         }
     )

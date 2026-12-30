@@ -95,10 +95,6 @@ fun AppearanceGlassPage(
     val liquidGlassContainments by viewModel.liquidGlassContainments.collectAsStateWithLifecycle()
     val liquidGlassBottomNav by viewModel.liquidGlassBottomNav.collectAsStateWithLifecycle()
     val liquidGlassAddressBar by viewModel.liquidGlassAddressBar.collectAsStateWithLifecycle()
-    val liquidGlassBgMode by viewModel.liquidGlassBgMode.collectAsStateWithLifecycle()
-    val liquidGlassBgImageUri by viewModel.liquidGlassBgImageUri.collectAsStateWithLifecycle()
-    val liquidGlassBgDim by viewModel.liquidGlassBgDim.collectAsStateWithLifecycle()
-    val liquidGlassBgBlur by viewModel.liquidGlassBgBlur.collectAsStateWithLifecycle()
     val onLiquidGlassEnabledChange: (Boolean) -> Unit = viewModel::setLiquidGlassEnabled
     val onLiquidGlassAlphaChange: (Float) -> Unit = viewModel::setLiquidGlassAlpha
     val onLiquidGlassSheenChange: (Float) -> Unit = viewModel::setLiquidGlassSheen
@@ -107,10 +103,6 @@ fun AppearanceGlassPage(
     val onLiquidGlassContainmentsChange: (Boolean) -> Unit = viewModel::setLiquidGlassContainments
     val onLiquidGlassBottomNavChange: (Boolean) -> Unit = viewModel::setLiquidGlassBottomNav
     val onLiquidGlassAddressBarChange: (Boolean) -> Unit = viewModel::setLiquidGlassAddressBar
-    val onLiquidGlassBgModeChange: (String) -> Unit = viewModel::setLiquidGlassBgMode
-    val onLiquidGlassBgImageUriChange: (String) -> Unit = viewModel::setLiquidGlassBgImageUri
-    val onLiquidGlassBgDimChange: (Float) -> Unit = viewModel::setLiquidGlassBgDim
-    val onLiquidGlassBgBlurChange: (Float) -> Unit = viewModel::setLiquidGlassBgBlur
 
     val onSelectExperience: (UiExperience) -> Unit = { exp ->
         val isGlass = (exp == UiExperience.LIQUID_GLASS)
@@ -121,130 +113,12 @@ fun AppearanceGlassPage(
         PetalLayoutState.update(context) { current -> current.copy(uiExperience = exp) }
     }
 
-    // Liquid Glass Background Image Picker states
-    var showBgPickerChoice by remember { mutableStateOf(false) }
-    var showBuiltInImagePicker by remember { mutableStateOf(false) }
-    var pendingGlassCropUri by remember { mutableStateOf<android.net.Uri?>(null) }
-
-    val photoPickerLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        contract = androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()
-    ) { uri: android.net.Uri? ->
-        uri?.let {
-            try {
-                context.contentResolver.takePersistableUriPermission(
-                    it,
-                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-            } catch (_: Throwable) {}
-            pendingGlassCropUri = it
-        }
-    }
-
     AppearanceSubPageScaffold(
         title = "Glass & Blur",
         subtitle = "Liquid Glass surfaces and background blur",
         pageSeed = "appearance_glass",
         onBack = onBack,
         modifier = modifier,
-        overlay = {
-            if (showBgPickerChoice) {
-                com.petal.browser.ui.containment.PetalSheet(
-                    onDismissRequest = { showBgPickerChoice = false }
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .padding(top = 8.dp, bottom = 28.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text(
-                            text = "Choose Wallpaper Source",
-                            style = PetalText.sheetTitle,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Select an image using Prism's built-in file picker or your device's media gallery.",
-                            style = PetalText.pageSubtitle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        Spacer(Modifier.height(4.dp))
-
-                        com.petal.browser.ui.containment.PetalSelectableOptionCard(
-                            title = "Prism Built-in File & Image Picker",
-                            subtitle = "Browse device folders, downloads, and storage roots directly in Prism",
-                            selected = false,
-                            onClick = {
-                                showBgPickerChoice = false
-                                showBuiltInImagePicker = true
-                            },
-                            leading = {
-                                com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                    icon = Icons.Rounded.FolderOpen,
-                                    container = MaterialTheme.colorScheme.primaryContainer,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
-                            }
-                        )
-
-                        com.petal.browser.ui.containment.PetalSelectableOptionCard(
-                            title = "System Media Gallery",
-                            subtitle = "Select from Google Photos, Gallery or System File Picker",
-                            selected = false,
-                            onClick = {
-                                showBgPickerChoice = false
-                                photoPickerLauncher.launch(
-                                    androidx.activity.result.PickVisualMediaRequest(
-                                        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly
-                                    )
-                                )
-                            },
-                            leading = {
-                                com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                    icon = Icons.Rounded.PhotoLibrary,
-                                    container = MaterialTheme.colorScheme.secondaryContainer,
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                            }
-                        )
-                    }
-                }
-            }
-
-            if (showBuiltInImagePicker) {
-                com.petal.browser.compose.file.PetalFilePickerScreen(
-                    mimeTypes = arrayOf("image/*"),
-                    onDismissRequest = { showBuiltInImagePicker = false },
-                    onFileSelected = { file ->
-                        showBuiltInImagePicker = false
-                        pendingGlassCropUri = android.net.Uri.fromFile(file)
-                    },
-                    onBrowseSystemFallback = {
-                        showBuiltInImagePicker = false
-                        photoPickerLauncher.launch(
-                            androidx.activity.result.PickVisualMediaRequest(
-                                androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly
-                            )
-                        )
-                    }
-                )
-            }
-
-            pendingGlassCropUri?.let { cropUri ->
-                PetalWallpaperCropSheet(
-                    imageUri = cropUri,
-                    title = "Crop Liquid Glass Wallpaper",
-                    buttonLabel = "Apply Liquid Glass Wallpaper",
-                    onDismiss = { pendingGlassCropUri = null },
-                    onWallpaperCropped = { croppedLocalUri ->
-                        pendingGlassCropUri = null
-                        onLiquidGlassBgImageUriChange(croppedLocalUri.toString())
-                        onLiquidGlassBgModeChange("IMAGE")
-                    }
-                )
-            }
-        }
     ) {
         // Tuning state is hoisted so the preview, sliders and reset share it.
                         // Real-time local state so sliding immediately updates on this screen and system-wide without lag
@@ -474,176 +348,6 @@ fun AppearanceGlassPage(
                                         sp.edit().putBoolean("sp_liquid_glass_progressive_blur", it).apply()
                                     }
                                 )
-            }
-
-            PetalSettingsSection(title = "Glass background") {
-                com.petal.browser.ui.containment.PetalHeroCard {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ExpressiveButtonGroup(
-                            items = listOf(
-                                ExpressiveSegmentItem(id = "BLOOM_GLASS", label = "Bloom + glass", icon = Icons.Rounded.BubbleChart),
-                                ExpressiveSegmentItem(id = "IMAGE", label = "Wallpaper", icon = Icons.Rounded.Wallpaper)
-                            ),
-                            selectedId = if (liquidGlassBgMode == "STRIDE" || liquidGlassBgMode == "MORPHING") "BLOOM_GLASS" else liquidGlassBgMode,
-                            onItemSelected = onLiquidGlassBgModeChange,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-
-                        // Live Preview of Bloom behind sample glass cards
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(120.dp)
-                        ) {
-                            Box(Modifier.fillMaxSize()) {
-                                com.petal.browser.ui.components.PetalBloomBackground(
-                                    pageSeed = "glass_preview",
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                                Surface(
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
-                                    modifier = Modifier
-                                        .align(Alignment.Center)
-                                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                                        .fillMaxWidth(0.9f)
-                                        .height(64.dp)
-                                        .liquidGlassChrome(RoundedCornerShape(16.dp), enabled = true)
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .padding(horizontal = 14.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.AutoAwesome,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                        Column {
-                                            Text(
-                                                text = "Bloom + Glass Preview",
-                                                style = PetalText.cardTitle,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                            Text(
-                                                text = "Tonal M3E shapes with live refraction",
-                                                style = PetalText.cardBody,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        if (liquidGlassBgMode == "IMAGE") {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 4.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Button(
-                                        onClick = { showBgPickerChoice = true },
-                                        modifier = Modifier.weight(1f),
-                                        shape = if (liquidGlassBgImageUri.isNotEmpty()) {
-                                            RoundedCornerShape(topStart = 50.dp, bottomStart = 50.dp, topEnd = 6.dp, bottomEnd = 6.dp)
-                                        } else {
-                                            RoundedCornerShape(50.dp)
-                                        }, glass = false
-                                    ) {
-                                        Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(if (liquidGlassBgImageUri.isNotEmpty()) "Replace Image" else "Choose Image")
-                                    }
-
-                                    if (liquidGlassBgImageUri.isNotEmpty()) {
-                                        FilledTonalButton(
-                                            onClick = {
-                                                onLiquidGlassBgImageUriChange("")
-                                                onLiquidGlassBgModeChange("BLOOM_GLASS")
-                                            },
-                                            shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 50.dp, bottomEnd = 50.dp),
-                                            colors = ButtonDefaults.filledTonalButtonColors(
-                                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                                contentColor = MaterialTheme.colorScheme.onSurface
-                                            ), glass = false
-                                        ) {
-                                            Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Spacer(Modifier.width(4.dp))
-                                            Text("Clear")
-                                        }
-                                    }
-                                }
-
-                                if (liquidGlassBgImageUri.isNotEmpty()) {
-                                    // Image Dim Slider
-                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = "Wallpaper Dim Level",
-                                                style = PetalText.sectionHeader,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Text(
-                                                text = "${Math.round(liquidGlassBgDim * 100)}%",
-                                                style = PetalText.value,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
-                                        PetalSlider(
-                                            value = liquidGlassBgDim,
-                                            onValueChange = onLiquidGlassBgDimChange,
-                                            valueRange = 0f..0.85f,
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
-                                    }
-
-                                    // Image Blur Slider
-                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = "Wallpaper Blur Radius",
-                                                style = PetalText.sectionHeader,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Text(
-                                                text = "${Math.round(liquidGlassBgBlur)} dp",
-                                                style = PetalText.value,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
-                                        PetalSlider(
-                                            value = liquidGlassBgBlur,
-                                            onValueChange = onLiquidGlassBgBlurChange,
-                                            valueRange = 0f..40f,
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
 

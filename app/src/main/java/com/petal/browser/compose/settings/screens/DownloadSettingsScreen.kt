@@ -35,7 +35,6 @@ import com.petal.browser.compose.settings.viewmodel.DownloadSettingsViewModel
 import com.petal.browser.download.PetalBatteryOptimization
 import com.petal.browser.download.PetalParallelFetchClient
 import com.petal.browser.ui.components.ExpressiveHeader
-import com.petal.browser.unit.ExternalDownloadManagerHelper
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.sp
@@ -50,19 +49,16 @@ fun DownloadSettingsScreen(
     targetHighlightItemId: String? = null,
     viewModel: DownloadSettingsViewModel = hiltViewModel()
 ) {
-    val downloadManagerMode by viewModel.downloadManagerMode.collectAsStateWithLifecycle()
     val confirmDownloadDelete by viewModel.confirmDownloadDelete.collectAsStateWithLifecycle()
     val deleteDownloadFile by viewModel.deleteDownloadFile.collectAsStateWithLifecycle()
     val autoPreviewDownloadedImages by viewModel.autoPreviewDownloadedImages.collectAsStateWithLifecycle()
     val liveUpdates by viewModel.liveUpdates.collectAsStateWithLifecycle()
 
     DownloadSettingsScreenContent(
-        downloadManagerMode = downloadManagerMode,
         confirmFileDelete = confirmDownloadDelete,
         deleteFromStorage = deleteDownloadFile,
         autoPreviewDownloadedImages = autoPreviewDownloadedImages,
         liveUpdates = liveUpdates,
-        onDownloadManagerModeChange = viewModel::setDownloadManagerMode,
         onConfirmFileDeleteChange = viewModel::setConfirmDownloadDelete,
         onDeleteFromStorageChange = viewModel::setDeleteDownloadFile,
         onAutoPreviewDownloadedImagesChange = viewModel::setAutoPreviewDownloadedImages,
@@ -76,12 +72,10 @@ fun DownloadSettingsScreen(
 
 @Composable
 fun DownloadSettingsScreenContent(
-    downloadManagerMode: String,
     confirmFileDelete: Boolean,
     deleteFromStorage: Boolean,
     autoPreviewDownloadedImages: Boolean,
     liveUpdates: Boolean,
-    onDownloadManagerModeChange: (String) -> Unit,
     onConfirmFileDeleteChange: (Boolean) -> Unit,
     onDeleteFromStorageChange: (Boolean) -> Unit,
     onAutoPreviewDownloadedImagesChange: (Boolean) -> Unit,
@@ -92,10 +86,6 @@ fun DownloadSettingsScreenContent(
     viewModel: DownloadSettingsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
-    val installedDownloaders = remember(context) {
-        ExternalDownloadManagerHelper.getInstalledDownloaders(context)
-    }
-
     val smartRouting by viewModel.smartDownloadRouting.collectAsStateWithLifecycle()
     val parallelEnabled by viewModel.parallelDownloads.collectAsStateWithLifecycle()
     val connections by viewModel.parallelConnections.collectAsStateWithLifecycle()
@@ -529,126 +519,6 @@ fun DownloadSettingsScreenContent(
                                 position = rowPosition,
                                 onCheckedChange = { viewModel.setOfferClipboardImport(it) }
                             )
-                        }
-                    }
-                }
-
-                // Default Download Manager Card
-                PetalSettingsSection(
-                    title = stringResource(R.string.ui_default_download_manager),
-                    icon = Icons.Rounded.Download,
-                    cardId = "misc_download",
-                    targetHighlightId = targetHighlightItemId
-                ) {
-                    Text(
-                        text = stringResource(R.string.ui_choose_whether_downloads_are_handled),
-                        style = PetalText.caption,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    val totalOptions = 2 + installedDownloaders.size
-                    com.petal.browser.ui.containment.PetalGroup(rowCount = totalOptions) { index, position ->
-                        when {
-                            index == 0 -> {
-                                val isInApp = downloadManagerMode == ExternalDownloadManagerHelper.MODE_IN_APP
-                                com.petal.browser.ui.containment.PetalGroupListRow(
-                                    position = position,
-                                    selected = isInApp,
-                                    onClick = { onDownloadManagerModeChange(ExternalDownloadManagerHelper.MODE_IN_APP) },
-                                    leading = {
-                                        com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                            icon = Icons.Rounded.Speed,
-                                            variant = if (isInApp) com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY else com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL
-                                        )
-                                    },
-                                    content = {
-                                        Text(
-                                            text = stringResource(R.string.ui_in_app_downloader_fast_multi),
-                                            style = PetalText.rowTitle,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.ui_native_petal_accelerated_downloader_wi),
-                                            style = PetalText.rowSubtitle,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    },
-                                    trailing = {
-                                        RadioButton(
-                                            selected = isInApp,
-                                            onClick = { onDownloadManagerModeChange(ExternalDownloadManagerHelper.MODE_IN_APP) }
-                                        )
-                                    }
-                                )
-                            }
-                            index <= installedDownloaders.size -> {
-                                val downloader = installedDownloaders[index - 1]
-                                val isSelected = downloadManagerMode.equals(downloader.key, ignoreCase = true)
-                                com.petal.browser.ui.containment.PetalGroupListRow(
-                                    position = position,
-                                    selected = isSelected,
-                                    onClick = { onDownloadManagerModeChange(downloader.key) },
-                                    leading = {
-                                        com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                            icon = Icons.Rounded.OpenInNew,
-                                            variant = if (isSelected) com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY else com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL
-                                        )
-                                    },
-                                    content = {
-                                        Text(
-                                            text = downloader.displayName,
-                                            style = PetalText.rowTitle,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.ui_installed_external_download_manager_wi),
-                                            style = PetalText.rowSubtitle,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    },
-                                    trailing = {
-                                        RadioButton(
-                                            selected = isSelected,
-                                            onClick = { onDownloadManagerModeChange(downloader.key) }
-                                        )
-                                    }
-                                )
-                            }
-                            else -> {
-                                val isExternalAuto = downloadManagerMode != ExternalDownloadManagerHelper.MODE_IN_APP &&
-                                    installedDownloaders.none { it.key.equals(downloadManagerMode, ignoreCase = true) }
-                                com.petal.browser.ui.containment.PetalGroupListRow(
-                                    position = position,
-                                    selected = isExternalAuto,
-                                    onClick = { onDownloadManagerModeChange(ExternalDownloadManagerHelper.MODE_EXTERNAL_AUTO) },
-                                    leading = {
-                                        com.petal.browser.ui.containment.PetalGroupIconBadge(
-                                            icon = Icons.Rounded.OpenInNew,
-                                            variant = if (isExternalAuto) com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY else com.petal.browser.ui.containment.PetalBadgeVariant.SURFACE_TONAL
-                                        )
-                                    },
-                                    content = {
-                                        Text(
-                                            text = stringResource(R.string.ui_external_app_auto_chooser),
-                                            style = PetalText.rowTitle,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.ui_prompt_system_chooser_or_dispatch),
-                                            style = PetalText.rowSubtitle,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    },
-                                    trailing = {
-                                        RadioButton(
-                                            selected = isExternalAuto,
-                                            onClick = { onDownloadManagerModeChange(ExternalDownloadManagerHelper.MODE_EXTERNAL_AUTO) }
-                                        )
-                                    }
-                                )
-                            }
                         }
                     }
                 }

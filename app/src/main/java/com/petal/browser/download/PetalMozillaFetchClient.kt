@@ -70,7 +70,7 @@ class PetalOkHttpFetchClient(
 
 /**
  * Per-URL extra request headers (Referer, Cookie, signed-URL headers, User-Agent) for downloads
- * started outside a Gecko page context, e.g. the media sniffer. DownloadState cannot carry
+ * started outside a Gecko page context. DownloadState cannot carry
  * arbitrary headers, so [PetalMozillaFetchClient] injects them when the request is sent.
  */
 /**
