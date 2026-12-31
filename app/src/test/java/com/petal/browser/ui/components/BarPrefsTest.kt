@@ -122,6 +122,16 @@ class BarPrefsTest {
     }
 
     @Test
+    fun addressBarDefaultsToBottomAndHonorsExplicitTopChoice() {
+        assertTrue(BarPrefs.isBottomPosition(createFakeSharedPreferences(emptyMap())))
+        assertFalse(
+            BarPrefs.isBottomPosition(
+                createFakeSharedPreferences(mapOf(BarPrefs.KEY_ADDRESS_BAR_POSITION to "TOP"))
+            )
+        )
+    }
+
+    @Test
     fun testBarPrefsCaseInsensitiveIds() {
         val actions = BarAction.parseActionList("tabs,new_tab,menu")
         assertEquals(listOf(BarAction.TABS, BarAction.NEW_TAB, BarAction.MENU), actions)

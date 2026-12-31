@@ -57,7 +57,7 @@ object BarPrefs {
 
     @JvmStatic
     fun isBottomPosition(sp: SharedPreferences): Boolean =
-        "BOTTOM".equals(sp.getString(KEY_ADDRESS_BAR_POSITION, "TOP"), ignoreCase = true)
+        "BOTTOM".equals(sp.getString(KEY_ADDRESS_BAR_POSITION, "BOTTOM"), ignoreCase = true)
 
     @JvmStatic
     fun isHideOnScrollEnabled(sp: SharedPreferences): Boolean =
