@@ -159,7 +159,7 @@ configurations.all {
         force 'org.mozilla.geckoview:geckoview-beta:161.0.20261118090429'
         force 'org.jetbrains.kotlin:kotlin-stdlib:2.4.21'
         force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.4.21'
-        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.4.21'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0'
         force 'org.jetbrains.kotlin:kotlin-stdlib-common:2.4.21'
         force 'org.jetbrains.kotlin:kotlin-reflect:2.4.21'
         // Dagger/Hilt (>= 2.57) no longer shades kotlin-metadata-jvm. Its bundled reader tops out at
