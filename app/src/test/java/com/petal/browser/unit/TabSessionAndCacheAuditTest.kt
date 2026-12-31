@@ -21,7 +21,7 @@ class TabSessionAndCacheAuditTest {
     ): SharedPreferences {
         val sp = mock(SharedPreferences::class.java)
         `when`(sp.getBoolean("sp_clear_cache", false)).thenReturn(cache)
-        `when`(sp.getBoolean("sp_clear_cookie", false)).thenReturn(cookie)
+        `when`(sp.getBoolean("sp_clear_cookie", true)).thenReturn(cookie)
         `when`(sp.getBoolean("sp_clearIndexedDB", false)).thenReturn(indexedDb)
         `when`(sp.getBoolean("sp_clear_permissions", false)).thenReturn(permissions)
         `when`(sp.getBoolean("sp_clear_autofill", false)).thenReturn(autofill)
@@ -46,6 +46,7 @@ class TabSessionAndCacheAuditTest {
         val expected = PetalCacheManager.Flags.ALL_CACHES or
             PetalCacheManager.Flags.COOKIES or
             PetalCacheManager.Flags.DOM_WEB_STORAGE or
+        PetalCacheManager.Flags.SITE_SETTINGS or
             PetalCacheManager.Flags.PERMISSIONS or
             PetalCacheManager.Flags.AUTH_SESSIONS
         assertEquals(expected, PetalBrowserUtils.clearCacheFlagsForPrefs(sp))
@@ -53,9 +54,18 @@ class TabSessionAndCacheAuditTest {
 
     @Test
     fun `clearCacheFlagsForPrefs includes DOM storage and cookies when indexedDb flag is enabled`() {
-        val sp = mockClearPrefs(indexedDb = true)
-        val expected = PetalCacheManager.Flags.DOM_WEB_STORAGE or PetalCacheManager.Flags.COOKIES
+        val sp = mockClearPrefs(indexedDb = true, cookie = true)
+        val expected = PetalCacheManager.Flags.DOM_WEB_STORAGE or
+            PetalCacheManager.Flags.SITE_SETTINGS or
+            PetalCacheManager.Flags.COOKIES
         assertEquals(expected, PetalBrowserUtils.clearCacheFlagsForPrefs(sp))
+    }
+
+    @Test
+    fun `clearCacheFlagsForPrefs enables cookie clearing by default`() {
+        val sp = mock(SharedPreferences::class.java)
+        `when`(sp.getBoolean("sp_clear_cookie", true)).thenReturn(true)
+        assertEquals(PetalCacheManager.Flags.COOKIES, PetalBrowserUtils.clearCacheFlagsForPrefs(sp))
     }
 
     // ── Forgetful Browsing domain close detection ────────────────────────────

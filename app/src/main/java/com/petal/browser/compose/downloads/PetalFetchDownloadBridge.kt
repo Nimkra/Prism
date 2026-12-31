@@ -1119,10 +1119,6 @@ object PetalFetchDownloadBridge {
 
     private fun sourceFor(context: Context, id: String): DownloadSource {
         sourceById[id]?.let { return it }
-        if (com.petal.browser.unit.PetalUpdateManager.isUpdateDownload(context, id)) {
-            sourceById[id] = DownloadSource.UPDATE
-            return DownloadSource.UPDATE
-        }
         return DownloadSource.HTTP_MOZILLA
     }
 

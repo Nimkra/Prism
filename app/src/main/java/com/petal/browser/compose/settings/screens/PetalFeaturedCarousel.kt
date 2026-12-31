@@ -151,12 +151,6 @@ fun PetalFeaturedCarousel(
                 onClick = { onCategoryClick(SettingsCategory.APPEARANCE, "appearance_refresh") }
             ),
             PetalFeaturedItem(
-                title = "Private DNS Protection",
-                description = "Encrypt queries with Cloudflare & Google DoH",
-                icon = Icons.Rounded.VpnLock,
-                onClick = { onCategoryClick(SettingsCategory.PRIVACY, "privacy_private_dns") }
-            ),
-            PetalFeaturedItem(
                 title = "Bottom Address Bar",
                 description = "Ergonomic one-handed URL search navigation",
                 icon = Icons.Rounded.ViewDay,

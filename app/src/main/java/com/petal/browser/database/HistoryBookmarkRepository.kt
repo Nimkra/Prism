@@ -287,6 +287,8 @@ open class HistoryBookmarkRepository(context: Context?) {
         }
         if (table == HistoryBookmarkContract.TABLE_HISTORY && ctx != null) {
             PetalPlacesProvider.clearHistory(ctx)
+            val db = database ?: helper.writableDatabase
+            db.delete(HistoryBookmarkContract.TABLE_HISTORY, null, null)
             return
         }
         val db = database ?: helper.writableDatabase

@@ -63,21 +63,4 @@ class BarCustomizationsAndWiringTest {
         assertEquals(NavMidSlot.NEW_TAB, NavMidSlot.fromPref("unknown"))
     }
 
-    @Test
-    fun aiResearchLegacyAlias_isHiddenFromPicker_andMigratesWithoutDuplicate() {
-        assertFalse(BarAction.AI_RESEARCH.isAvailable)
-        assertEquals(BarAction.AI, BarAction.fromId("AI_RESEARCH"))
-
-        val sp = MemoryPrefs(
-            mapOf(
-                BarPrefs.KEY_MERGE_LEADING to "HOME,AI,AI_RESEARCH",
-                BarPrefs.KEY_MERGE_TRAILING to "NEW_TAB,TABS"
-            )
-        )
-        val (leading, trailing) = BarPrefs.getSanitizedMergeActions(sp)
-        val combined = leading + trailing
-        assertEquals(1, combined.count { it == BarAction.AI })
-        assertTrue(combined.contains(BarAction.MENU))
-        assertTrue(combined.size <= BarPrefs.MAX_MERGE_ACTIONS_TOTAL)
-    }
 }

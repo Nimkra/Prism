@@ -1000,9 +1000,7 @@
     <string name="ui_navigation_safeguards">航行保障</string>
     <string name="ui_double_back_to_exit">雙擊返回退出</string>
     <string name="ui_press_back_twice_quickly_to">快速按兩次返回退出瀏覽器</string>
-    <string name="ui_apple_duo_beta">Apple Duo（測試版）</string>
     <string name="ui_real_time_frosted_glass_fold">即時磨砂玻璃折疊和 3D 設備傾斜透視動畫改編自 Atomicx7 的 Duo-animation。</string>
-    <string name="ui_enable_apple_duo_fold_effect">啟用 Apple Duo Fold 效果</string>
     <string name="ui_apply_dynamic_frosted_glass_fold">應用響應設備傾斜的動態磨砂玻璃折疊動畫</string>
     <string name="ui_show_in_websites">在網站中顯示</string>
     <string name="ui_keep_the_3d_frosted_fold">查看網頁和網站時保持 3D 磨砂折疊處於活動狀態</string>
@@ -1432,8 +1430,6 @@
     <string name="petal_setup_ext_translate_reason">使用 Prism 工具翻譯網站文字。</string>
     <string name="petal_setup_ext_search_fixer">谷歌搜尋修復程序</string>
     <string name="petal_setup_ext_search_fixer_reason">改善行動 Google 搜尋體驗。</string>
-    <string name="petal_setup_ext_media">花瓣媒體抓取器</string>
-    <string name="petal_setup_ext_media_reason">尋找頁面上正在播放的可下載媒體。</string>
     <string name="petal_setup_ext_password">Prism 密碼管理器和自動填充</string>
     <string name="petal_setup_ext_password_reason">將登入表單連接到您的本機密碼庫。</string>
     <string name="petal_setup_you_body">選擇您喜歡的搜尋引擎並設定可選功能，例如 Prism AI。</string>
@@ -1642,10 +1638,6 @@
     <string name="badge_regular_hint">Use Prism on 7 different days</string>
     <string name="badge_loyal_title">Loyal</string>
     <string name="badge_loyal_hint">Use Prism on 30 different days</string>
-    <string name="badge_supporter_title">Supporter</string>
-    <string name="badge_supporter_hint">Watch 3 supportive ads</string>
-    <string name="badge_patron_title">Patron</string>
-    <string name="badge_patron_hint">Watch 25 supportive ads</string>
     <string name="badge_gardener_title">Gardener</string>
     <string name="badge_gardener_hint">Reach level 5</string>
     <string name="badge_bloom_master_title">Bloom Master</string>
@@ -1858,7 +1850,6 @@
     <string name="bar_lookalike_warning">Possible lookalike address</string>
     <string name="bar_expand_toolbar">Expand toolbar</string>
     <string name="bar_site_icon">Site icon</string>
-    <string name="bar_media_found">Media Grabber, %1$d found</string>
     <string name="bar_petal_ai">Prism AI</string>
     <string name="bar_quick_actions_title">Address bar quick actions</string>
     <string name="bar_shield_hud">Shield HUD &amp; Whitelist</string>

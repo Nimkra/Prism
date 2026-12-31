@@ -2,11 +2,16 @@ package com.petal.browser.privacy
 
 import android.content.SharedPreferences
 import com.petal.browser.security.BiometricLockManager
+import com.petal.browser.engine.gecko.buildTorProxyConfig
+import com.petal.browser.logger.PetalAppLogger
+import com.petal.browser.unit.PetalBrowserUtils
+import org.mockito.ArgumentMatchers.anyString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mockito.Mockito.verify
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 import java.io.File
@@ -43,13 +48,54 @@ class PrivacySecurityAndFeatureAuditTest {
     // ── Privacy profile helpers ──────────────────────────────────────────────
 
     @Test
-    fun `getPrivacyProfile resolves known modes and falls back to STANDARD`() {
+    fun `getPrivacyProfile resolves known modes and falls back to STRICT`() {
         val sp = mock(SharedPreferences::class.java)
         `when`(sp.getString(PetalPrivacyHardening.PREF_PRIVACY_PROFILE, "STANDARD")).thenReturn("strict")
         assertEquals(PetalPrivacyHardening.PrivacyProfile.STRICT, PetalPrivacyHardening.getPrivacyProfile(sp))
 
         `when`(sp.getString(PetalPrivacyHardening.PREF_PRIVACY_PROFILE, "STANDARD")).thenReturn("invalid_mode")
-        assertEquals(PetalPrivacyHardening.PrivacyProfile.STANDARD, PetalPrivacyHardening.getPrivacyProfile(sp))
+        assertEquals(PetalPrivacyHardening.PrivacyProfile.STRICT, PetalPrivacyHardening.getPrivacyProfile(sp))
+    }
+
+    @Test
+    fun `tor proxy config is strict and rejects injected host values`() {
+        val config = buildTorProxyConfig("127.0.0.1", 9050)
+        assertTrue(config.contains("pref(\"network.proxy.type\", 1);"))
+        assertTrue(config.contains("pref(\"network.proxy.socks_remote_dns\", true);"))
+        assertTrue(config.contains("pref(\"network.proxy.no_proxies_on\", \"\");"))
+
+        try {
+            buildTorProxyConfig("127.0.0.1\"); pref(\"network.proxy.type\", 0); //", 9050)
+            throw AssertionError("Expected malformed SOCKS host to be rejected")
+        } catch (_: IllegalArgumentException) {
+        }
+    }
+
+    @Test
+    fun `legacy persisted search terms are removed`() {
+        val preferences = mock(SharedPreferences::class.java)
+        val editor = mock(SharedPreferences.Editor::class.java)
+        `when`(preferences.edit()).thenReturn(editor)
+        `when`(editor.remove(anyString())).thenReturn(editor)
+
+        PetalBrowserUtils.clearStoredSearchTerms(preferences)
+
+        verify(editor).remove("sp_search_history_list")
+        verify(editor).remove("sp_search_history_queries")
+        verify(editor).remove("sp_removed_suggestions")
+        verify(editor).apply()
+    }
+
+    @Test
+    fun `diagnostic URL redaction removes URL paths and query strings`() {
+        val sanitized = PetalAppLogger.redactSensitiveUrls(
+            "Failure at https://example.test/account?token=private and file:///data/user/0/app/private"
+        )
+
+        assertFalse(sanitized.contains("example.test"))
+        assertFalse(sanitized.contains("token=private"))
+        assertFalse(sanitized.contains("/data/user/0/app/private"))
+        assertTrue(sanitized.contains("[REDACTED_URL]"))
     }
 
     // ── Unusable / superseded dead modules stay removed ──────────────────────

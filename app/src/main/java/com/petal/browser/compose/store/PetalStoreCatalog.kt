@@ -11,7 +11,6 @@ import java.security.MessageDigest
  * Unified catalog and persistence layer for the Prism Browser Store:
  * 1. Curated AMO Add-ons (Firefox WebExtensions)
  * 2. Verified Client Userscripts (with SHA-256 integrity verification)
- * 3. Filter List Subscriptions (AdBlock, Privacy & Tracker Shield)
  */
 object PetalStoreCatalog {
 
@@ -711,99 +710,15 @@ object PetalStoreCatalog {
     }
 
 
-    // 3. Curated Filter List Subscriptions Catalog
-
     data class StoreFilterList(
         val id: String,
         val name: String,
         val description: String,
-        val url: String,
         val ruleCount: String,
         val maintainer: String
     )
 
-    val storeFilterLists: List<StoreFilterList> = listOf(
-        StoreFilterList(
-            id = "easylist",
-            name = "EasyList",
-            description = "The primary filter list that removes the vast majority of advertisements from international websites.",
-            url = "https://easylist.to/easylist/easylist.txt",
-            ruleCount = "60,000+",
-            maintainer = "EasyList Team"
-        ),
-        StoreFilterList(
-            id = "easyprivacy",
-            name = "EasyPrivacy",
-            description = "Completely removes tracking scripts, analytics beacons, and telemetric data miners.",
-            url = "https://easylist.to/easylist/easyprivacy.txt",
-            ruleCount = "35,000+",
-            maintainer = "EasyList Team"
-        ),
-        StoreFilterList(
-            id = "adguard-base",
-            name = "AdGuard Base Filter",
-            description = "Powerful mobile-optimized ad and banner blocker with comprehensive CSS cosmetic rules.",
-            url = "https://filters.adtidy.org/windows/filters/2.txt",
-            ruleCount = "50,000+",
-            maintainer = "AdGuard Team"
-        ),
-        StoreFilterList(
-            id = "adguard-mobile",
-            name = "AdGuard Mobile Filter",
-            description = "Specifically targeted at blocking advertisements, interstitials, and banners on mobile web browsers.",
-            url = "https://filters.adtidy.org/windows/filters/11.txt",
-            ruleCount = "20,000+",
-            maintainer = "AdGuard Team"
-        ),
-        StoreFilterList(
-            id = "fanboy-annoyances",
-            name = "Fanboy's Annoyance List",
-            description = "Blocks popups, in-page notifications, social media widgets, and newsletter subscription nags.",
-            url = "https://secure.fanboy.co.nz/fanboy-annoyance.txt",
-            ruleCount = "40,000+",
-            maintainer = "Fanboy / uBlock"
-        ),
-        StoreFilterList(
-            id = "ublock-filters",
-            name = "uBlock Filters",
-            description = "Essential specific fixes and anti-adblock circumvention rules developed by gorhill and the uBlock team.",
-            url = "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt",
-            ruleCount = "30,000+",
-            maintainer = "gorhill / uBlock"
-        ),
-        StoreFilterList(
-            id = "ublock-badware",
-            name = "uBlock Badware Risks",
-            description = "Actively blocks deceptive malicious software domains, ransomware, and scam sites.",
-            url = "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/badware.txt",
-            ruleCount = "15,000+",
-            maintainer = "gorhill / uBlock"
-        ),
-        StoreFilterList(
-            id = "oisd-basic",
-            name = "OISD Privacy & Ad Filter",
-            description = "Ultra-lean, zero-breakage blocklist curated for mobile network speed and battery savings.",
-            url = "https://basic.oisd.nl/",
-            ruleCount = "25,000+",
-            maintainer = "SJ (OISD)"
-        ),
-        StoreFilterList(
-            id = "nocoin-filter",
-            name = "NoCoin Filter List",
-            description = "Blocks browser cryptocurrency miners and CoinHive scripts from abusing your device processor.",
-            url = "https://raw.githubusercontent.com/hoshsadiq/adblock-nocoin-list/master/nocoin.txt",
-            ruleCount = "5,000+",
-            maintainer = "NoCoin Community"
-        ),
-        StoreFilterList(
-            id = "peter-lowe-list",
-            name = "Peter Lowe's Ad and Tracking Server List",
-            description = "Authoritative, curated minimal list of ad servers and tracking domains with zero false positives.",
-            url = "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext",
-            ruleCount = "4,000+",
-            maintainer = "Peter Lowe"
-        )
-    )
+    val storeFilterLists: List<StoreFilterList> = emptyList()
 
 
     // Persistent Subscriptions State Manager
@@ -854,42 +769,4 @@ object PetalStoreCatalog {
     }
 
 
-    // Filter lists are owned by PetalFilterSubscriptionManager (the engine the ad blocker
-    // actually reads). The Store used to keep its own, unread preference set, so toggling a
-    // list here changed nothing. These now read and write the real subscriptions.
-
-
-    // IDs of store lists whose subscription is currently enabled.
-    fun getSubscribedFilterListIds(context: Context): Set<String> {
-        val subs = com.petal.browser.browser.PetalFilterSubscriptionManager.getSubscriptions(context)
-        return storeFilterLists
-            .filter { list -> subs.any { it.isEnabled && it.url.trim().trimEnd('/').equals(list.url.trim().trimEnd('/'), ignoreCase = true) } }
-            .map { it.id }
-            .toSet()
-    }
-
-    /**
-     * Subscribes to / unsubscribes from a store list and, when subscribing, downloads it so the
-     * rules take effect immediately. Returns the number of rules now cached for the list.
-     */
-    suspend fun setFilterListSubscribed(context: Context, listId: String, subscribed: Boolean): Result<Int> {
-        val list = storeFilterLists.firstOrNull { it.id == listId }
-            ?: return Result.failure(IllegalArgumentException("Unknown filter list"))
-        val manager = com.petal.browser.browser.PetalFilterSubscriptionManager
-        val sub = manager.ensureSubscription(
-            context = context,
-            id = "store_${list.id}",
-            name = list.name,
-            description = list.description,
-            url = list.url
-        )
-        manager.toggleSubscription(context, sub.id, subscribed)
-        if (!subscribed) return Result.success(0)
-        val count = manager.updateSubscription(context, sub.id)
-        return if (count > 0) {
-            Result.success(count)
-        } else {
-            Result.failure(IllegalStateException(if (count == -1) "Another update is in progress" else "Couldn't download ${list.name}"))
-        }
-    }
 }

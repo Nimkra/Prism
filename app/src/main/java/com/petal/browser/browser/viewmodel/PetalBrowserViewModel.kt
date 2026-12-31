@@ -418,11 +418,18 @@ class PetalBrowserViewModel @Inject constructor(
         val formattedUrl = if (targetUrl.isBlank()) "about:home" else PetalBrowserUtils.queryWrapper(context, targetUrl.trim())
         val tabTitle = if (PetalBrowserUtils.isHomePage(formattedUrl)) "Prism Home" else ""
         if (selectTab) {
-            PetalEngineStore.createTabSession(
+            PetalEngineStore.createLazyTab(
                 context = context,
                 tabId = tabId,
                 url = formattedUrl,
                 title = tabTitle,
+                isIncognito = private
+            )
+            PetalEngineStore.materializeTabSession(
+                context = context,
+                tabId = tabId,
+                fallbackUrl = formattedUrl,
+                fallbackTitle = tabTitle,
                 isIncognito = private,
                 select = true
             )

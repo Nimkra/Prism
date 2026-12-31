@@ -52,7 +52,6 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import kotlinx.coroutines.launch
-import coil.compose.SubcomposeAsyncImage
 import com.petal.browser.database.HistoryBookmarkContract
 import com.petal.browser.database.HistoryBookmarkRepository
 import com.petal.browser.database.Record
@@ -558,11 +557,6 @@ fun PetalHistoryScreen(
                                             val timeFormatted = remember(record.time) {
                                                 if (record.time > 0L) SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()).format(Date(record.time)) else ""
                                             }
-                                            val faviconUrl = remember(record.url) {
-                                                val domain = record.domain?.takeIf { it.isNotBlank() }
-                                                    ?: try { java.net.URI(record.url ?: "").host } catch (_: Exception) { null }
-                                                if (!domain.isNullOrEmpty()) "https://www.google.com/s2/favicons?domain=$domain&sz=32" else null
-                                            }
                                             val deleteEntry: () -> Unit = {
                                                             val deletedRecord = record
                                                             val deletedIndex = rawHistory?.indexOfFirst { it.url == record.url } ?: -1
@@ -635,16 +629,7 @@ fun PetalHistoryScreen(
                                                         Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer),
                                                         contentAlignment = Alignment.Center
                                                     ) {
-                                                        if (faviconUrl != null) {
-                                                            SubcomposeAsyncImage(
-                                                                model = faviconUrl,
-                                                                contentDescription = "Website Icon",
-                                                                modifier = Modifier.size(24.dp).clip(ExpressiveButtonShape),
-                                                                contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                                                                loading = { Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) },
-                                                                error = { Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp)) }
-                                                            )
-                                                        } else Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
+                                                        Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
                                                     }
                                                 },
                                                 content = {

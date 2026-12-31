@@ -227,8 +227,7 @@ class PetalIconAccentTest {
         assertEquals(PetalIconAccent.SECONDARY, SettingsCategory.EXTENSIONS.iconAccent())
         assertEquals(PetalIconAccent.SECONDARY, SettingsCategory.DATA_STORAGE.iconAccent())
 
-        // Tertiary: Expressive customization, privacy shields, AI and security
-        assertEquals(PetalIconAccent.TERTIARY, SettingsCategory.API_INTEGRATIONS.iconAccent())
+        // Tertiary: Expressive customization, privacy shields and security
         assertEquals(PetalIconAccent.TERTIARY, SettingsCategory.APPEARANCE.iconAccent())
         assertEquals(PetalIconAccent.TERTIARY, SettingsCategory.APP_ICON.iconAccent())
         assertEquals(PetalIconAccent.TERTIARY, SettingsCategory.PRIVACY.iconAccent())
@@ -236,7 +235,6 @@ class PetalIconAccentTest {
         assertEquals(PetalIconAccent.TERTIARY, SettingsCategory.DISPLAY_ZOOM.iconAccent())
 
         // Neutral: General info, updater and diagnostics
-        assertEquals(PetalIconAccent.NEUTRAL, SettingsCategory.UPDATER.iconAccent())
         assertEquals(PetalIconAccent.NEUTRAL, SettingsCategory.ABOUT.iconAccent())
         assertEquals(PetalIconAccent.NEUTRAL, SettingsCategory.MISCELLANEOUS.iconAccent())
     }

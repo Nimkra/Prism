@@ -1000,9 +1000,7 @@
     <string name="ui_navigation_safeguards">Navigációs biztosítékok</string>
     <string name="ui_double_back_to_exit">Dupla vissza a kilépéshez</string>
     <string name="ui_press_back_twice_quickly_to">Nyomja meg gyorsan kétszer a vissza gombot a böngészőből való kilépéshez</string>
-    <string name="ui_apple_duo_beta">Apple Duo (BÉTA)</string>
     <string name="ui_real_time_frosted_glass_fold">Valós idejű mattüveg hajtogatás és 3D-s eszköz dőlésszögű animáció az Atomicx7 Duo-animációjából adaptálva.</string>
-    <string name="ui_enable_apple_duo_fold_effect">Engedélyezze az Apple Duo Fold Effectet</string>
     <string name="ui_apply_dynamic_frosted_glass_fold">Alkalmazzon dinamikus mattüveg-hajtási animációt az eszköz dőlésére reagálva</string>
     <string name="ui_show_in_websites">Megjelenítés a webhelyeken</string>
     <string name="ui_keep_the_3d_frosted_fold">Weboldalak és webhelyek megtekintésekor tartsa aktívan a 3D matt hajtást</string>
@@ -1432,8 +1430,6 @@
     <string name="petal_setup_ext_translate_reason">Fordítsa le a webhely szövegét a Prism eszközökkel.</string>
     <string name="petal_setup_ext_search_fixer">Google Search Fixer</string>
     <string name="petal_setup_ext_search_fixer_reason">Javítsa a mobil Google Keresés élményét.</string>
-    <string name="petal_setup_ext_media">Prism Media Grabber</string>
-    <string name="petal_setup_ext_media_reason">Keressen letölthető médiát egy oldalon.</string>
     <string name="petal_setup_ext_password">Prism Password Manager és Autofill</string>
     <string name="petal_setup_ext_password_reason">Csatlakoztassa a bejelentkezési űrlapokat a helyi jelszótárolóhoz.</string>
     <string name="petal_setup_you_body">Válassza ki a kívánt keresőmotort, és állítson be olyan opcionális funkciókat, mint a Prism AI.</string>
@@ -1642,10 +1638,6 @@
     <string name="badge_regular_hint">Use Prism on 7 different days</string>
     <string name="badge_loyal_title">Loyal</string>
     <string name="badge_loyal_hint">Use Prism on 30 different days</string>
-    <string name="badge_supporter_title">Supporter</string>
-    <string name="badge_supporter_hint">Watch 3 supportive ads</string>
-    <string name="badge_patron_title">Patron</string>
-    <string name="badge_patron_hint">Watch 25 supportive ads</string>
     <string name="badge_gardener_title">Gardener</string>
     <string name="badge_gardener_hint">Reach level 5</string>
     <string name="badge_bloom_master_title">Bloom Master</string>
@@ -1858,7 +1850,6 @@
     <string name="bar_lookalike_warning">Possible lookalike address</string>
     <string name="bar_expand_toolbar">Expand toolbar</string>
     <string name="bar_site_icon">Site icon</string>
-    <string name="bar_media_found">Media Grabber, %1$d found</string>
     <string name="bar_petal_ai">Prism AI</string>
     <string name="bar_quick_actions_title">Address bar quick actions</string>
     <string name="bar_shield_hud">Shield HUD &amp; Whitelist</string>

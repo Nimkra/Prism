@@ -43,7 +43,7 @@ Petal began as a fork of FOSS Browser and has since been rebuilt around GeckoVie
 Download the signed APK from the Download page or the latest GitHub release, open it, and allow installs from your browser or file manager if Android asks. Step-by-step instructions are on the Download page.
 
 ### How do I update?
-Builds installed from GitHub can check for updates inside the app. Otherwise download the newest release and install it over the existing app; your data is kept.
+Install updates from the distribution source you chose; GitHub APKs must be downloaded and installed manually.
 
 ### How do I make Petal my default browser?
 Open Android Settings, go to Apps, then Default apps, then Browser app, and choose Petal.
@@ -52,13 +52,13 @@ Open Android Settings, go to Apps, then Default apps, then Browser app, and choo
 No. Petal has no accounts and sends no browsing data to us. Some optional features contact third-party services; see the full list in the Privacy Policy.
 
 ### How does Petal protect my privacy?
-Strict Enhanced Tracking Protection, Total Cookie Protection, cookie-banner blocking, a built-in content blocker, HTTPS-first browsing and optional DNS-over-HTTPS.
+Strict Enhanced Tracking Protection, Total Cookie Protection, cookie-banner blocking, a built-in content blocker, HTTPS-first browsing and the device's default DNS resolver.
 
 ### Can I lock the browser?
 Yes. App Lock uses your device biometrics or screen lock, handled by Android.
 
 ### Does Petal show ads?
-The GitHub build is a browser, not an ad product. Some store builds can show optional supportive ads; see the advertising section of the Privacy Policy.
+No build includes advertising SDKs or ads.
 
 ### How do I delete my data?
 Use the Delete settings to clear history, cookies and cache, or clear the app storage or uninstall to remove everything. Details are in Your choices and deleting data.

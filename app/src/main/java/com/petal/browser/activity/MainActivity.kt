@@ -238,14 +238,16 @@ class MainActivity : FragmentActivity(), BrowserController {
         // overwrite the stored session). restoreSession() is a cheap no-op when the process is
         // alive and the store already holds tabs (rotation, theme change, etc.).
         run {
-            val clearQuit = sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)
+            val clearQuit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
             if (clearQuit && !com.petal.browser.unit.PetalBrowserUtils.isLiveSessionActive() &&
                 sp.getBoolean(com.petal.browser.unit.PetalBrowserUtils.PREF_CLEAR_EXIT_DIRTY, false)
             ) {
                 // Process was swiped from Recents/killed before clean exit cleanup ran; purge before restore.
                 com.petal.browser.unit.PetalBrowserUtils.performClearOnExitInternal(applicationContext)
             }
-            sp.edit().putBoolean(com.petal.browser.unit.PetalBrowserUtils.PREF_CLEAR_EXIT_DIRTY, true).apply()
+            sp.edit()
+                .putBoolean(com.petal.browser.unit.PetalBrowserUtils.PREF_CLEAR_EXIT_DIRTY, clearQuit)
+                .apply()
 
             val restored = com.petal.browser.browser.PetalSessionRestoreManager.restoreSession(this)
             val store = com.petal.browser.engine.gecko.PetalEngineStore.getStore(this)
@@ -327,7 +329,7 @@ class MainActivity : FragmentActivity(), BrowserController {
         window.decorView.removeCallbacks(suspendSweep)
         com.petal.browser.account.sync.PetalFolderSync.onAppBackground(this)
         val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
-        val clearQuit = sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)
+        val clearQuit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
         if (isFinishing && clearQuit) {
             com.petal.browser.unit.PetalBrowserUtils.clearOnExit(this, waitForCompletion = true)
         } else {

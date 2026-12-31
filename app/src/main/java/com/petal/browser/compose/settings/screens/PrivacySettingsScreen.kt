@@ -52,7 +52,7 @@ import java.text.NumberFormat
  * 1. Ad & Tracker Blocking (live counter, master switch, filter lists, site exceptions whitelist)
  * 2. Tracking Protection (Standard/Strict segmented control, Total Cookie Protection, Unlinkable Session Partitioning)
  * 3. Fingerprinting Protection (Gecko RFP / FPP primary defense, Canvas/Audio randomization)
- * 4. Connection Security (HTTPS-Only, Private DNS / DoH, WebRTC leak shield, Privacy signals GPC+DNT, Strict referrer trimming)
+ * 4. Connection Security (HTTPS-Only, WebRTC leak shield, Privacy signals GPC+DNT, Strict referrer trimming)
  * 5. Site Permissions & Content (Popups, GDPR cookie banners, JavaScript)
  * 6. Private Browsing (Biometric lock, Clear on exit)
  * 7. Passwords & Passkeys (Unified Password manager & autofill vault)
@@ -83,14 +83,10 @@ fun PrivacySettingsScreen(
     val httpsOnly by viewModel.httpsOnly.collectAsStateWithLifecycle()
     val javaScriptEnabled by viewModel.javaScriptEnabled.collectAsStateWithLifecycle()
     val blockPopups by viewModel.blockPopups.collectAsStateWithLifecycle()
-    val privateDnsMode by viewModel.privateDnsMode.collectAsStateWithLifecycle()
-    val customDohUrl by viewModel.customDohUrl.collectAsStateWithLifecycle()
-    val nextDnsProfileId by viewModel.nextDnsProfileId.collectAsStateWithLifecycle()
     val bounceTracking by viewModel.bounceTracking.collectAsStateWithLifecycle()
     val canvasLetterboxing by viewModel.canvasLetterboxing.collectAsStateWithLifecycle()
     val drmEnabled by viewModel.drmEnabled.collectAsStateWithLifecycle()
     val loginAutofillEnabled by viewModel.loginAutofillEnabled.collectAsStateWithLifecycle()
-    val fetchShortcutFavicons by viewModel.fetchShortcutFavicons.collectAsStateWithLifecycle()
     val clearOnExit by viewModel.clearOnExit.collectAsStateWithLifecycle()
 
     PrivacySettingsScreenContent(
@@ -111,14 +107,11 @@ fun PrivacySettingsScreen(
         httpsOnly = httpsOnly,
         javaScriptEnabled = javaScriptEnabled,
         blockPopups = blockPopups,
-        privateDnsMode = privateDnsMode,
-        customDohUrl = customDohUrl,
-        nextDnsProfileId = nextDnsProfileId,
+        privateDnsMode = "OFF",
         bounceTracking = bounceTracking,
         canvasLetterboxing = canvasLetterboxing,
         drmEnabled = drmEnabled,
         loginAutofillEnabled = loginAutofillEnabled,
-        fetchShortcutFavicons = fetchShortcutFavicons,
         clearOnExit = clearOnExit,
         onPrivacyProfileChange = viewModel::setPrivacyProfile,
         onAdBlockEnabledChange = viewModel::setAdBlockEnabled,
@@ -138,14 +131,11 @@ fun PrivacySettingsScreen(
         onHttpsOnlyChange = viewModel::setHttpsOnly,
         onJavaScriptEnabledChange = viewModel::setJavaScriptEnabled,
         onBlockPopupsChange = viewModel::setBlockPopups,
-        onPrivateDnsModeChange = viewModel::setPrivateDnsMode,
-        onCustomDohUrlChange = viewModel::setCustomDohUrl,
-        onNextDnsProfileIdChange = viewModel::setNextDnsProfileId,
+        onPrivateDnsModeChange = {},
         onBounceTrackingChange = viewModel::setBounceTracking,
         onCanvasLetterboxingChange = viewModel::setCanvasLetterboxing,
         onDrmEnabledChange = viewModel::setDrmEnabled,
         onLoginAutofillEnabledChange = viewModel::setLoginAutofillEnabled,
-        onFetchShortcutFaviconsChange = viewModel::setFetchShortcutFavicons,
         onClearOnExitChange = viewModel::setClearOnExit,
         onResetPrivacyToRecommended = viewModel::resetPrivacyToRecommended,
         onNavigateBack = onNavigateBack,
@@ -175,14 +165,11 @@ fun PrivacySettingsScreenContent(
     httpsOnly: Boolean,
     javaScriptEnabled: Boolean,
     blockPopups: Boolean,
-    privateDnsMode: String,
-    customDohUrl: String,
-    nextDnsProfileId: String = "",
+    privateDnsMode: String = "OFF",
     bounceTracking: Boolean = false,
     canvasLetterboxing: Boolean = false,
     drmEnabled: Boolean = true,
     loginAutofillEnabled: Boolean = true,
-    fetchShortcutFavicons: Boolean = true,
     clearOnExit: Boolean = false,
     onPrivacyProfileChange: (String) -> Unit = {},
     onAdBlockEnabledChange: (Boolean) -> Unit,
@@ -203,13 +190,10 @@ fun PrivacySettingsScreenContent(
     onJavaScriptEnabledChange: (Boolean) -> Unit,
     onBlockPopupsChange: (Boolean) -> Unit,
     onPrivateDnsModeChange: (String) -> Unit,
-    onCustomDohUrlChange: (String) -> Unit,
-    onNextDnsProfileIdChange: (String) -> Unit = {},
     onBounceTrackingChange: (Boolean) -> Unit = {},
     onCanvasLetterboxingChange: (Boolean) -> Unit = {},
     onDrmEnabledChange: (Boolean) -> Unit = {},
     onLoginAutofillEnabledChange: (Boolean) -> Unit = {},
-    onFetchShortcutFaviconsChange: (Boolean) -> Unit = {},
     onClearOnExitChange: (Boolean) -> Unit = {},
     onResetPrivacyToRecommended: () -> Unit = {},
     onNavigateBack: () -> Unit,
@@ -251,8 +235,6 @@ fun PrivacySettingsScreenContent(
             "privacy_webauthn",
             "privacy_drm",
             "privacy_autofill",
-            "privacy_shortcut_favicons",
-            "privacy_private_dns",
             "privacy_javascript",
         )
     }
@@ -481,8 +463,8 @@ fun PrivacySettingsScreenContent(
                         PetalSettingsToggleRow(
                             variant = privacyRowVariants[0],
                             position = PetalGroupPosition.SINGLE,
-                            title = "Route traffic through Tor",
-                            subtitle = "Requires Orbot or another local Tor SOCKS proxy. Prism must restart after changing this.",
+                            title = "Route GeckoView traffic through Tor",
+                            subtitle = "Requires Orbot or another local SOCKS proxy. Some app features may connect directly; this is not Tor Browser. Restart Prism after changing this.",
                             icon = Icons.Rounded.Security,
                             checked = torEnabled,
                             onCheckedChange = {
@@ -672,7 +654,7 @@ fun PrivacySettingsScreenContent(
                         PetalGroupNavigationRow(
                             variant = privacyRowVariants[0],
                             title = "Password Manager & Autofill Vault",
-                            subtitle = "Encrypted local credentials, passkeys, and breach alert monitoring",
+                            subtitle = "Encrypted local credentials and passkeys",
                             position = PetalGroupPosition.BOTTOM,
                             onClick = { showPasswordsScreen = true },
                             leadingIcon = { Icon(Icons.Rounded.VpnKey, contentDescription = null) }
@@ -896,32 +878,11 @@ fun PrivacySettingsScreenContent(
                             onCheckedChange = onJavaScriptEnabledChange
                         )
 
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[2],
-                            position = PetalGroupPosition.BOTTOM,
-                            title = stringResource(R.string.ui_shortcut_favicon_fetching),
-                            subtitle = stringResource(R.string.ui_shortcut_favicon_fetching_desc),
-                            icon = Icons.Rounded.Public,
-                            checked = fetchShortcutFavicons,
-                            onCheckedChange = onFetchShortcutFaviconsChange
-                        )
-
                         Spacer(Modifier.height(4.dp))
 
-                        // Secure Private DNS (DoH) inside Advanced
-                        PetalSectionLabel("Secure Private DNS (DoH)")
-                        val dnsEntries = remember {
-                            buildList<DnsEntry> {
-                                add(DnsEntry.Single("OFF", "System Default (Off)", "Use default network DNS", false))
-                                com.petal.browser.unit.PetalDnsCatalog.presets.groupBy { it.provider }.forEach { (provider, list) ->
-                                    if (list.size == 1) {
-                                        add(DnsEntry.Single(list[0].mode, list[0].title, list[0].description, false))
-                                    } else {
-                                        add(DnsEntry.Group(provider, list.map { DnsChoice(it.mode, it.variant ?: it.provider, it.description) }))
-                                    }
-                                }
-                                add(DnsEntry.Single("CUSTOM", "Custom DNS-over-HTTPS (DoH)", "Enter your preferred DoH resolver endpoint URL", true))
-                            }
+                        PetalSectionLabel("DNS resolution")
+                        val dnsEntries: List<DnsEntry> = remember {
+                            listOf(DnsEntry.Single("OFF", "System Default (Off)", "Use the device's default DNS resolver", false))
                         }
                         var expandedDns by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -1072,61 +1033,6 @@ fun PrivacySettingsScreenContent(
                             }
                         }
 
-                        if (privateDnsMode == "NEXTDNS") {
-                            PetalHeroCard {
-                                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                                    TextField(
-                                        value = nextDnsProfileId,
-                                        onValueChange = onNextDnsProfileIdChange,
-                                        label = { Text("NextDNS profile ID") },
-                                        placeholder = { Text("abc123") },
-                                        supportingText = {
-                                            Text(
-                                                if (nextDnsProfileId.isBlank() ||
-                                                    com.petal.browser.unit.PetalDnsCatalog.isValidNextDnsProfileId(nextDnsProfileId)
-                                                ) "Optional. Uses your own NextDNS profile and settings."
-                                                else "Profile IDs are 4-12 letters or digits."
-                                            )
-                                        },
-                                        isError = nextDnsProfileId.isNotBlank() &&
-                                            !com.petal.browser.unit.PetalDnsCatalog.isValidNextDnsProfileId(nextDnsProfileId),
-                                        leadingIcon = { Icon(Icons.Rounded.Dns, contentDescription = null) },
-                                        singleLine = true,
-                                        shape = RoundedCornerShape(14.dp),
-                                        colors = TextFieldDefaults.colors(
-                                            focusedContainerColor = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
-                                            unfocusedContainerColor = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
-                                            focusedIndicatorColor = Color.Transparent,
-                                            unfocusedIndicatorColor = Color.Transparent
-                                        ),
-                                        modifier = Modifier.fillMaxWidth(), glass = false
-                                    )
-                                }
-                            }
-                        }
-
-                        if (privateDnsMode == "CUSTOM") {
-                            PetalHeroCard {
-                                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                                    TextField(
-                                        value = customDohUrl,
-                                        onValueChange = onCustomDohUrlChange,
-                                        label = { Text(stringResource(R.string.ui_custom_doh_endpoint_url)) },
-                                        placeholder = { Text("https://dns.adguard-dns.com/dns-query") },
-                                        leadingIcon = { Icon(Icons.Rounded.Dns, contentDescription = null) },
-                                        singleLine = true,
-                                        shape = RoundedCornerShape(14.dp),
-                                        colors = TextFieldDefaults.colors(
-                                            focusedContainerColor = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
-                                            unfocusedContainerColor = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
-                                            focusedIndicatorColor = Color.Transparent,
-                                            unfocusedIndicatorColor = Color.Transparent
-                                        ),
-                                        modifier = Modifier.fillMaxWidth(), glass = false
-                                    )
-                                }
-                            }
-                        }
                     }
 
                     // 6. Reset Privacy to Recommended Action

@@ -27,9 +27,6 @@ class MiscSettingsViewModel @Inject constructor(
     val newMainMenuBeta: StateFlow<Boolean> = settingsRepository.newMainMenuBeta
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    val checkUpdateOnLaunch: StateFlow<Boolean> = settingsRepository.checkUpdateOnLaunch
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
     fun setAutoOpenApps(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setAutoOpenApps(enabled)
     }
@@ -46,7 +43,4 @@ class MiscSettingsViewModel @Inject constructor(
         settingsRepository.setNewMainMenuBeta(enabled)
     }
 
-    fun setCheckUpdateOnLaunch(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setCheckUpdateOnLaunch(enabled)
-    }
 }

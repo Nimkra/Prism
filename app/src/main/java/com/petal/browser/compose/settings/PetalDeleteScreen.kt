@@ -142,13 +142,13 @@ fun PetalDeleteScreen(
     var clearHistory by remember { mutableStateOf(sp.getBoolean("sp_clear_history", false)) }
     var clearCache by remember { mutableStateOf(sp.getBoolean("sp_clear_cache", false)) }
     var clearIndexedDB by remember { mutableStateOf(sp.getBoolean("sp_clearIndexedDB", false)) }
-    var clearCookie by remember { mutableStateOf(sp.getBoolean("sp_clear_cookie", false)) }
+    var clearCookie by remember { mutableStateOf(sp.getBoolean("sp_clear_cookie", true)) }
     var clearPermissions by remember { mutableStateOf(sp.getBoolean("sp_clear_permissions", false)) }
     var clearAutofill by remember { mutableStateOf(sp.getBoolean("sp_clear_autofill", false)) }
     var clearDatabase by remember { mutableStateOf(sp.getBoolean("sp_deleteDatabase", false)) }
     var clearSettings by remember { mutableStateOf(sp.getBoolean("sp_clear_settings", false)) }
     var clearTabsOnExit by remember { mutableStateOf(sp.getBoolean(PetalBrowserUtils.PREF_CLEAR_TABS_ON_EXIT, false)) }
-    var clearQuit by remember { mutableStateOf(sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)) }
+    var clearQuit by remember { mutableStateOf(sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)) }
 
     var cacheInfo by remember { mutableStateOf<com.petal.browser.unit.PetalCacheManager.CacheSizeInfo?>(null) }
     var cacheRefreshTrigger by remember { mutableIntStateOf(0) }

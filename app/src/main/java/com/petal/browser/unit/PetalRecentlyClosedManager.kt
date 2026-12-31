@@ -4,16 +4,13 @@ import android.content.Context
 import androidx.annotation.VisibleForTesting
 import androidx.preference.PreferenceManager
 import com.petal.browser.compose.tabs.PetalTabItem
-import org.json.JSONArray
-import org.json.JSONObject
 import java.security.MessageDigest
 import java.util.Locale
-import java.util.concurrent.Executors
 
 /**
  * Manages recently closed tabs with:
  * - Configurable expiration/retention policy (1 day, 7 days, 14 days, 30 days, or never).
- * - Persistent storage across sessions via SharedPreferences JSON written off the UI thread.
+ * - In-memory storage for the current app process only.
  * - Optional serialized Gecko engine session state (for back/forward history restoration).
  * - Material 3 Expressive vault security: Password/PIN hash, Biometric preference, and auto-lock state.
  * - ZERO thumbnail storage: All previews are explicitly excluded.
@@ -47,10 +44,6 @@ object PetalRecentlyClosedManager {
     private var isInitialized = false
     @Volatile
     private var appContext: Context? = null
-    private val ioExecutor = Executors.newSingleThreadExecutor { r ->
-        Thread(r, "petal-recently-closed-io").apply { isDaemon = true }
-    }
-
     @JvmStatic
     fun isHomeOrBlankUrl(url: String?): Boolean {
         val clean = url?.trim()?.lowercase(Locale.ROOT).orEmpty()
@@ -68,38 +61,8 @@ object PetalRecentlyClosedManager {
         appContext = context.applicationContext ?: context
         if (isInitialized) return
         val sp = PreferenceManager.getDefaultSharedPreferences(context)
-        val json = sp.getString(PREFS_KEY_RECORDS, null)
-        if (!json.isNullOrBlank()) {
-            try {
-                val array = JSONArray(json)
-                closedTabs.clear()
-                for (i in 0 until array.length()) {
-                    val obj = array.getJSONObject(i)
-                    val recUrl = obj.optString("url")
-                    val recIncognito = obj.optBoolean("isIncognito", false)
-                    if (recIncognito || isHomeOrBlankUrl(recUrl)) continue
-                    closedTabs.add(
-                        ClosedTabRecord(
-                            id = obj.optString("id"),
-                            title = obj.optString("title"),
-                            url = recUrl,
-                            originalIndex = obj.optInt("originalIndex", -1),
-                            isIncognito = false,
-                            groupId = obj.optString("groupId").takeIf { it.isNotEmpty() },
-                            groupTitle = obj.optString("groupTitle").takeIf { it.isNotEmpty() },
-                            groupColorHex = obj.optString("groupColorHex").takeIf { it.isNotEmpty() },
-                            closedTimestamp = obj.optLong("closedTimestamp", System.currentTimeMillis()),
-                            engineStateJson = obj.optString("engineStateJson").takeIf { it.isNotEmpty() },
-                            workspaceId = obj.optString("workspaceId").takeIf { it.isNotEmpty() },
-                            isPinned = obj.optBoolean("isPinned", false),
-                            isPinnedGlobal = obj.optBoolean("isPinnedGlobal", true),
-                            parentId = obj.optString("parentId").takeIf { it.isNotEmpty() }
-                        )
-                    )
-                }
-            } catch (_: Exception) {}
-        }
-        pruneExpiredTabs(context)
+        closedTabs.clear()
+        sp.edit().remove(PREFS_KEY_RECORDS).apply()
         isInitialized = true
     }
 
@@ -113,35 +76,10 @@ object PetalRecentlyClosedManager {
 
     private fun persist(context: Context?) {
         val ctx = resolveContext(context) ?: return
-        val snapshot = closedTabs.toList()
-        ioExecutor.execute {
-            try {
-                val array = JSONArray()
-                snapshot.forEach { rec ->
-                    val obj = JSONObject().apply {
-                        put("id", rec.id)
-                        put("title", rec.title)
-                        put("url", rec.url)
-                        put("originalIndex", rec.originalIndex)
-                        put("isIncognito", rec.isIncognito)
-                        rec.groupId?.let { put("groupId", it) }
-                        rec.groupTitle?.let { put("groupTitle", it) }
-                        rec.groupColorHex?.let { put("groupColorHex", it) }
-                        put("closedTimestamp", rec.closedTimestamp)
-                        rec.engineStateJson?.let { put("engineStateJson", it) }
-                        rec.workspaceId?.let { put("workspaceId", it) }
-                        if (rec.isPinned) put("isPinned", true)
-                        if (!rec.isPinnedGlobal) put("isPinnedGlobal", false)
-                        rec.parentId?.let { put("parentId", it) }
-                    }
-                    array.put(obj)
-                }
-                PreferenceManager.getDefaultSharedPreferences(ctx)
-                    .edit()
-                    .putString(PREFS_KEY_RECORDS, array.toString())
-                    .apply()
-            } catch (_: Exception) {}
-        }
+        PreferenceManager.getDefaultSharedPreferences(ctx)
+            .edit()
+            .remove(PREFS_KEY_RECORDS)
+            .apply()
     }
 
     // Enforces the retention policy: removes records older than the configured threshold.

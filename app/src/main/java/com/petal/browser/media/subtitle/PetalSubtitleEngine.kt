@@ -45,7 +45,7 @@ object PetalSubtitleEngine {
                 }
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to parse subtitle from $uri", e)
+            Log.w(TAG, "Failed to parse subtitle (${e.javaClass.simpleName})")
         }
         return@withContext cues.sortedBy { it.startMs }
     }

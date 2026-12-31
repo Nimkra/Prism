@@ -93,9 +93,12 @@ The development fork includes a strict/default-hardened privacy configuration:
 - WebGL disabled in strict/reset defaults.
 - DRM and login autofill disabled in recommended/reset defaults.
 - Shortcut/favicon fetching disabled in recommended/reset defaults.
-- Clear-on-exit enabled in recommended/reset defaults.
+- Normal navigation history and tab sessions are not persisted; recently closed tabs remain available only until the app process ends.
+- Clear-on-exit is enabled by default, with cookie/auth-session clearing included by default; this can sign users out, and force-stops or crashes can interrupt cleanup.
+- Folder sync pauses while clear-on-exit is enabled.
 - Private DNS remains off by default.
 - Tor/Orbot route remains off by default.
+- Android cloud backup and configured device-transfer rules exclude app data. New manual exports omit history and tab sessions but remain unencrypted; previously exported files are not erased. OEM transfer behavior may vary.
 
 These are preferences and application code, not a guarantee of anonymity or of every preference being supported/applied by the installed GeckoView build.
 

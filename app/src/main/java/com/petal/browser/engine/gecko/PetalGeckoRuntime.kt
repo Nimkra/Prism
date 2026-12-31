@@ -13,6 +13,20 @@ import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
 import java.lang.ref.WeakReference
 
+internal fun buildTorProxyConfig(host: String, port: Int): String {
+    require(host.matches(Regex("[A-Za-z0-9][A-Za-z0-9.:-]*"))) {
+        "Configured SOCKS proxy host is invalid"
+    }
+    require(port in 1..65535) { "Configured SOCKS proxy port is invalid" }
+    return """
+        pref("network.proxy.type", 1);
+        pref("network.proxy.socks", "$host");
+        pref("network.proxy.socks_port", $port);
+        pref("network.proxy.socks_remote_dns", true);
+        pref("network.proxy.no_proxies_on", "");
+    """.trimIndent()
+}
+
 /**
  * PetalGeckoRuntime
  * Thread-safe process-wide singleton managing Mozilla GeckoView's GeckoRuntime.
@@ -31,8 +45,7 @@ object PetalGeckoRuntime {
         "sp_ad_block", "profileStandard_adBlock", "sp_etp_strict",
         "sp_block_third_party_cookies", "profileStandard_cookiesThirdParty",
         "sp_total_cookie_protection", "sp_cookies_isolate", "sp_session_partitioning",
-        "sp_login_autofill_enabled", "sp_private_dns_mode", "sp_custom_doh_url",
-        "sp_private_dns_custom_url", "sp_nextdns_profile_id", "sp_privacy_profile",
+        "sp_login_autofill_enabled", "sp_privacy_profile",
         "sp_https_only", "profileStandard_httpsOnly", "sp_theme_config", "sp_force_dark_mode",
         "petal_builtin_dark_webpages",
         "sp_trim_referrers", "sp_webauthn_enabled",
@@ -144,13 +157,7 @@ object PetalGeckoRuntime {
         // Match official Firefox standard: DEFAULT for standard browsing, STRICT when strictly requested.
         val etpLevel = if (etpStrict) ContentBlocking.EtpLevel.STRICT else ContentBlocking.EtpLevel.DEFAULT
 
-        val privateDnsMode = sp.getString("sp_private_dns_mode", com.petal.browser.unit.PetalPrivateDnsHelper.DNS_OFF)
-        val dohUri = com.petal.browser.unit.PetalPrivateDnsHelper.getDnsEndpointUrl(sp)
-        val trrMode = if (!dohUri.isNullOrBlank() && privateDnsMode != com.petal.browser.unit.PetalPrivateDnsHelper.DNS_OFF) {
-            GeckoRuntimeSettings.TRR_MODE_FIRST
-        } else {
-            GeckoRuntimeSettings.TRR_MODE_OFF
-        }
+        val trrMode = GeckoRuntimeSettings.TRR_MODE_OFF
 
         val themeConfig = sp.getString("sp_theme_config", "FOLLOW_SYSTEM") ?: "FOLLOW_SYSTEM"
         val forceDark = sp.getBoolean("sp_force_dark_mode", false)
@@ -193,8 +200,8 @@ object PetalGeckoRuntime {
             .javaScriptEnabled(
                 sp.getBoolean("sp_javascript", sp.getBoolean("profileStandard_javascript", true))
             )
-            .consoleOutput(isDebug || com.petal.browser.logger.PetalLiveLogEngine.isEnabled)
-            .remoteDebuggingEnabled(isDebug || com.petal.browser.logger.PetalLiveLogEngine.isEnabled)
+            .consoleOutput(isDebug)
+            .remoteDebuggingEnabled(isDebug)
             .webManifest(true)
             .extensionsProcessEnabled(!isLowRamDevice)
             .extensionsWebAPIEnabled(true)
@@ -214,10 +221,6 @@ object PetalGeckoRuntime {
             settingsBuilder.automaticFontSizeAdjustment(true)
         }
 
-        if (!dohUri.isNullOrBlank() && trrMode != GeckoRuntimeSettings.TRR_MODE_OFF) {
-            settingsBuilder.trustedRecursiveResolverUri(dohUri)
-        }
-
         // Android 16 (SDK 36) / modern Android media stability configuration
         // Prevents native SIGSEGV in GMPThread ConditionVariableImpl::wait by disabling
         // unsupported desktop GMP plugins and directing media through native MediaCodec.
@@ -227,22 +230,17 @@ object PetalGeckoRuntime {
         // Gecko through a local Tor SOCKS proxy provided by Orbot or another trusted client.
         if (sp.getBoolean("sp_tor_proxy_enabled", false)) {
             val host = sp.getString("sp_tor_proxy_host", "127.0.0.1")?.trim().orEmpty().ifBlank { "127.0.0.1" }
-            val port = sp.getString("sp_tor_proxy_port", "9050")?.trim()?.toIntOrNull()?.coerceIn(1, 65535) ?: 9050
+            val port = sp.getString("sp_tor_proxy_port", "9050")?.trim()?.toIntOrNull()
+                ?: throw IllegalStateException("Configured SOCKS proxy port is invalid")
             val cfg = java.io.File(appContext.filesDir, "petal-tor-autoconfig.cfg")
             try {
-                cfg.writeText(
-                    """
-                    pref("network.proxy.type", 1);
-                    pref("network.proxy.socks", "$host");
-                    pref("network.proxy.socks_port", $port);
-                    pref("network.proxy.socks_remote_dns", true);
-                    pref("network.proxy.no_proxies_on", "");
-                    """.trimIndent()
-                )
+                cfg.writeText(buildTorProxyConfig(host, port))
                 settingsBuilder.configFilePath(cfg.absolutePath)
-            } catch (t: Throwable) {
-                Log.w(TAG, "Could not configure Tor SOCKS route: ${t.message}")
-                settingsBuilder.configFilePath("")
+            } catch (t: java.io.IOException) {
+                throw IllegalStateException(
+                    "Configured SOCKS proxy could not be applied; refusing to start without the route",
+                    t
+                )
             }
         }
 
@@ -265,6 +263,7 @@ object PetalGeckoRuntime {
                         )
                         return result
                     }
+
                     val activity = foregroundActivity?.get()
                     if (activity == null || activity.isFinishing || activity.isDestroyed) {
                         Log.w(TAG, "Cannot launch WebAuthn activity: no active foreground activity")
@@ -400,7 +399,6 @@ object PetalGeckoRuntime {
         val sb = StringBuilder()
         for (k in SYNC_FINGERPRINT_KEYS) sb.append(k).append('=').append(sp.all[k]).append(';')
         sb.append("profile=").append(com.petal.browser.privacy.PetalPrivacyHardening.getPrivacyProfile(sp))
-        sb.append(";doh=").append(com.petal.browser.unit.PetalPrivateDnsHelper.getDnsEndpointUrl(sp))
         return sb.toString()
     }
 
@@ -485,18 +483,8 @@ object PetalGeckoRuntime {
                 val loginAutofill = sp.getBoolean("sp_login_autofill_enabled", true)
                 rt.settings.loginAutofillEnabled = loginAutofill
 
-                // 7. Private DNS / Trusted Recursive Resolver (TRR / DoH)
-                val privateDnsMode = sp.getString("sp_private_dns_mode", com.petal.browser.unit.PetalPrivateDnsHelper.DNS_OFF)
-                val dohUri = com.petal.browser.unit.PetalPrivateDnsHelper.getDnsEndpointUrl(sp)
-                val trrMode = if (!dohUri.isNullOrBlank() && privateDnsMode != com.petal.browser.unit.PetalPrivateDnsHelper.DNS_OFF) {
-                    GeckoRuntimeSettings.TRR_MODE_FIRST
-                } else {
-                    GeckoRuntimeSettings.TRR_MODE_OFF
-                }
-                rt.settings.setTrustedRecursiveResolverMode(trrMode)
-                if (!dohUri.isNullOrBlank() && trrMode != GeckoRuntimeSettings.TRR_MODE_OFF) {
-                    rt.settings.setTrustedRecursiveResolverUri(dohUri)
-                }
+                // Use the device's resolver; user-configured remote DNS providers are disabled.
+                rt.settings.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_OFF)
 
                 // 8. HTTPS-Only / Insecure Connection Mode
                 val privacyProfileForDefaults =

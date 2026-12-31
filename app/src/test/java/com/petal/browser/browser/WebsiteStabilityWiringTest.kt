@@ -23,12 +23,17 @@ class WebsiteStabilityWiringTest {
     }
 
     @Test
-    fun historyUsesMozillaDelegateAndRecordsEachVisitOnce() {
-        assertTrue(src("engine/gecko/PetalEngineStore.kt").contains("feature.session.HistoryDelegate"))
-        val tab = src("browser/PetalTabViewController.kt")
-        assertTrue(tab.contains("engineDelegate.onVisited("))
-        assertFalse(tab.contains("recordHistoryVisit(pageUrl, pageTitle)"))
-        assertFalse(tab.contains("recordHistoryVisit(pageUrl, title, force = true)"))
+    fun normalNavigationHistoryIsNotPersisted() {
+        val engineStore = src("engine/gecko/PetalEngineStore.kt")
+        assertTrue(engineStore.contains("historyTrackingDelegate = null"))
+        assertFalse(engineStore.contains("feature.session.HistoryDelegate"))
+
+        val places = src("database/PetalPlacesProvider.kt")
+        val recordVisitBody = places
+            .substringAfter("fun recordVisit(context: Context, url: String, title: String) {")
+            .substringBefore("fun recordTitleObservation")
+        assertFalse(recordVisitBody.contains("recordVisit("))
+        assertFalse(recordVisitBody.contains("recordObservation("))
     }
 
     @Test

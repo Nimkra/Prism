@@ -59,8 +59,6 @@ interface SettingsRepository {
     val backgroundPlay: Flow<Boolean>
     val autoPip: Flow<Boolean>
     val forceDarkMode: Flow<Boolean>
-    val enableLiveSuggestions: Flow<Boolean>
-    val searchSuggestionsPrivate: Flow<Boolean>
     val showSearchEngineSelectorInOmnibox: Flow<Boolean>
 
     // Privacy & Security
@@ -82,14 +80,10 @@ interface SettingsRepository {
     val openRedirectsInBackground: Flow<Boolean>
     val privacyProfile: Flow<String>
     val webglEnabled: Flow<Boolean>
-    val privateDnsMode: Flow<String>
-    val customDohUrl: Flow<String>
-    val nextDnsProfileId: Flow<String>
     val bounceTracking: Flow<Boolean>
     val canvasLetterboxing: Flow<Boolean>
     val drmEnabled: Flow<Boolean>
     val loginAutofillEnabled: Flow<Boolean>
-    val fetchShortcutFavicons: Flow<Boolean>
     val clearOnExit: Flow<Boolean>
 
     // Accessibility & Display
@@ -138,7 +132,6 @@ interface SettingsRepository {
     val customTabsEnabled: Flow<Boolean>
     val customTabsEtp: Flow<Boolean>
     val newMainMenuBeta: Flow<Boolean>
-    val checkUpdateOnLaunch: Flow<Boolean>
     val confirmDownloadDelete: Flow<Boolean>
     val deleteDownloadFile: Flow<Boolean>
     val autoPreviewDownloadedImages: Flow<Boolean>
@@ -201,8 +194,6 @@ interface SettingsRepository {
     suspend fun setBackgroundPlay(enabled: Boolean)
     suspend fun setAutoPip(enabled: Boolean)
     suspend fun setForceDarkMode(enabled: Boolean)
-    suspend fun setEnableLiveSuggestions(enabled: Boolean)
-    suspend fun setSearchSuggestionsPrivate(enabled: Boolean)
     suspend fun setShowSearchEngineSelectorInOmnibox(enabled: Boolean)
 
     suspend fun setAdBlockEnabled(enabled: Boolean)
@@ -221,16 +212,12 @@ interface SettingsRepository {
     suspend fun setJavaScriptEnabled(enabled: Boolean)
     suspend fun setBlockPopups(enabled: Boolean)
     suspend fun setOpenRedirectsInBackground(enabled: Boolean)
-    suspend fun setPrivateDnsMode(mode: String)
-    suspend fun setCustomDohUrl(url: String)
-    suspend fun setNextDnsProfileId(id: String)
     suspend fun setPrivacyProfile(profile: String)
     suspend fun setWebglEnabled(enabled: Boolean)
     suspend fun setBounceTracking(enabled: Boolean)
     suspend fun setCanvasLetterboxing(enabled: Boolean)
     suspend fun setDrmEnabled(enabled: Boolean)
     suspend fun setLoginAutofillEnabled(enabled: Boolean)
-    suspend fun setFetchShortcutFavicons(enabled: Boolean)
     suspend fun setClearOnExit(enabled: Boolean)
     suspend fun setCrossSiteTracking(strict: Boolean)
     suspend fun resetPrivacyToRecommended()
@@ -279,7 +266,6 @@ interface SettingsRepository {
     suspend fun setCustomTabsEnabled(enabled: Boolean)
     suspend fun setCustomTabsEtp(enabled: Boolean)
     suspend fun setNewMainMenuBeta(enabled: Boolean)
-    suspend fun setCheckUpdateOnLaunch(enabled: Boolean)
     suspend fun setParallelDownloads(enabled: Boolean)
     suspend fun setParallelConnections(count: Int)
     suspend fun setSmartDownloadRouting(enabled: Boolean)

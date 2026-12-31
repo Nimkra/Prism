@@ -85,7 +85,6 @@ import com.petal.browser.ui.components.bouncyClickable
 import com.petal.browser.ui.components.entrance
 import com.petal.browser.ui.theme.ExperimentalMaterial3ExpressiveApi
 import com.petal.browser.ui.theme.PetalExpressiveTheme
-import com.petal.browser.compose.home.getFaviconUrl
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
@@ -323,8 +322,6 @@ fun PetalBookmarksScreen(
                             verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                         itemsIndexed(filteredBookmarks, key = { index, record -> "${record.url}_${record.time}_${record.iconColor}_$index" }) { index, record ->
-                            val faviconUrl = remember(record.url) { getFaviconUrl(record.url) }
-                            var isFaviconError by remember(record.url) { mutableStateOf(false) }
                             val deleteEntry: () -> Unit = {
                                                 val deletedRecord = record
                                                 try {
@@ -383,17 +380,8 @@ fun PetalBookmarksScreen(
                                         Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        if (!faviconUrl.isNullOrEmpty() && !isFaviconError) {
-                                            AsyncImage(
-                                                model = faviconUrl,
-                                                contentDescription = record.title,
-                                                onError = { isFaviconError = true },
-                                                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp))
-                                            )
-                                        } else {
-                                            Icon(if (record.isReadingList) Icons.Rounded.AutoStories else Icons.Rounded.Bookmark,
-                                                contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
-                                        }
+                                        Icon(if (record.isReadingList) Icons.Rounded.AutoStories else Icons.Rounded.Bookmark,
+                                            contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
                                     }
                                 },
                                 content = {

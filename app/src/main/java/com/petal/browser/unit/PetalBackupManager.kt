@@ -697,7 +697,7 @@ object PetalBackupManager {
                 finalStream.use { stream ->
                     val backupJson = buildBackupJson(context, backupBookmarks, backupHistory, backupStartSites, backupTabSessions, backupSavedSites, backupSettings)
                     val dataBytes = backupJson.toString(2).toByteArray(StandardCharsets.UTF_8)
-                    Log.i("Prism", "Writing backup payload: ${dataBytes.size} bytes to URI: $uri")
+                    Log.i("Prism", "Writing backup payload: ${dataBytes.size} bytes")
 
                     BufferedOutputStream(stream, 65536).use { bos ->
                         bos.write(dataBytes)
@@ -941,8 +941,7 @@ object PetalBackupManager {
                     else -> null
                 }
                 if (!json.isNullOrBlank()) {
-                    PetalSessionRestoreManager.importSessionFromBackup(context, json)
-                    tabsRestored = true
+                    tabsRestored = PetalSessionRestoreManager.importSessionFromBackup(context, json)
                 }
             } catch (e: Exception) { Log.e("Prism", "restore tabs", e); problems.add("tabs") }
         }

@@ -46,22 +46,16 @@ fun SearchHomeSettingsScreen(
     val searchEngineIndex by viewModel.searchEngineIndex.collectAsStateWithLifecycle()
     val homepageType by viewModel.homepageType.collectAsStateWithLifecycle()
     val customHomepageUrl by viewModel.customHomepageUrl.collectAsStateWithLifecycle()
-    val enableLiveSuggestions by viewModel.enableLiveSuggestions.collectAsStateWithLifecycle()
-    val searchSuggestionsPrivate by viewModel.searchSuggestionsPrivate.collectAsStateWithLifecycle()
     val showSearchEngineSelectorInOmnibox by viewModel.showSearchEngineSelectorInOmnibox.collectAsStateWithLifecycle()
 
     SearchHomeSettingsScreenContent(
         searchEngineIndex = searchEngineIndex,
         homepageType = homepageType,
         customHomepageUrl = customHomepageUrl,
-        enableLiveSuggestions = enableLiveSuggestions,
-        searchSuggestionsPrivate = searchSuggestionsPrivate,
         showSearchEngineSelectorInOmnibox = showSearchEngineSelectorInOmnibox,
         onSearchEngineIndexChange = viewModel::setSearchEngineIndex,
         onHomepageTypeChange = viewModel::setHomepageType,
         onCustomHomepageUrlChange = viewModel::setCustomHomepageUrl,
-        onEnableLiveSuggestionsChange = viewModel::setEnableLiveSuggestions,
-        onSearchSuggestionsPrivateChange = viewModel::setSearchSuggestionsPrivate,
         onShowSearchEngineSelectorInOmniboxChange = viewModel::setShowSearchEngineSelectorInOmnibox,
         onNavigateBack = onNavigateBack,
         onNavigateToAddressBarSettings = onNavigateToAddressBarSettings,
@@ -76,14 +70,10 @@ fun SearchHomeSettingsScreenContent(
     searchEngineIndex: String,
     homepageType: String,
     customHomepageUrl: String,
-    enableLiveSuggestions: Boolean,
-    searchSuggestionsPrivate: Boolean,
     showSearchEngineSelectorInOmnibox: Boolean,
     onSearchEngineIndexChange: (String) -> Unit,
     onHomepageTypeChange: (String) -> Unit,
     onCustomHomepageUrlChange: (String) -> Unit,
-    onEnableLiveSuggestionsChange: (Boolean) -> Unit,
-    onSearchSuggestionsPrivateChange: (Boolean) -> Unit,
     onShowSearchEngineSelectorInOmniboxChange: (Boolean) -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToAddressBarSettings: () -> Unit = {},
@@ -140,7 +130,7 @@ fun SearchHomeSettingsScreenContent(
                     title = stringResource(R.string.ui_default_search_engine),
                     iconRes = com.petal.browser.R.drawable.globe_2_cancel_rounded,
                     cardId = "search_engine",
-                    highlightIds = listOf("api_live_suggestions", "search_live_suggestions"),
+                    highlightIds = emptyList(),
                     targetHighlightId = targetHighlightItemId
                 ) {
                     val currentEngineName = remember(searchEngineIndex) {
@@ -148,7 +138,7 @@ fun SearchHomeSettingsScreenContent(
                         allSearchEngines(context).find { it.index == idx }?.name ?: "Google"
                     }
 
-                    com.petal.browser.ui.containment.PetalGroup(rowCount = 4) { index, position ->
+                    com.petal.browser.ui.containment.PetalGroup(rowCount = 2) { index, position ->
                         when (index) {
                             0 -> {
                                 com.petal.browser.ui.containment.PetalGroupRow(
@@ -174,27 +164,6 @@ fun SearchHomeSettingsScreenContent(
                                     checked = showSearchEngineSelectorInOmnibox,
                                     position = position,
                                     onCheckedChange = onShowSearchEngineSelectorInOmniboxChange
-                                )
-                            }
-                            2 -> {
-                                com.petal.browser.ui.containment.PetalSettingsToggleRow(
-                                    title = stringResource(R.string.ui_show_search_suggestions),
-                                    subtitle = stringResource(R.string.ui_show_search_suggestions_summary),
-                                    icon = Icons.Rounded.TravelExplore,
-                                    checked = enableLiveSuggestions,
-                                    position = position,
-                                    onCheckedChange = onEnableLiveSuggestionsChange
-                                )
-                            }
-                            3 -> {
-                                com.petal.browser.ui.containment.PetalSettingsToggleRow(
-                                    title = stringResource(R.string.ui_search_suggestions_in_private),
-                                    subtitle = stringResource(R.string.ui_search_suggestions_in_private_summary),
-                                    icon = Icons.Rounded.VpnLock,
-                                    checked = searchSuggestionsPrivate && enableLiveSuggestions,
-                                    enabled = enableLiveSuggestions,
-                                    position = position,
-                                    onCheckedChange = onSearchSuggestionsPrivateChange
                                 )
                             }
                         }

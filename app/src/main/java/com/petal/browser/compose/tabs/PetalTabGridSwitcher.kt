@@ -739,44 +739,14 @@ fun PetalTabGridSwitcher(
         hero.visible = false
     }
 
-    // Select: selectTab runs right when the morph starts so the incoming page renders underneath
-    // while the opaque hero expands to fill the screen, staying opaque until the first frame is drawn.
+    // Let the host reveal the selected tab after its first frame without a second zoom transition.
     val heroSelect: (PetalTabItem) -> Unit = { tab ->
         currentHeroJob?.cancel()
-        val image = heroImageFor(tab)
-        if (image == null || tabCardBounds[tab.id] == null) {
-            onHeroCloseStart()
+        onHeroCloseStart()
+        try {
             onTabSelect(tab)
+        } finally {
             onHeroCloseEnd()
-        } else {
-            currentHeroJob = coroutineScope.launch {
-                onHeroCloseStart()
-                hero.busy = true
-                hero.tabId = tab.id
-                hero.image = image
-                hero.customOriginBounds = null
-                hero.customOriginRadius = null
-                hero.visible = true
-                hero.progress.snapTo(1f)
-                // Switch tabs immediately so Gecko / Home prepares its first frame during the morph.
-                onTabSelect(tab)
-                try {
-                    com.petal.browser.motion.MotionGate.withMotion("tab_switcher_close") {
-                        if (reduceMotion) {
-                            hero.progress.snapTo(0f)
-                        } else {
-                            hero.progress.animateTo(0.92f, tween(durationMillis = 80, easing = FastOutSlowInEasing))
-                            hero.progress.animateTo(0.45f, tween(durationMillis = 70, easing = FastOutSlowInEasing))
-                            hero.progress.animateTo(0f, TabHeroState.spec())
-                        }
-                    }
-                } finally {
-                    // Keep hero.visible = true at progress = 0f (full screen, opaque) until the host
-                    // fades out the switcher layer once the incoming page's first frame is ready.
-                    hero.busy = false
-                    onHeroCloseEnd()
-                }
-            }
         }
     }
 

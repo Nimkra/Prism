@@ -57,7 +57,7 @@ enum class SettingsCategory(val title: String, val subtitle: String, val iconRes
     OVERVIEW("Settings", "Browse all settings categories", com.petal.browser.R.drawable.settings_filled),
     APPEARANCE("Appearance & Theme", "Fonts, theme modes, color palettes, AMOLED & Material You", com.petal.browser.R.drawable.brightness_medium_filled),
     APP_ICON("Launch & Ripple", "Launch animation and startup effects", com.petal.browser.R.drawable.ic_petal_filled),
-    PRIVACY("Privacy & Security", "AdBlock, HTTPS-only, Private DNS & cookies", com.petal.browser.R.drawable.layers_filled),
+    PRIVACY("Privacy & Security", "AdBlock, HTTPS-only, tracking protection & cookies", com.petal.browser.R.drawable.layers_filled),
     APP_LOCK("App Lock", "Fingerprint or passcode protection for Prism", com.petal.browser.R.drawable.lock_filled),
     SEARCH_HOMEPAGE("Search Engine & Home", "Default search engine and custom homepage", com.petal.browser.R.drawable.home_filled),
     DISPLAY_ZOOM("Accessibility", "Haptics, text font scaling, page zoom & experimental", com.petal.browser.R.drawable.mobile_vibrate_filled),
@@ -69,7 +69,6 @@ enum class SettingsCategory(val title: String, val subtitle: String, val iconRes
     EXTENSIONS("Extensions & Add-ons", "Manage web extensions, ad blockers & custom scripts", com.petal.browser.R.drawable.app_registration),
     MISCELLANEOUS("Miscellaneous", "Custom tabs, external apps, offline game and quick tiles", com.petal.browser.R.drawable.app_registration),
     DATA_STORAGE("Data & Backup", "Backup and restore history, bookmarks & settings", com.petal.browser.R.drawable.backup_filled),
-    UPDATER("Updates & Diagnostics", "Release tracker, auto-updates & crash reporting", com.petal.browser.R.drawable.update_rounded),
     ABOUT("About & Developer", "App version, licenses, GitHub & developer", com.petal.browser.R.drawable.info_filled)
 }
 
@@ -78,7 +77,7 @@ enum class SettingsCategory(val title: String, val subtitle: String, val iconRes
  * - Primary: Core navigation and browsing infrastructure.
  * - Secondary: Supporting tools, media, extensions and downloads.
  * - Tertiary: Expressive customization, privacy shields and security.
- * - Neutral: General info, updater and diagnostics.
+ * - Neutral: General info and diagnostics.
  */
 fun SettingsCategory.iconAccent(): com.petal.browser.ui.theme.PetalIconAccent = when (this) {
     SettingsCategory.OVERVIEW,
@@ -98,7 +97,6 @@ fun SettingsCategory.iconAccent(): com.petal.browser.ui.theme.PetalIconAccent = 
     SettingsCategory.APP_LOCK,
     SettingsCategory.DISPLAY_ZOOM -> com.petal.browser.ui.theme.PetalIconAccent.TERTIARY
 
-    SettingsCategory.UPDATER,
     SettingsCategory.ABOUT,
     SettingsCategory.MISCELLANEOUS -> com.petal.browser.ui.theme.PetalIconAccent.NEUTRAL
 }
@@ -395,7 +393,6 @@ fun PetalSettingsScreen(
                                         targetHighlightItemId = if (parentCategory == null) currentHighlightId else null,
                                         onNavigateToAddressBar = { openCategory(SettingsCategory.ADDRESS_BAR, null) },
                                         onNavigateToDownloads = { openCategory(SettingsCategory.DOWNLOADS, null) },
-                                        onNavigateToUpdater = { openCategory(SettingsCategory.UPDATER, null) },
                                         onNavigateToAppIcon = { openCategory(SettingsCategory.APP_ICON, null) },
                                         onNavigateToAppLock = { openCategory(SettingsCategory.APP_LOCK, null) },
                                         onNavigateBack = { closeCategory() }
@@ -410,7 +407,6 @@ fun PetalSettingsScreen(
                                         targetHighlightItemId = currentHighlightId,
                                         onNavigateToAddressBar = { openCategory(SettingsCategory.ADDRESS_BAR, null) },
                                         onNavigateToDownloads = { openCategory(SettingsCategory.DOWNLOADS, null) },
-                                        onNavigateToUpdater = { openCategory(SettingsCategory.UPDATER, null) },
                                         onNavigateToAppIcon = { openCategory(SettingsCategory.APP_ICON, null) },
                                         onNavigateToAppLock = { openCategory(SettingsCategory.APP_LOCK, null) },
                                         onNavigateBack = { closeCategory() }
@@ -431,7 +427,6 @@ private fun RenderCategoryContent(
     targetHighlightItemId: String? = null,
     onNavigateToAddressBar: () -> Unit = {},
     onNavigateToDownloads: () -> Unit = {},
-    onNavigateToUpdater: () -> Unit = {},
     onNavigateToAppIcon: () -> Unit = {},
     onNavigateToAppLock: () -> Unit = {},
     onNavigateBack: () -> Unit
@@ -511,17 +506,10 @@ private fun RenderCategoryContent(
                 targetHighlightItemId = targetHighlightItemId
             )
         }
-        SettingsCategory.UPDATER -> {
-            UpdaterSettingsScreen(
-                onNavigateBack = onNavigateBack,
-                targetHighlightItemId = targetHighlightItemId
-            )
-        }
         SettingsCategory.ABOUT -> {
             AboutSettingsScreen(
                 onNavigateBack = onNavigateBack,
-                targetHighlightItemId = targetHighlightItemId,
-                onNavigateToUpdater = onNavigateToUpdater
+                targetHighlightItemId = targetHighlightItemId
             )
         }
     }

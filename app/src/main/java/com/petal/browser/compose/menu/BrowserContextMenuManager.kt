@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import androidx.preference.PreferenceManager
 import com.petal.browser.activity.MainActivity
 import com.petal.browser.database.HistoryBookmarkRepository
 import com.petal.browser.database.Record
@@ -156,7 +157,13 @@ object BrowserContextMenuManager {
                         val controller = activity.currentAlbumController
                         val referrerUrl = controller?.url
                         val isPrivate = controller?.isIncognito ?: false
-                        DownloadFileNameResolver.resolve(activity.lifecycleScope, imageURL, isPrivate = isPrivate) { fileName, mimeType ->
+                        DownloadFileNameResolver.resolve(
+                            activity.lifecycleScope,
+                            imageURL,
+                            isPrivate = isPrivate,
+                            isProxyEnabled = PreferenceManager.getDefaultSharedPreferences(activity)
+                                .getBoolean("sp_tor_proxy_enabled", false)
+                        ) { fileName, mimeType ->
                             com.petal.browser.download.PetalDownloadRouter.download(
                                 context = activity,
                                 url = imageURL,
@@ -231,17 +238,13 @@ object BrowserContextMenuManager {
     @JvmStatic
     @JvmOverloads
     fun showLinkContextMenu(activity: MainActivity, urlResult: String, linkText: String? = null) {
-        val parsed = Uri.parse(urlResult)
-        val faviconUrl = if (parsed.scheme == "http" || parsed.scheme == "https") {
-            "${parsed.scheme}://${parsed.authority}/favicon.ico"
-        } else null
         val displayTitle = linkText?.trim()?.takeIf { it.isNotEmpty() }?.take(80) ?: PetalAndroidUtils.domain(urlResult)
 
         PetalLinkContextMenuBridge.show(
             activity = activity,
             linkTitle = displayTitle,
             linkUrl = urlResult,
-            faviconUrl = faviconUrl,
+            faviconUrl = null,
             imageUrl = null,
             isImage = false,
             isVideo = false,
@@ -326,7 +329,13 @@ object BrowserContextMenuManager {
                         val controller = activity.currentAlbumController
                         val referrerUrl = controller?.url
                         val isPrivate = controller?.isIncognito ?: false
-                        DownloadFileNameResolver.resolve(activity.lifecycleScope, urlResult, isPrivate = isPrivate) { fileName, mimeType ->
+                        DownloadFileNameResolver.resolve(
+                            activity.lifecycleScope,
+                            urlResult,
+                            isPrivate = isPrivate,
+                            isProxyEnabled = PreferenceManager.getDefaultSharedPreferences(activity)
+                                .getBoolean("sp_tor_proxy_enabled", false)
+                        ) { fileName, mimeType ->
                             com.petal.browser.download.PetalDownloadRouter.download(
                                 context = activity,
                                 url = urlResult,
@@ -465,7 +474,14 @@ object BrowserContextMenuManager {
                         val controller = activity.currentAlbumController
                         val referrerUrl = controller?.url
                         val isPrivate = controller?.isIncognito ?: false
-                        DownloadFileNameResolver.resolve(activity.lifecycleScope, cleanVideoUrl, isPrivate = isPrivate, fallbackMimeType = "video/mp4") { fileName, mimeType ->
+                        DownloadFileNameResolver.resolve(
+                            activity.lifecycleScope,
+                            cleanVideoUrl,
+                            isPrivate = isPrivate,
+                            isProxyEnabled = PreferenceManager.getDefaultSharedPreferences(activity)
+                                .getBoolean("sp_tor_proxy_enabled", false),
+                            fallbackMimeType = "video/mp4"
+                        ) { fileName, mimeType ->
                             com.petal.browser.download.PetalDownloadRouter.download(
                                 context = activity,
                                 url = cleanVideoUrl,
@@ -541,7 +557,14 @@ object BrowserContextMenuManager {
                         val controller = activity.currentAlbumController
                         val referrerUrl = controller?.url
                         val isPrivate = controller?.isIncognito ?: false
-                        DownloadFileNameResolver.resolve(activity.lifecycleScope, audioUrl, isPrivate = isPrivate, fallbackMimeType = "audio/mpeg") { fileName, mimeType ->
+                        DownloadFileNameResolver.resolve(
+                            activity.lifecycleScope,
+                            audioUrl,
+                            isPrivate = isPrivate,
+                            isProxyEnabled = PreferenceManager.getDefaultSharedPreferences(activity)
+                                .getBoolean("sp_tor_proxy_enabled", false),
+                            fallbackMimeType = "audio/mpeg"
+                        ) { fileName, mimeType ->
                             com.petal.browser.download.PetalDownloadRouter.download(
                                 context = activity,
                                 url = audioUrl,
@@ -653,18 +676,13 @@ object BrowserContextMenuManager {
         pageUrl: String,
         pageTitle: String? = null,
     ) {
-        val parsed = Uri.parse(pageUrl)
-        val faviconUrl = if (parsed.scheme == "http" || parsed.scheme == "https") {
-            "${parsed.scheme}://${parsed.authority}/favicon.ico"
-        } else null
-
         val title = pageTitle?.takeIf { it.isNotBlank() } ?: PetalAndroidUtils.domain(pageUrl) ?: "Current Page"
 
         PetalLinkContextMenuBridge.show(
             activity = activity,
             linkTitle = title,
             linkUrl = pageUrl,
-            faviconUrl = faviconUrl,
+            faviconUrl = null,
             imageUrl = null,
             isImage = false,
             isVideo = false,
@@ -714,7 +732,13 @@ object BrowserContextMenuManager {
                     try {
                         val controller = activity.currentAlbumController
                         val isPrivate = controller?.isIncognito ?: false
-                        DownloadFileNameResolver.resolve(activity.lifecycleScope, pageUrl, isPrivate = isPrivate) { fileName, mimeType ->
+                        DownloadFileNameResolver.resolve(
+                            activity.lifecycleScope,
+                            pageUrl,
+                            isPrivate = isPrivate,
+                            isProxyEnabled = PreferenceManager.getDefaultSharedPreferences(activity)
+                                .getBoolean("sp_tor_proxy_enabled", false)
+                        ) { fileName, mimeType ->
                             val resolvedName = if (fileName.endsWith(".html", true) || fileName.endsWith(".htm", true)) fileName else "$fileName.html"
                             com.petal.browser.download.PetalDownloadRouter.download(
                                 context = activity,
@@ -747,17 +771,13 @@ object BrowserContextMenuManager {
     @JvmStatic
     @JvmOverloads
     fun showImageLinkContextMenu(activity: MainActivity, linkUrl: String, imageUrl: String, linkText: String? = null) {
-        val parsed = Uri.parse(linkUrl)
-        val faviconUrl = if (parsed.scheme == "http" || parsed.scheme == "https") {
-            "${parsed.scheme}://${parsed.authority}/favicon.ico"
-        } else null
         val displayTitle = linkText?.trim()?.takeIf { it.isNotEmpty() }?.take(80) ?: PetalAndroidUtils.domain(linkUrl)
 
         PetalLinkContextMenuBridge.show(
             activity = activity,
             linkTitle = displayTitle,
             linkUrl = linkUrl,
-            faviconUrl = faviconUrl,
+            faviconUrl = null,
             imageUrl = imageUrl,
             isImage = true,
             isVideo = false,
@@ -844,7 +864,13 @@ object BrowserContextMenuManager {
                         val controller = activity.currentAlbumController
                         val referrerUrl = controller?.url
                         val isPrivate = controller?.isIncognito ?: false
-                        DownloadFileNameResolver.resolve(activity.lifecycleScope, linkUrl, isPrivate = isPrivate) { fileName, mimeType ->
+                        DownloadFileNameResolver.resolve(
+                            activity.lifecycleScope,
+                            linkUrl,
+                            isPrivate = isPrivate,
+                            isProxyEnabled = PreferenceManager.getDefaultSharedPreferences(activity)
+                                .getBoolean("sp_tor_proxy_enabled", false)
+                        ) { fileName, mimeType ->
                             com.petal.browser.download.PetalDownloadRouter.download(
                                 context = activity,
                                 url = linkUrl,

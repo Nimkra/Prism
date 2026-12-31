@@ -1000,9 +1000,7 @@
     <string name="ui_navigation_safeguards">Navigasyon Korumaları</string>
     <string name="ui_double_back_to_exit">Çıkışa Çift Geri Dön</string>
     <string name="ui_press_back_twice_quickly_to">Tarayıcıdan çıkmak için hızlı bir şekilde iki kez geri tuşuna basın</string>
-    <string name="ui_apple_duo_beta">Apple İkilisi (BETA)</string>
     <string name="ui_real_time_frosted_glass_fold">Atomicx7\'nin Duo animasyonundan uyarlanan gerçek zamanlı buzlu cam katlama ve 3D cihaz eğim perspektif animasyonu.</string>
-    <string name="ui_enable_apple_duo_fold_effect">Apple Duo Katlama Efektini Etkinleştir</string>
     <string name="ui_apply_dynamic_frosted_glass_fold">Cihazın eğimine yanıt veren dinamik buzlu cam katlama animasyonu uygulayın</string>
     <string name="ui_show_in_websites">Web Sitelerinde Göster</string>
     <string name="ui_keep_the_3d_frosted_fold">Web sayfalarını ve web sitelerini görüntülerken 3D buzlu katlamayı etkin tutun</string>
@@ -1432,8 +1430,6 @@
     <string name="petal_setup_ext_translate_reason">Web sitesi metnini Prism araçlarıyla çevirin.</string>
     <string name="petal_setup_ext_search_fixer">Google Arama Düzelticisi</string>
     <string name="petal_setup_ext_search_fixer_reason">Mobil Google Arama deneyimini iyileştirin.</string>
-    <string name="petal_setup_ext_media">Prism Medya Yakalayıcı</string>
-    <string name="petal_setup_ext_media_reason">Bir sayfada oynatılan indirilebilir medyayı bulun.</string>
     <string name="petal_setup_ext_password">Prism Şifre Yöneticisi ve Otomatik Doldurma</string>
     <string name="petal_setup_ext_password_reason">Oturum açma formlarını yerel parola kasanıza bağlayın.</string>
     <string name="petal_setup_you_body">Tercih ettiğiniz arama motorunu seçin ve Prism AI gibi isteğe bağlı özellikleri ayarlayın.</string>
@@ -1642,10 +1638,6 @@
     <string name="badge_regular_hint">Use Prism on 7 different days</string>
     <string name="badge_loyal_title">Loyal</string>
     <string name="badge_loyal_hint">Use Prism on 30 different days</string>
-    <string name="badge_supporter_title">Supporter</string>
-    <string name="badge_supporter_hint">Watch 3 supportive ads</string>
-    <string name="badge_patron_title">Patron</string>
-    <string name="badge_patron_hint">Watch 25 supportive ads</string>
     <string name="badge_gardener_title">Gardener</string>
     <string name="badge_gardener_hint">Reach level 5</string>
     <string name="badge_bloom_master_title">Bloom Master</string>
@@ -1858,7 +1850,6 @@
     <string name="bar_lookalike_warning">Possible lookalike address</string>
     <string name="bar_expand_toolbar">Expand toolbar</string>
     <string name="bar_site_icon">Site icon</string>
-    <string name="bar_media_found">Media Grabber, %1$d found</string>
     <string name="bar_petal_ai">Prism AI</string>
     <string name="bar_quick_actions_title">Address bar quick actions</string>
     <string name="bar_shield_hud">Shield HUD &amp; Whitelist</string>

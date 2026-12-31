@@ -3,7 +3,7 @@
  * High-performance, zero-latency live logging & diagnostic engine for Prism Browser.
  * Built specifically for live debugging in Termux and developer environments.
  *
- * Capabilities:
+ * Debug-only opt-in capabilities:
  * 1. Dual Real-Time Streaming:
  *    - Embedded HTTP/SSE server on 127.0.0.1:8765 (/stream, /status, /blank-check, /logs)
  *    - Continuous file sink to /storage/emulated/0/Download/petal_live.log
@@ -28,6 +28,7 @@ import android.os.Looper
 import android.os.Process
 import android.util.Log
 import androidx.preference.PreferenceManager
+import com.petal.browser.BuildConfig
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -57,7 +58,7 @@ object PetalLiveLogEngine {
     const val LOG_FILENAME = "petal_live.log"
 
     @Volatile
-    var isEnabled: Boolean = true
+    var isEnabled: Boolean = false
         private set
 
     private var appContext: Context? = null
@@ -123,7 +124,7 @@ object PetalLiveLogEngine {
         appContext = app
 
         val sp = PreferenceManager.getDefaultSharedPreferences(app)
-        isEnabled = sp.getBoolean("sp_live_log_enabled", true)
+        isEnabled = BuildConfig.DEBUG && sp.getBoolean("sp_live_log_enabled", false)
         if (!isEnabled) {
             Log.i(TAG, "PetalLiveLogEngine disabled by preference")
             return
@@ -350,7 +351,7 @@ object PetalLiveLogEngine {
                         writer.print("Content-Type: text/event-stream; charset=utf-8\r\n")
                         writer.print("Cache-Control: no-cache\r\n")
                         writer.print("Connection: keep-alive\r\n")
-                        writer.print("Access-Control-Allow-Origin: *\r\n\r\n")
+                        writer.print("\r\n")
                         writer.flush()
 
                         // Send greeting event
@@ -471,7 +472,6 @@ object PetalLiveLogEngine {
         writer.print("HTTP/1.1 $code OK\r\n")
         writer.print("Content-Type: application/json; charset=utf-8\r\n")
         writer.print("Content-Length: ${bytes.size}\r\n")
-        writer.print("Access-Control-Allow-Origin: *\r\n")
         writer.print("Connection: close\r\n\r\n")
         writer.print(json)
         writer.flush()
@@ -482,7 +482,6 @@ object PetalLiveLogEngine {
         writer.print("HTTP/1.1 $code OK\r\n")
         writer.print("Content-Type: text/plain; charset=utf-8\r\n")
         writer.print("Content-Length: ${bytes.size}\r\n")
-        writer.print("Access-Control-Allow-Origin: *\r\n")
         writer.print("Connection: close\r\n\r\n")
         writer.print(text)
         writer.flush()

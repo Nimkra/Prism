@@ -147,7 +147,7 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "privacy_adblock",
             title = "Ad & Tracker Shield",
-            subtitle = "Block invasive advertisements and trackers, manage filter lists and site exceptions",
+            subtitle = "Block invasive advertisements and trackers with built-in rules and site exceptions",
             category = SettingsCategory.PRIVACY,
             keywords = listOf("adblock", "ads", "block ads", "trackers", "ad blocker", "filters", "whitelist", "site exceptions", "ublock")
         ),
@@ -175,7 +175,7 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "privacy_passwords",
             title = "Password Manager & Autofill Vault",
-            subtitle = "Encrypted credentials, passkeys, and breach alerts",
+            subtitle = "Encrypted local credentials and passkeys",
             category = SettingsCategory.PRIVACY,
             keywords = listOf("passwords", "passkeys", "credentials", "vault", "webauthn")
         ),
@@ -243,20 +243,6 @@ object PetalSettingsSearchIndex {
             keywords = listOf("autofill", "autofill logins", "saved logins", "forms", "passwords")
         ),
         SettingsSearchItem(
-            id = "privacy_shortcut_favicons",
-            title = "Shortcut favicons",
-            subtitle = "Advanced: Fetch website icons for home screen shortcuts from the network",
-            category = SettingsCategory.PRIVACY,
-            keywords = listOf("favicon", "shortcut favicons", "shortcut icons", "home screen icons", "privacy")
-        ),
-        SettingsSearchItem(
-            id = "privacy_private_dns",
-            title = "Secure Private DNS (DoH)",
-            subtitle = "Advanced: DNS-over-HTTPS via Cloudflare, AdGuard, Google, Quad9, Mullvad, NextDNS, or custom DNS",
-            category = SettingsCategory.PRIVACY,
-            keywords = listOf("dns", "private dns", "doh", "dns over https", "cloudflare", "adguard", "quad9", "mullvad", "nextdns", "secure dns")
-        ),
-        SettingsSearchItem(
             id = "privacy_reset",
             title = "Reset Privacy to Recommended",
             subtitle = "Restore default Hardened profile, tracking, fingerprinting, connection, and content protections",
@@ -286,14 +272,6 @@ object PetalSettingsSearchIndex {
             category = SettingsCategory.SEARCH_HOMEPAGE,
             keywords = listOf("custom homepage", "start url", "homepage url", "web address")
         ),
-        SettingsSearchItem(
-            id = "api_live_suggestions",
-            title = "Live Search Suggestions",
-            subtitle = "Query search suggestion API dynamically as you type in the address bar",
-            category = SettingsCategory.SEARCH_HOMEPAGE,
-            keywords = listOf("live suggestions", "query suggestions", "autocomplete", "search api", "typeahead")
-        ),
-
         // ==================== DISPLAY & ACCESSIBILITY ====================
         SettingsSearchItem(
             id = "display_haptics",
@@ -523,29 +501,6 @@ object PetalSettingsSearchIndex {
             keywords = listOf("clear data", "clear cache", "delete history", "clear cookies", "wipe data", "storage")
         ),
 
-        // ==================== UPDATER & DIAGNOSTICS ====================
-        SettingsSearchItem(
-            id = "updater_check_now",
-            title = "Check for Updates Now",
-            subtitle = "Query GitHub release API for new Prism Browser versions and changelogs",
-            category = SettingsCategory.UPDATER,
-            keywords = listOf("check for updates", "update app", "github release", "latest version", "apk update")
-        ),
-        SettingsSearchItem(
-            id = "updater_check_launch",
-            title = "Check for Updates on App Launch",
-            subtitle = "Automatically verify latest GitHub releases and notify when a new APK update is available",
-            category = SettingsCategory.UPDATER,
-            keywords = listOf("update on launch", "auto check updates", "version check", "release notify")
-        ),
-        SettingsSearchItem(
-            id = "updater_crash_reporting",
-            title = "Crash Reporting & Diagnostics",
-            subtitle = "View crash logs, diagnostics stack traces, and manage error reporting",
-            category = SettingsCategory.UPDATER,
-            keywords = listOf("crash logs", "diagnostics", "stack trace", "error logs", "bug report", "reporting")
-        ),
-
         // ==================== ABOUT & DEVELOPER ====================
         SettingsSearchItem(
             id = "about_petal_version",
@@ -629,7 +584,6 @@ object PetalSettingsSearchIndex {
         SettingsCategory.EXTENSIONS,
         SettingsCategory.MISCELLANEOUS,
         SettingsCategory.DATA_STORAGE,
-        SettingsCategory.UPDATER,
         SettingsCategory.ABOUT
     )
 

@@ -286,9 +286,9 @@ class PetalTabViewController private constructor(
         override fun onLocationChange(url: String, hasUserGesture: Boolean) {
             lastNavEventAt = android.os.SystemClock.uptimeMillis()
             dismissCrashErrorState()
-            android.util.Log.d("PetalTabNav", "observer.onLocationChange: url=$url gesture=$hasUserGesture oldPageUrl=$pageUrl")
+            android.util.Log.d("PetalTabNav", "observer.onLocationChange gesture=$hasUserGesture")
             if (isStaleInitialBlank(url)) {
-                android.util.Log.d("PetalTabNav", "ignoring initial about:blank while loading $pendingNavUrl")
+                android.util.Log.d("PetalTabNav", "ignoring initial about:blank while a navigation is pending")
                 return
             }
             if (!url.equals("about:blank", ignoreCase = true)) {
@@ -2410,7 +2410,7 @@ private class ExternalSchemeNavigationDelegate(
         perms: MutableList<org.mozilla.geckoview.GeckoSession.PermissionDelegate.ContentPermission>,
         hasUserGesture: Boolean
     ) {
-        android.util.Log.d("PetalTabNav", "ExternalSchemeNavigationDelegate: onLocationChange (4-arg): url=$url gesture=$hasUserGesture")
+        android.util.Log.d("PetalTabNav", "ExternalSchemeNavigationDelegate: onLocationChange gesture=$hasUserGesture")
         if (!url.isNullOrBlank()) {
             val now = android.os.SystemClock.uptimeMillis()
             val canUnwrap = !(url.equals(lastUnwrappedUrl, ignoreCase = true) && now - lastUnwrappedAtMs < 5_000L)
@@ -2421,7 +2421,7 @@ private class ExternalSchemeNavigationDelegate(
                 if (unbouncedUrl != null && !unbouncedUrl.equals(url, ignoreCase = true)) {
                     lastUnwrappedUrl = url
                     lastUnwrappedAtMs = now
-                    android.util.Log.i("PetalTabNav", "Bounce Tracking detected: bypassing $url -> $unbouncedUrl")
+                    android.util.Log.i("PetalTabNav", "Bounce Tracking detected; replacing redirect URL")
                     loadReplacingHistory(session, unbouncedUrl)
                     return
                 }
@@ -2432,7 +2432,7 @@ private class ExternalSchemeNavigationDelegate(
                 if (deAmpUrl != null && !deAmpUrl.equals(url, ignoreCase = true)) {
                     lastUnwrappedUrl = url
                     lastUnwrappedAtMs = now
-                    android.util.Log.i("PetalTabNav", "De-AMP triggered: redirecting $url -> $deAmpUrl")
+                    android.util.Log.i("PetalTabNav", "De-AMP triggered; replacing AMP URL")
                     loadReplacingHistory(session, deAmpUrl)
                     return
                 }
@@ -2493,7 +2493,7 @@ private class ExternalSchemeNavigationDelegate(
         uri: String?,
         error: org.mozilla.geckoview.WebRequestError
     ): org.mozilla.geckoview.GeckoResult<String>? {
-        android.util.Log.d("PetalTabNav", "ExternalSchemeNavigationDelegate: onLoadError uri=$uri error=${error.code}")
+        android.util.Log.d("PetalTabNav", "ExternalSchemeNavigationDelegate: onLoadError error=${error.code}")
         com.petal.browser.logger.PetalLiveLogEngine.logLoadError(uri, error.code, error.category)
         try { onConnectivityError?.invoke(uri, error.code) } catch (_: Throwable) {}
         if (uri != null && uri.startsWith("https://", ignoreCase = true)) {
@@ -2554,7 +2554,7 @@ private class ExternalSchemeNavigationDelegate(
         session: org.mozilla.geckoview.GeckoSession,
         uri: String
     ): org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession>? {
-        android.util.Log.d("PetalTabNav", "ExternalSchemeNavigationDelegate: onNewSession uri=$uri")
+        android.util.Log.d("PetalTabNav", "ExternalSchemeNavigationDelegate: onNewSession")
         try {
             val engineResult = engine.onNewSession(session, uri)
             if (engineResult != null) {
@@ -2613,7 +2613,7 @@ private class ExternalSchemeNavigationDelegate(
         request: org.mozilla.geckoview.GeckoSession.NavigationDelegate.LoadRequest
     ): org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.AllowOrDeny>? {
         val uri = request.uri
-        android.util.Log.d("PetalTabNav", "ExternalSchemeNavigationDelegate: onLoadRequest uri=$uri target=${request.target}")
+        android.util.Log.d("PetalTabNav", "ExternalSchemeNavigationDelegate: onLoadRequest target=${request.target}")
 
         val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
         if (handleExternal(uri)) {

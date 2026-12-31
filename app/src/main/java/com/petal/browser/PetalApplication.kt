@@ -53,6 +53,17 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             Log.i(TAG, "Skipping browser initialization in helper process")
             return
         }
+        PetalBrowserUtils.clearStoredSearchTerms(this)
+        try {
+            PetalBrowserUtils.clearHistory(this)
+        } catch (e: Exception) {
+            com.petal.browser.logger.PetalAppLogger.e(TAG, "Failed to purge persisted browsing history", e)
+        }
+        try {
+            com.petal.browser.browser.PetalSessionRestoreManager.clearSession(this)
+        } catch (e: Exception) {
+            com.petal.browser.logger.PetalAppLogger.e(TAG, "Failed to purge persisted tab sessions", e)
+        }
         com.petal.browser.download.PetalDownloadResumer.install(this)
         instance = this
         com.petal.browser.ui.glass.GlassPrefs.init(this)
@@ -92,19 +103,7 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
                 } catch (t: Throwable) {
                     Log.w(TAG, "Failed to initialize GeckoEngine at application start: ${t.message}")
                 }
-                // Initialize Android Components session persistence alongside the
-                // shared Gecko runtime. PetalEngineStore owns the BrowserStore and
-                // AutoSave lifecycle; touching it here makes state persistence
-                // available before the first tab is materialized, while retaining
-                // the existing Prism tab/session UI as the source of truth.
-                try {
-                    com.petal.browser.engine.gecko.PetalEngineStore.getSessionStorage(this@PetalApplication)
-                    // Fenix's three triggers (30 s foreground timer, background, tab/load changes).
-                    // Writes stay blocked until the saved session has been restored into the store.
-                    com.petal.browser.engine.gecko.PetalEngineStore.startAutoSave(this@PetalApplication)
-                } catch (t: Throwable) {
-                    Log.w(TAG, "BrowserStore session persistence unavailable", t)
-                }
+                // SessionStorage/AutoSave are not initialized: normal tab URLs are not persisted.
             }
             com.petal.browser.browser.PetalAdBlockEngine.ensureInitialized(this)
             PetalPredictiveJunction.init(
@@ -142,6 +141,7 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             override fun onActivityStarted(activity: Activity) {
                 if (startedActivityCount == 0) {
                     PetalBrowserUtils.resetClearOnExitState()
+                    PetalBrowserUtils.setLiveSessionActive(true)
                 }
                 startedActivityCount++
                 lastActivityRef = java.lang.ref.WeakReference(activity)
@@ -156,12 +156,15 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             }
             override fun onActivityStopped(activity: Activity) {
                 startedActivityCount = maxOf(0, startedActivityCount - 1)
+                if (startedActivityCount == 0 && activity.isFinishing) {
+                    PetalBrowserUtils.setLiveSessionActive(false)
+                }
                 if (startedActivityCount == 0 && activity.isFinishing && liveMainActivityCount <= 1 &&
                     (activity is com.petal.browser.activity.MainActivity || liveMainActivityCount == 0)
                 ) {
                     com.petal.browser.logger.PetalAppLogger.markCleanExit(this@PetalApplication)
                     val sp = PreferenceManager.getDefaultSharedPreferences(this@PetalApplication)
-                    if (sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)) {
+                    if (sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)) {
                         PetalBrowserUtils.clearOnExit(this@PetalApplication)
                     }
                 }
@@ -172,9 +175,10 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
                     liveMainActivityCount = maxOf(0, liveMainActivityCount - 1)
                 }
                 if (startedActivityCount == 0 && activity.isFinishing && liveMainActivityCount == 0) {
+                    PetalBrowserUtils.setLiveSessionActive(false)
                     com.petal.browser.logger.PetalAppLogger.markCleanExit(this@PetalApplication)
                     val sp = PreferenceManager.getDefaultSharedPreferences(this@PetalApplication)
-                    if (sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)) {
+                    if (sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)) {
                         PetalBrowserUtils.clearOnExit(this@PetalApplication)
                     }
                 }

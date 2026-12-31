@@ -162,7 +162,7 @@ object PetalFolderSync {
         val app = context.applicationContext
         // "Clear on exit" empties history at about the same moment; syncing now could send that as deletions.
         val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(app)
-        if (sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)) return
+        if (sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)) return
         syncIfDue(app, FOREGROUND_MIN_GAP_MS)
     }
 

@@ -55,6 +55,10 @@ import java.util.zip.ZipOutputStream
 object PetalAppLogger {
 
     private const val TAG = "PetalAppLogger"
+    private val urlPattern = Regex("""(?i)\b(?:https?|ftp|file|content|intent|petal|moz-extension)://[^\s"'<>]+""")
+
+    internal fun redactSensitiveUrls(text: String): String =
+        urlPattern.replace(text, "[REDACTED_URL]")
     private const val MAX_IN_MEMORY_LOGS = 500
     private const val CRASH_LOG_FILENAME = "last_crash.log"
     const val PREF_CRASH_REPORT_MODE = "sp_crash_report_mode" // "auto" or "off"
@@ -82,9 +86,11 @@ object PetalAppLogger {
             if (crashFile.exists()) {
                 val content = crashFile.readText()
                 if (content.isNotBlank()) {
-                    lastCrashReport = content
-                    if (!crashTraces.contains(content)) {
-                        crashTraces.add(content)
+                    val safeContent = redactSensitiveUrls(content)
+                    lastCrashReport = safeContent
+                    if (safeContent != content) crashFile.writeText(safeContent)
+                    if (!crashTraces.contains(safeContent)) {
+                        crashTraces.add(safeContent)
                     }
                 }
             }
@@ -176,7 +182,7 @@ object PetalAppLogger {
         }
 
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date(latestAbnormalExit.timestamp))
-        val report = buildString {
+        val report = redactSensitiveUrls(buildString {
             append("=== PETAL BROWSER HISTORICAL NATIVE / PROCESS CRASH ===\n")
             append("Timestamp: $timestamp\n")
             append("Process Name: ${latestAbnormalExit.processName} (PID ${latestAbnormalExit.pid})\n")
@@ -191,7 +197,7 @@ object PetalAppLogger {
                 append(tombstoneTrace.take(8000))
                 append("\n")
             }
-        }
+        })
 
         lastCrashReport = report
         crashTraces.add(report)
@@ -223,8 +229,9 @@ object PetalAppLogger {
     @JvmStatic
     fun log(tag: String, message: String) {
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
-        val entry = "[$timestamp] [$tag] $message"
-        Log.i(tag, message)
+        val safeMessage = redactSensitiveUrls(message)
+        val entry = "[$timestamp] [$tag] $safeMessage"
+        Log.i(tag, safeMessage)
         logBuffer.add(entry)
         while (logBuffer.size > MAX_IN_MEMORY_LOGS) {
             logBuffer.poll()
@@ -237,9 +244,10 @@ object PetalAppLogger {
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
         val sw = StringWriter()
         throwable?.printStackTrace(PrintWriter(sw))
-        val stack = sw.toString()
-        val entry = "[$timestamp] [WARN] [$tag] $message${if (stack.isNotBlank()) "\n$stack" else ""}"
-        Log.w(tag, message, throwable)
+        val safeMessage = redactSensitiveUrls(message)
+        val stack = redactSensitiveUrls(sw.toString())
+        val entry = "[$timestamp] [WARN] [$tag] $safeMessage${if (stack.isNotBlank()) "\n$stack" else ""}"
+        Log.w(tag, entry)
         logBuffer.add(entry)
         while (logBuffer.size > MAX_IN_MEMORY_LOGS) {
             logBuffer.poll()
@@ -250,8 +258,12 @@ object PetalAppLogger {
     @JvmOverloads
     fun d(tag: String, message: String, throwable: Throwable? = null) {
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
-        val entry = "[$timestamp] [DEBUG] [$tag] $message"
-        Log.d(tag, message, throwable)
+        val safeMessage = redactSensitiveUrls(message)
+        val sw = StringWriter()
+        throwable?.printStackTrace(PrintWriter(sw))
+        val stack = redactSensitiveUrls(sw.toString())
+        val entry = "[$timestamp] [DEBUG] [$tag] $safeMessage${if (stack.isNotBlank()) "\n$stack" else ""}"
+        Log.d(tag, entry)
         logBuffer.add(entry)
         while (logBuffer.size > MAX_IN_MEMORY_LOGS) {
             logBuffer.poll()
@@ -264,9 +276,10 @@ object PetalAppLogger {
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
         val sw = StringWriter()
         throwable?.printStackTrace(PrintWriter(sw))
-        val stack = sw.toString()
-        val entry = "[$timestamp] [ERROR] [$tag] $message${if (stack.isNotBlank()) "\n$stack" else ""}"
-        Log.e(tag, message, throwable)
+        val safeMessage = redactSensitiveUrls(message)
+        val stack = redactSensitiveUrls(sw.toString())
+        val entry = "[$timestamp] [ERROR] [$tag] $safeMessage${if (stack.isNotBlank()) "\n$stack" else ""}"
+        Log.e(tag, entry)
         logBuffer.add(entry)
         while (logBuffer.size > MAX_IN_MEMORY_LOGS) {
             logBuffer.poll()
@@ -280,7 +293,7 @@ object PetalAppLogger {
         throwable.printStackTrace(PrintWriter(sw))
         val stack = sw.toString()
 
-        val report = buildString {
+        val report = redactSensitiveUrls(buildString {
             append("=== PETAL BROWSER UNCAUGHT CRASH ===\n")
             append("Timestamp: $timestamp\n")
             append("Thread: ${thread.name} (id=${thread.id})\n")
@@ -295,7 +308,7 @@ object PetalAppLogger {
                 append(line)
                 append("\n")
             }
-        }
+        })
 
         crashTraces.add(report)
         log(TAG, report)
@@ -322,7 +335,7 @@ object PetalAppLogger {
     fun recordProcessCrash(context: Context, tag: String, reason: String, details: String = "") {
         if (!diagnosticsEnabled(context)) return
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
-        val report = buildString {
+        val report = redactSensitiveUrls(buildString {
             append("=== PETAL BROWSER PROCESS CRASH / TERMINATION ===\n")
             append("Timestamp: $timestamp\n")
             append("Source: $tag\n")
@@ -338,7 +351,7 @@ object PetalAppLogger {
                 append(line)
                 append("\n")
             }
-        }
+        })
 
         crashTraces.add(report)
         lastCrashReport = report
@@ -394,11 +407,12 @@ object PetalAppLogger {
     @JvmStatic
     fun openGitHubCrashIssue(context: Context, crashText: String?) {
         try {
-            val title = "Crash: " + (crashText?.lineSequence()?.firstOrNull { it.startsWith("Exception:") }?.removePrefix("Exception:")?.trim() ?: "Unexpected App Crash")
+            val safeCrashText = redactSensitiveUrls(crashText ?: "No crash trace available.")
+            val title = "Crash: " + (safeCrashText.lineSequence().firstOrNull { it.startsWith("Exception:") }?.removePrefix("Exception:")?.trim() ?: "Unexpected App Crash")
             val issueBody = buildString {
                 append("### Description\nPetal Browser encountered an unexpected crash.\n\n")
                 append("### Crash Trace\n```\n")
-                append(crashText?.take(3000) ?: "No crash trace available.")
+                append(safeCrashText.take(3000))
                 append("\n```\n\n")
                 append("### Device Info\n")
                 append("- Android Version: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n")
@@ -427,11 +441,11 @@ object PetalAppLogger {
 
         ZipOutputStream(FileOutputStream(zipFile)).use { zos ->
             // 1. In-memory logs
-            val memoryLogsText = logBuffer.joinToString("\n")
+            val memoryLogsText = redactSensitiveUrls(logBuffer.joinToString("\n"))
             addZipEntry(zos, "petal_memory_logs.txt", memoryLogsText.ifBlank { "No in-memory logs recorded." })
 
             // 2. Crash logs
-            val crashLogsText = crashTraces.joinToString("\n----------------------------------------\n")
+            val crashLogsText = redactSensitiveUrls(crashTraces.joinToString("\n----------------------------------------\n"))
             addZipEntry(zos, "petal_crash_logs.txt", crashLogsText.ifBlank { "No uncaught crashes recorded." })
 
             // 3. System & App Info
@@ -459,7 +473,14 @@ object PetalAppLogger {
                         if (k.contains("password", ignoreCase = true) ||
                             k.contains("token", ignoreCase = true) ||
                             k.contains("secret", ignoreCase = true) ||
-                            k.contains("credential", ignoreCase = true)) {
+                            k.contains("credential", ignoreCase = true) ||
+                            k.contains("url", ignoreCase = true) ||
+                            k.contains("uri", ignoreCase = true) ||
+                            k.contains("history", ignoreCase = true) ||
+                            k.contains("query", ignoreCase = true) ||
+                            k.contains("search", ignoreCase = true) ||
+                            k.contains("cookie", ignoreCase = true) ||
+                            k.contains("session", ignoreCase = true)) {
                             appendLine("$k = [REDACTED]")
                         } else {
                             appendLine("$k = $v")
@@ -473,8 +494,10 @@ object PetalAppLogger {
 
             // 5. System Logcat output (process-specific)
             val logcatOutput = try {
-                val process = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "time"))
-                process.inputStream.bufferedReader().use { it.readText() }
+                val process = Runtime.getRuntime().exec(
+                    arrayOf("logcat", "-d", "--pid=${android.os.Process.myPid()}", "-v", "time")
+                )
+                process.inputStream.bufferedReader().use { redactSensitiveUrls(it.readText()) }
             } catch (e: Throwable) {
                 "Failed to capture logcat: ${e.message}"
             }

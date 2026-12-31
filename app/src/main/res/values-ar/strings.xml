@@ -1000,9 +1000,7 @@
     <string name="ui_navigation_safeguards">ضمانات الملاحة</string>
     <string name="ui_double_back_to_exit">مضاعفة العودة للخروج</string>
     <string name="ui_press_back_twice_quickly_to">اضغط على \"رجوع\" مرتين سريعًا للخروج من المتصفح</string>
-    <string name="ui_apple_duo_beta">أبل الثنائي (بيتا)</string>
     <string name="ui_real_time_frosted_glass_fold">طي زجاج بلوري في الوقت الفعلي ورسوم متحركة ثلاثية الأبعاد لمنظور إمالة الجهاز مقتبسة من الرسوم المتحركة Duo بواسطة Atomicx7.</string>
-    <string name="ui_enable_apple_duo_fold_effect">تمكين تأثير Apple Duo Fold</string>
     <string name="ui_apply_dynamic_frosted_glass_fold">تطبيق الرسوم المتحركة الديناميكية ذات الطيات الزجاجية المتجمدة التي تستجيب لإمالة الجهاز</string>
     <string name="ui_show_in_websites">تظهر في المواقع</string>
     <string name="ui_keep_the_3d_frosted_fold">حافظ على الطية المتجمدة ثلاثية الأبعاد نشطة عند عرض صفحات الويب ومواقع الويب</string>
@@ -1432,8 +1430,6 @@
     <string name="petal_setup_ext_translate_reason">ترجمة نص موقع الويب باستخدام أدوات Prism.</string>
     <string name="petal_setup_ext_search_fixer">مثبت بحث جوجل</string>
     <string name="petal_setup_ext_search_fixer_reason">تحسين تجربة بحث Google على الهاتف المحمول.</string>
-    <string name="petal_setup_ext_media">المنتزع وسائل الإعلام البتلة</string>
-    <string name="petal_setup_ext_media_reason">ابحث عن الوسائط القابلة للتنزيل والتي يتم تشغيلها على الصفحة.</string>
     <string name="petal_setup_ext_password">مدير كلمة المرور البتلة والملء التلقائي</string>
     <string name="petal_setup_ext_password_reason">قم بتوصيل نماذج تسجيل الدخول بمخزن كلمات المرور المحلي الخاص بك.</string>
     <string name="petal_setup_you_body">اختر محرك البحث المفضل لديك وقم بإعداد ميزات اختيارية مثل Prism AI.</string>
@@ -1642,10 +1638,6 @@
     <string name="badge_regular_hint">Use Prism on 7 different days</string>
     <string name="badge_loyal_title">Loyal</string>
     <string name="badge_loyal_hint">Use Prism on 30 different days</string>
-    <string name="badge_supporter_title">Supporter</string>
-    <string name="badge_supporter_hint">Watch 3 supportive ads</string>
-    <string name="badge_patron_title">Patron</string>
-    <string name="badge_patron_hint">Watch 25 supportive ads</string>
     <string name="badge_gardener_title">Gardener</string>
     <string name="badge_gardener_hint">Reach level 5</string>
     <string name="badge_bloom_master_title">Bloom Master</string>
@@ -1858,7 +1850,6 @@
     <string name="bar_lookalike_warning">Possible lookalike address</string>
     <string name="bar_expand_toolbar">Expand toolbar</string>
     <string name="bar_site_icon">Site icon</string>
-    <string name="bar_media_found">Media Grabber, %1$d found</string>
     <string name="bar_petal_ai">Prism AI</string>
     <string name="bar_quick_actions_title">Address bar quick actions</string>
     <string name="bar_shield_hud">Shield HUD &amp; Whitelist</string>

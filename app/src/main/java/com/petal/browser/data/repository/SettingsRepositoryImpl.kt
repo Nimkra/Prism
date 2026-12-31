@@ -226,14 +226,6 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_force_dark_mode", false)
     }
 
-    override val enableLiveSuggestions: Flow<Boolean> = preferenceFlow("sp_enable_live_suggestions") {
-        sp.getBoolean("sp_enable_live_suggestions", false)
-    }
-
-    override val searchSuggestionsPrivate: Flow<Boolean> = preferenceFlow("sp_search_suggestions_private") {
-        sp.getBoolean("sp_search_suggestions_private", false)
-    }
-
     override val showSearchEngineSelectorInOmnibox: Flow<Boolean> = preferenceFlow("sp_show_search_engine_selector_in_omnibox") {
         sp.getBoolean("sp_show_search_engine_selector_in_omnibox", true)
     }
@@ -317,18 +309,6 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_webgl_enabled", !sp.getBoolean("sp_webgl_disabled", true))
     }
 
-    override val privateDnsMode: Flow<String> = preferenceFlow("sp_private_dns_mode") {
-        sp.getString("sp_private_dns_mode", "OFF") ?: "OFF"
-    }
-
-    override val customDohUrl: Flow<String> = preferenceFlow(setOf("sp_custom_doh_url", "sp_private_dns_custom_url")) {
-        sp.getString("sp_custom_doh_url", sp.getString("sp_private_dns_custom_url", "")) ?: ""
-    }
-
-    override val nextDnsProfileId: Flow<String> = preferenceFlow("sp_nextdns_profile_id") {
-        sp.getString("sp_nextdns_profile_id", "") ?: ""
-    }
-
     override val bounceTracking: Flow<Boolean> = preferenceFlow("sp_bounce_tracking") {
         sp.getBoolean("sp_bounce_tracking", true)
     }
@@ -343,10 +323,6 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val loginAutofillEnabled: Flow<Boolean> = preferenceFlow("sp_login_autofill_enabled") {
         sp.getBoolean("sp_login_autofill_enabled", false)
-    }
-
-    override val fetchShortcutFavicons: Flow<Boolean> = preferenceFlow("sp_fetch_shortcut_favicons") {
-        sp.getBoolean("sp_fetch_shortcut_favicons", false)
     }
 
     override val clearOnExit: Flow<Boolean> = preferenceFlow(setOf("sp_clear_quit", "sp_clear_on_exit")) {
@@ -531,10 +507,6 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val newMainMenuBeta: Flow<Boolean> = preferenceFlow("sp_new_main_menu_beta") {
         sp.getBoolean("sp_new_main_menu_beta", false)
-    }
-
-    override val checkUpdateOnLaunch: Flow<Boolean> = preferenceFlow("sp_check_update_on_launch") {
-        sp.getBoolean("sp_check_update_on_launch", true)
     }
 
     override val parallelDownloads: Flow<Boolean> = preferenceFlow(DownloadPrefs.KEY_PARALLEL_ENABLED) {
@@ -782,14 +754,6 @@ class SettingsRepositoryImpl @Inject constructor(
         com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
     }
 
-    override suspend fun setEnableLiveSuggestions(enabled: Boolean) {
-        sp.edit().putBoolean("sp_enable_live_suggestions", enabled).apply()
-    }
-
-    override suspend fun setSearchSuggestionsPrivate(enabled: Boolean) {
-        sp.edit().putBoolean("sp_search_suggestions_private", enabled).apply()
-    }
-
     override suspend fun setShowSearchEngineSelectorInOmnibox(enabled: Boolean) {
         sp.edit().putBoolean("sp_show_search_engine_selector_in_omnibox", enabled).apply()
     }
@@ -884,21 +848,6 @@ class SettingsRepositoryImpl @Inject constructor(
         com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
     }
 
-    override suspend fun setPrivateDnsMode(mode: String) {
-        sp.edit().putString("sp_private_dns_mode", mode).apply()
-        com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
-    }
-
-    override suspend fun setCustomDohUrl(url: String) {
-        sp.edit().putString("sp_custom_doh_url", url).apply()
-        com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
-    }
-
-    override suspend fun setNextDnsProfileId(id: String) {
-        sp.edit().putString("sp_nextdns_profile_id", id.trim()).apply()
-        com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
-    }
-
     override suspend fun setPrivacyProfile(profile: String) {
         sp.edit().putString("sp_privacy_profile", profile).apply()
         com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
@@ -928,10 +877,6 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun setLoginAutofillEnabled(enabled: Boolean) {
         sp.edit().putBoolean("sp_login_autofill_enabled", enabled).apply()
         com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
-    }
-
-    override suspend fun setFetchShortcutFavicons(enabled: Boolean) {
-        sp.edit().putBoolean("sp_fetch_shortcut_favicons", enabled).apply()
     }
 
     override suspend fun setClearOnExit(enabled: Boolean) {
@@ -976,12 +921,7 @@ class SettingsRepositoryImpl @Inject constructor(
             .putBoolean("sp_canvas_letterboxing", true)
             .putBoolean("sp_drm", false)
             .putBoolean("sp_login_autofill_enabled", false)
-            .putBoolean("sp_fetch_shortcut_favicons", false)
-            .putBoolean("sp_enable_live_suggestions", false)
             .putBoolean("sp_tor_proxy_enabled", false)
-            .putString("sp_private_dns_mode", "OFF")
-            .putString("sp_custom_doh_url", "")
-            .putString("sp_nextdns_profile_id", "")
             .putBoolean("sp_clear_quit", true)
             .putBoolean("sp_clear_on_exit", true)
             .apply()
@@ -1162,10 +1102,6 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setNewMainMenuBeta(enabled: Boolean) {
         sp.edit().putBoolean("sp_new_main_menu_beta", enabled).apply()
-    }
-
-    override suspend fun setCheckUpdateOnLaunch(enabled: Boolean) {
-        sp.edit().putBoolean("sp_check_update_on_launch", enabled).apply()
     }
 
     override suspend fun setParallelDownloads(enabled: Boolean) {
