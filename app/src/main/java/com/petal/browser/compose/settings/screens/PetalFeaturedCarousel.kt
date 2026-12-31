@@ -170,7 +170,7 @@ fun PetalFeaturedCarousel(
             ),
             PetalFeaturedItem(
                 title = "Backup & Restore",
-                description = "Export all bookmarks, history & settings to JSON",
+                description = "Export bookmarks, tabs, site rules & settings to JSON",
                 icon = Icons.Rounded.CloudUpload,
                 onClick = { onCategoryClick(SettingsCategory.DATA_STORAGE, "data_backup") }
             ),

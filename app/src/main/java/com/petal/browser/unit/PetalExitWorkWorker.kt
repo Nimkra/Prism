@@ -31,9 +31,9 @@ class PetalExitWorkWorker(
                 // Exit cleanup already completed by the primary executor or a new live session is active
                 return Result.success()
             }
-            val clearQuit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
+            val clearCookies = sp.getBoolean("sp_clear_cookies_on_exit", true)
             val backupQuit = sp.getBoolean("sp_backup_quit", false)
-            if (clearQuit) {
+            if (clearCookies) {
                 val completion = CountDownLatch(1)
                 var cleanupSucceeded = false
                 PetalBrowserUtils.performClearOnExitInternal(
@@ -49,7 +49,7 @@ class PetalExitWorkWorker(
                 }
             }
             if (backupQuit) PetalBackupManager.backupData(applicationContext, 0)
-            if (!clearQuit || backupQuit) {
+            if (!clearCookies || backupQuit) {
                 sp.edit().putBoolean(PetalBrowserUtils.PREF_PENDING_EXIT_CLEANUP, false).commit()
             }
             Result.success()

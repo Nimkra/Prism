@@ -6,8 +6,7 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Per-category record of changes that need to travel between devices, keyed by item (a URL for bookmarks
- * and history, origin+username for passwords). Each entry is the time of the latest change and whether the
+ * Per-category record of changes that need to travel between devices. Each entry is the time of the latest change and whether the
  * item is present or deleted afterwards; the most recent change wins when devices merge.
  *
  * Only changes are stored, never the items, so the record stays small. Entries older than [RETENTION_MS]
@@ -55,8 +54,6 @@ internal class SyncCategoryState(val map: HashMap<String, Pair<Long, Boolean>> =
 // The three change records together.
 internal class SyncState(
     val bookmarks: SyncCategoryState = SyncCategoryState(),
-    val history: SyncCategoryState = SyncCategoryState(),
-    val passwords: SyncCategoryState = SyncCategoryState(),
     // Reading-list flag per bookmark URL: present = on the list.
     val reading: SyncCategoryState = SyncCategoryState(),
     val shortcuts: SyncCategoryState = SyncCategoryState(),
@@ -64,20 +61,16 @@ internal class SyncState(
     val rules: SyncCategoryState = SyncCategoryState()
 ) {
     fun toJson(): JSONObject = JSONObject()
-        .put("b", bookmarks.toJson()).put("h", history.toJson()).put("p", passwords.toJson())
-        .put("r", reading.toJson()).put("s", shortcuts.toJson()).put("x", rules.toJson())
+        .put("b", bookmarks.toJson()).put("r", reading.toJson()).put("s", shortcuts.toJson()).put("x", rules.toJson())
 
     fun prune(now: Long) {
         val cutoff = now - SyncCategoryState.RETENTION_MS
-        bookmarks.prune(cutoff); history.prune(cutoff); passwords.prune(cutoff)
-        reading.prune(cutoff); shortcuts.prune(cutoff); rules.prune(cutoff)
+        bookmarks.prune(cutoff); reading.prune(cutoff); shortcuts.prune(cutoff); rules.prune(cutoff)
     }
 
     companion object {
         fun fromJson(o: JSONObject?): SyncState = SyncState(
             SyncCategoryState.fromJson(o?.optJSONObject("b")),
-            SyncCategoryState.fromJson(o?.optJSONObject("h")),
-            SyncCategoryState.fromJson(o?.optJSONObject("p")),
             SyncCategoryState.fromJson(o?.optJSONObject("r")),
             SyncCategoryState.fromJson(o?.optJSONObject("s")),
             SyncCategoryState.fromJson(o?.optJSONObject("x"))
@@ -92,8 +85,6 @@ internal class SyncState(
  */
 internal class SyncBase(
     val bookmarks: Set<String>,
-    val history: Set<String>,
-    val passwords: Set<String>,
     val reading: Set<String> = emptySet(),
     val shortcuts: Set<String> = emptySet(),
     val rules: Set<String> = emptySet()
@@ -113,7 +104,7 @@ internal object PetalSyncFiles {
         return try {
             val o = JSONObject(f.readText())
             SyncBase(
-                strings(o.optJSONArray("b")), strings(o.optJSONArray("h")), strings(o.optJSONArray("p")),
+                strings(o.optJSONArray("b")),
                 strings(o.optJSONArray("r")), strings(o.optJSONArray("s")), strings(o.optJSONArray("x"))
             )
         } catch (_: Exception) { null }
@@ -122,8 +113,6 @@ internal object PetalSyncFiles {
     fun saveBase(c: Context, b: SyncBase) {
         val o = JSONObject()
             .put("b", JSONArray(b.bookmarks.toList()))
-            .put("h", JSONArray(b.history.toList()))
-            .put("p", JSONArray(b.passwords.toList()))
             .put("r", JSONArray(b.reading.toList()))
             .put("s", JSONArray(b.shortcuts.toList()))
             .put("x", JSONArray(b.rules.toList()))

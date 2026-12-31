@@ -34,17 +34,6 @@ object BrowsingDataManager {
     }
 
     @JvmStatic
-    fun clearAutofillData(context: Context?) {
-        if (context == null) return
-        try {
-            PetalGeckoRuntime.clearData(
-                context,
-                StorageController.ClearFlags.AUTH_SESSIONS
-            )
-        } catch (_: Throwable) {}
-    }
-
-    @JvmStatic
     fun clearCache(context: Context?) {
         if (context == null) return
         PetalCacheManager.clearCache(context, PetalCacheManager.Flags.ALL_CACHES, null)
@@ -75,7 +64,6 @@ object BrowsingDataManager {
         cache: Boolean,
         cookies: Boolean,
         webStorage: Boolean,
-        autofill: Boolean,
         permissions: Boolean,
         onCompleted: Runnable?
     ) {
@@ -87,7 +75,6 @@ object BrowsingDataManager {
         if (cache) flags = flags or PetalCacheManager.Flags.ALL_CACHES
         if (cookies) flags = flags or PetalCacheManager.Flags.COOKIES
         if (webStorage) flags = flags or PetalCacheManager.Flags.DOM_WEB_STORAGE or PetalCacheManager.Flags.SITE_SETTINGS
-        if (autofill) flags = flags or PetalCacheManager.Flags.AUTH_SESSIONS
         if (permissions) flags = flags or PetalCacheManager.Flags.PERMISSIONS
 
         PetalCacheManager.clearCache(context, flags, onCompleted)
@@ -101,11 +88,10 @@ object BrowsingDataManager {
         cache: Boolean,
         cookies: Boolean,
         webStorage: Boolean,
-        autofill: Boolean,
         permissions: Boolean,
         onCompleted: Runnable?
     ) {
-        clearBrowsingDataAsync(context, cache, cookies, webStorage, autofill, permissions, onCompleted)
+        clearBrowsingDataAsync(context, cache, cookies, webStorage, permissions, onCompleted)
     }
 
     @JvmStatic

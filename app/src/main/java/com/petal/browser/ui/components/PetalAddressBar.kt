@@ -59,7 +59,6 @@ fun PetalAddressBar(
     onBookmarksClick: () -> Unit = {},
     onFindInPageClick: () -> Unit = {},
     onDownloadsClick: () -> Unit = {},
-    onHistoryClick: () -> Unit = {},
     onCustomizeClick: () -> Unit = {},
     onSwipeNextTab: () -> Unit = {},
     onSwipePrevTab: () -> Unit = {},
@@ -123,7 +122,7 @@ fun PetalAddressBar(
     val handlers = ClassicBarHandlers(
         onBack = onBackClick, onReload = onReloadClick, onStop = onStopClick, onHardRefresh = onHardRefresh,
         onShare = onShareClick, onNewTab = onNewTabClick, onBookmarks = onBookmarksClick,
-        onFindInPage = onFindInPageClick, onDownloads = onDownloadsClick, onHistory = onHistoryClick,
+        onFindInPage = onFindInPageClick, onDownloads = onDownloadsClick,
         onCustomize = onCustomizeClick
     )
 
@@ -217,7 +216,7 @@ fun PetalAddressBar(
                                 .padding(horizontal = BarDimens.RowHorizontalPadding),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            // Far left: Back. Long-press opens this tab's back/forward history popup (or History when at root).
+                            // Far left: Back. Long-press opens this tab's back/forward popup when available.
                             ClassicBarLayout.leading().forEach { button ->
                                 ClassicBarButtonView(button, btnWidth, chrome, trailing = false, canGoBack = canGoBack, isLoading = isLoading, handlers = handlers)
                             }
@@ -284,7 +283,6 @@ private class ClassicBarHandlers(
     val onBookmarks: () -> Unit,
     val onFindInPage: () -> Unit,
     val onDownloads: () -> Unit,
-    val onHistory: () -> Unit,
     val onCustomize: () -> Unit
 )
 
@@ -319,7 +317,7 @@ private fun ClassicBarButtonView(
             onClick = handlers.onBack,
             onLongClick = {
                 haptic()
-                if (canGoBack) com.petal.browser.browser.PetalTabHistoryState.requestOpen() else handlers.onHistory()
+                if (canGoBack) com.petal.browser.browser.PetalTabHistoryState.requestOpen()
             },
             modifier = sideModifier
         )

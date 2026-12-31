@@ -141,9 +141,6 @@ object PetalSessionRestoreManager {
     fun saveSession(activity: MainActivity, isStopping: Boolean = false) {
         try {
             if (PetalEngineStore.blockWritesUntilRestart) return
-            val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-            val clearQuit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
-            if (activity.isFinishing && clearQuit) return
             val store = PetalEngineStore.getStore(activity)
             if (!store.state.restoreComplete) return
 
@@ -342,18 +339,6 @@ object PetalSessionRestoreManager {
         clearSession(activity)
         PetalEngineStore.markRestoreComplete(activity)
         Log.i(TAG, "Normal tab session restoration is disabled; cleared persisted tab URLs")
-        return false
-    }
-
-    // Normal tab URLs and session state are excluded from backups.
-    @JvmStatic
-    fun exportSessionForBackup(context: Context): String? = null
-
-    // Imported tab URLs are deliberately ignored because normal session persistence is disabled.
-    @JvmStatic
-    fun importSessionFromBackup(context: Context, payload: String?): Boolean {
-        if (payload.isNullOrBlank()) return false
-        Log.i(TAG, "Ignoring imported tab sessions because normal tab persistence is disabled")
         return false
     }
 

@@ -258,67 +258,6 @@ fun loadHomeShortcuts(context: Context): List<PetalShortcut> {
     return loadHomeShortcutsFromPrefs(sp, scopedKey, fallback)
 }
 
-fun fetchTopVisitedShortcuts(context: Context): List<PetalShortcut> {
-    val list = mutableListOf<PetalShortcut>()
-    try {
-        val action = com.petal.browser.database.HistoryBookmarkRepository(context)
-        action.open(false)
-        val records = action.listHistory(context)
-        action.close()
-
-        val paletteColors = listOf(
-            Color(0xFF4285F4), Color(0xFF34A853), Color(0xFFEA4335),
-            Color(0xFFFBBC05), Color(0xFF9C27B0), Color(0xFF00BCD4)
-        )
-
-        val removedUrls = loadRemovedShortcutUrls(context)
-
-        // Group history records by domain host to find sites visited more than 3 times
-        val topSites = records
-            .filter { !it.url.isNullOrBlank() && !it.url.startsWith("about:") && !it.url.startsWith("petal://") && !removedUrls.contains(it.url) }
-            .groupBy {
-                try { Uri.parse(it.url).host ?: it.url } catch (e: Exception) { it.url }
-            }
-            .entries
-            .filter { it.value.size > 3 }
-            .sortedByDescending { it.value.size }
-            .take(12)
-
-        topSites.forEachIndexed { idx, entry ->
-            val host = entry.key
-            val firstRecord = entry.value.first()
-            var rawLabel = firstRecord.title
-            if (rawLabel.isNullOrBlank() || rawLabel.length > 25 || rawLabel.contains("http")) {
-                rawLabel = host.removePrefix("www.").substringBefore(".")
-                    .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
-            }
-
-            val siteId = when {
-                host.contains("youtube") -> "youtube"
-                host.contains("github") -> "github"
-                host.contains("wikipedia") -> "wikipedia"
-                host.contains("duckduckgo") -> "duckduckgo"
-                host.contains("google") -> "google"
-                else -> "globe"
-            }
-
-            val color = paletteColors[idx % paletteColors.size]
-            list.add(
-                PetalShortcut(
-                    label = rawLabel,
-                    url = firstRecord.url,
-                    siteId = siteId,
-                    containerColor = color,
-                    id = stableLegacyShortcutId(idx, rawLabel, firstRecord.url),
-                )
-            )
-        }
-    } catch (e: Exception) {
-        e.printStackTrace()
-    }
-    return list
-}
-
 fun saveHomeShortcuts(context: Context, list: List<PetalShortcut>) {
     val scopedKey = com.petal.browser.profile.PetalProfileManager.getScopedKey("sp_custom_home_shortcuts_json_v3")
     saveHomeShortcutsToPrefs(PreferenceManager.getDefaultSharedPreferences(context), scopedKey, list)
@@ -444,7 +383,6 @@ interface PetalHomeActionHandler {
     fun onAddShortcut()
     fun onNewTab()
     fun onOpenBookmarks()
-    fun onOpenHistory()
     fun onOpenDownloads()
     fun onOpenSettings()
     fun onOpenTabsOverview()
@@ -465,7 +403,6 @@ object PetalComposeBridge {
                 onOpenShortcutUrl = { url -> handler.onOpenUrl(url) },
                 onOpenAccountSync = { handler.onOpenAccountSync() },
                 onOpenBookmarks = { handler.onOpenBookmarks() },
-                onOpenHistory = { handler.onOpenHistory() },
                 onOpenDownloads = { handler.onOpenDownloads() },
                 onNewTab = { handler.onNewTab() },
                 onOpenTabSwitcher = { handler.onOpenTabsOverview() }
@@ -482,7 +419,6 @@ fun ComposeView.setupExpressiveHomeScreen(
     onOpenShortcutUrl: (String) -> Unit,
     onOpenAccountSync: () -> Unit,
     onOpenBookmarks: () -> Unit = {},
-    onOpenHistory: () -> Unit = {},
     onOpenDownloads: () -> Unit = {},
     onNewTab: () -> Unit = {},
     onOpenTabSwitcher: () -> Unit = {}
@@ -523,7 +459,6 @@ fun ComposeView.setupExpressiveHomeScreen(
                 onOpenShortcutUrl = onOpenShortcutUrl,
                 onOpenAccountSync = onOpenAccountSync,
                 onOpenBookmarksAction = onOpenBookmarks,
-                onOpenHistoryAction = onOpenHistory,
                 onOpenDownloadsAction = onOpenDownloads,
                 onNewTabAction = onNewTab,
                 onOpenTabSwitcher = onOpenTabSwitcher
@@ -543,7 +478,6 @@ fun PetalHomeScreen(
     onOpenShortcutUrl: (String) -> Unit = {},
     onOpenAccountSync: () -> Unit = {},
     onOpenBookmarksAction: () -> Unit = {},
-    onOpenHistoryAction: () -> Unit = {},
     onOpenDownloadsAction: () -> Unit = {},
     onNewTabAction: () -> Unit = {},
     onOpenTabSwitcher: () -> Unit = {}

@@ -928,8 +928,11 @@ private class PetalBarScrollDelegate(
         }
         GeckoGlassBackend.notifyScrollActivity(flinging = decider.isFlingCandidate())
         val act = actSupplier() ?: return
-        if (!HideBarsScrollPrefObserver.hideBarsOnScroll) {
-            // Preference off: bars stay open. animateAddressBarCollapse(false) re-opens them if needed.
+        if (!HideBarsScrollPrefObserver.hideBarsOnScroll ||
+            com.petal.browser.ui.components.BarSettings.toolbarMode ==
+            com.petal.browser.ui.components.AddressBarToolbarMode.COMPACT
+        ) {
+            // Full toolbar mode may collapse on scroll; compact mode stays visible.
             decider.reset()
             if (act.isAddressBarCollapsed()) act.runOnUiThread { act.animateAddressBarCollapse(false) }
             return

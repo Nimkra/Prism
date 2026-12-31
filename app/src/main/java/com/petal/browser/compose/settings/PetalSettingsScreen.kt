@@ -68,7 +68,7 @@ enum class SettingsCategory(val title: String, val subtitle: String, val iconRes
     ACCOUNT_SYNC("Account & Sync", "Your profile and sync through storage you own", com.petal.browser.R.drawable.layers_filled),
     EXTENSIONS("Extensions & Add-ons", "Manage web extensions, ad blockers & custom scripts", com.petal.browser.R.drawable.app_registration),
     MISCELLANEOUS("Miscellaneous", "Custom tabs, external apps, offline game and quick tiles", com.petal.browser.R.drawable.app_registration),
-    DATA_STORAGE("Data & Backup", "Backup and restore history, bookmarks & settings", com.petal.browser.R.drawable.backup_filled),
+    DATA_STORAGE("Data & Backup", "Back up bookmarks, tabs, site rules and settings", com.petal.browser.R.drawable.backup_filled),
     ABOUT("About & Developer", "App version, licenses, GitHub & developer", com.petal.browser.R.drawable.info_filled)
 }
 

@@ -317,31 +317,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="?android:attr/listPreferredItemHeightSmall">
                 <ImageView
-                    android:id="@+id/icon_history"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/icon_history"
-                    android:layout_marginEnd="10dp"
-                    android:layout_alignParentStart="true" />
-                <CheckBox
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:id="@+id/checkbox_history"
-                    android:layoutDirection="rtl"
-                    android:text="@string/album_title_history"
-                    android:layout_toEndOf="@+id/icon_history"
-                    android:layout_width="wrap_content"
-                    android:layout_height="?android:attr/listPreferredItemHeightSmall"
-                    android:layout_alignParentEnd="true"/>
-            </RelativeLayout>
-
-            <RelativeLayout
-                android:layout_marginStart="15dp"
-                android:layout_marginEnd="10dp"
-                android:layout_width="wrap_content"
-                android:layout_height="?android:attr/listPreferredItemHeightSmall">
-                <ImageView
                     android:id="@+id/icon_cookies"
                     android:layout_width="wrap_content"
                     android:layout_height="?android:attr/listPreferredItemHeightSmall"

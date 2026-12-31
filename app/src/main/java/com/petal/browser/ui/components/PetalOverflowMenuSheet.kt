@@ -67,7 +67,6 @@ interface PetalOverflowMenuActionHandler {
     fun onToggleAdBlock(enabled: Boolean)
     fun onNewTab()
     fun onNewIncognitoTab()
-    fun onOpenHistory()
     fun onDeleteBrowsingData()
     fun onOpenDownloads()
     fun onOpenBookmarks()
@@ -200,10 +199,6 @@ object PetalOverflowBridge {
                             onNewIncognitoTab = {
                                 dialog.dismiss()
                                 handler.onNewIncognitoTab()
-                            },
-                            onOpenHistory = {
-                                dialog.dismiss()
-                                handler.onOpenHistory()
                             },
                             onDeleteBrowsingData = {
                                 dialog.dismiss()
@@ -339,7 +334,6 @@ fun PetalOverflowMenuSheet(
     onToggleAdBlock: (Boolean) -> Unit = {},
     onNewTab: () -> Unit,
     onNewIncognitoTab: () -> Unit,
-    onOpenHistory: () -> Unit,
     onDeleteBrowsingData: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenBookmarks: () -> Unit,

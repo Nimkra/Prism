@@ -172,9 +172,6 @@ class PetalBrowserViewModel @Inject constructor(
     private val _isBookmarksOpen = MutableStateFlow(false)
     val isBookmarksOpen: StateFlow<Boolean> = _isBookmarksOpen.asStateFlow()
 
-    private val _isHistoryOpen = MutableStateFlow(false)
-    val isHistoryOpen: StateFlow<Boolean> = _isHistoryOpen.asStateFlow()
-
     private val _isDownloadsOpen = MutableStateFlow(false)
     val isDownloadsOpen: StateFlow<Boolean> = _isDownloadsOpen.asStateFlow()
 
@@ -1189,7 +1186,6 @@ class PetalBrowserViewModel @Inject constructor(
         if (_isFindInPageOpen.value) clearFindMatches()
         _isSettingsOpen.value = false
         _isBookmarksOpen.value = false
-        _isHistoryOpen.value = false
         _isDownloadsOpen.value = false
         _isExtensionsOpen.value = false
         _isAccountSyncOpen.value = false
@@ -1215,15 +1211,6 @@ class PetalBrowserViewModel @Inject constructor(
 
     fun setBookmarksOpen(open: Boolean) {
         _isBookmarksOpen.value = open
-    }
-
-    fun openHistory() {
-        dismissAllOverlays()
-        _isHistoryOpen.value = true
-    }
-
-    fun setHistoryOpen(open: Boolean) {
-        _isHistoryOpen.value = open
     }
 
     fun openDownloads() {
@@ -1395,7 +1382,6 @@ class PetalBrowserViewModel @Inject constructor(
         if (_isAccountSyncOpen.value) { _isAccountSyncOpen.value = false; return true }
         if (_isFindInPageOpen.value) { clearFindMatches(); return true }
         if (_isDownloadsOpen.value) { _isDownloadsOpen.value = false; return true }
-        if (_isHistoryOpen.value) { _isHistoryOpen.value = false; return true }
         if (_isBookmarksOpen.value) { _isBookmarksOpen.value = false; return true }
         if (_isSettingsOpen.value) { _isSettingsOpen.value = false; return true }
         if (_isTabSwitcherOpen.value) { _isTabSwitcherOpen.value = false; return true }
@@ -1404,7 +1390,7 @@ class PetalBrowserViewModel @Inject constructor(
 
     val hasOpenOverlay: Boolean
         get() = _isOmniboxOpen.value || _isTabSwitcherOpen.value || _isSettingsOpen.value ||
-                _isBookmarksOpen.value || _isHistoryOpen.value ||
+                _isBookmarksOpen.value ||
                 _isDownloadsOpen.value || _isMenuOpen.value ||
                 _isFindInPageOpen.value ||
                 _isExtensionsOpen.value || _isAccountSyncOpen.value ||

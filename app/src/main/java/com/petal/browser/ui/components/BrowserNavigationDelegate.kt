@@ -104,10 +104,6 @@ object BrowserNavigationDelegate {
                     PetalToast.show(activity, activity.getString(R.string.ui_opened_incognito_tab))
                 }
 
-                override fun onOpenHistory() {
-                    activity.showHistoryScreen()
-                }
-
                 override fun onDeleteBrowsingData() {
                     activity.showDeleteScreen()
                 }

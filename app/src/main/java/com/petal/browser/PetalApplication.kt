@@ -53,12 +53,8 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             Log.i(TAG, "Skipping browser initialization in helper process")
             return
         }
+        migrateCookieExitPreference()
         PetalBrowserUtils.clearStoredSearchTerms(this)
-        try {
-            PetalBrowserUtils.clearHistory(this)
-        } catch (e: Exception) {
-            com.petal.browser.logger.PetalAppLogger.e(TAG, "Failed to purge persisted browsing history", e)
-        }
         try {
             com.petal.browser.browser.PetalSessionRestoreManager.clearSession(this)
         } catch (e: Exception) {
@@ -93,6 +89,11 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             val runtime = com.petal.browser.engine.gecko.PetalGeckoRuntime.getOrCreate(this)
             // Stage 2: Call GeckoRuntime.warmUp() once on the main process after runtime creation
             runtime.warmUp()
+
+            CoroutineScope(Dispatchers.IO).launch {
+                purgeLegacyBrowsingHistory()
+                com.petal.browser.unit.PetalPasswordDataRemovalMigration.run(this@PetalApplication)
+            }
 
             // GeckoView engine and SessionStorage construction require the UI thread. Defer
             // this until Application.onCreate returns so it does not delay activity startup.
@@ -163,10 +164,7 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
                     (activity is com.petal.browser.activity.MainActivity || liveMainActivityCount == 0)
                 ) {
                     com.petal.browser.logger.PetalAppLogger.markCleanExit(this@PetalApplication)
-                    val sp = PreferenceManager.getDefaultSharedPreferences(this@PetalApplication)
-                    if (sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)) {
-                        PetalBrowserUtils.clearOnExit(this@PetalApplication)
-                    }
+                    PetalBrowserUtils.clearOnExit(this@PetalApplication)
                 }
             }
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
@@ -177,10 +175,7 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
                 if (startedActivityCount == 0 && activity.isFinishing && liveMainActivityCount == 0) {
                     PetalBrowserUtils.setLiveSessionActive(false)
                     com.petal.browser.logger.PetalAppLogger.markCleanExit(this@PetalApplication)
-                    val sp = PreferenceManager.getDefaultSharedPreferences(this@PetalApplication)
-                    if (sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)) {
-                        PetalBrowserUtils.clearOnExit(this@PetalApplication)
-                    }
+                    PetalBrowserUtils.clearOnExit(this@PetalApplication)
                 }
             }
         })
@@ -214,6 +209,44 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
         } catch (_: Throwable) {}
     }
 
+    private fun migrateCookieExitPreference() {
+        val sp = PreferenceManager.getDefaultSharedPreferences(this)
+        if (sp.contains(PREF_CLEAR_COOKIES_ON_EXIT)) return
+
+        val hasLegacyValue = sp.contains("sp_clear_quit") || sp.contains("sp_clear_on_exit")
+        val enabled = if (hasLegacyValue) {
+            sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
+        } else {
+            true
+        }
+        sp.edit()
+            .putBoolean(PREF_CLEAR_COOKIES_ON_EXIT, enabled)
+            .remove("sp_clear_quit")
+            .remove("sp_clear_on_exit")
+            .apply()
+    }
+
+    private fun purgeLegacyBrowsingHistory() {
+        val sp = PreferenceManager.getDefaultSharedPreferences(this)
+        if (sp.getBoolean(PREF_HISTORY_REMOVED, false)) return
+        try {
+            if (!com.petal.browser.database.PetalPlacesProvider.clearHistory(this)) {
+                Log.e(TAG, "Could not purge stored Places history; migration will retry next launch")
+                return
+            }
+            val repo = com.petal.browser.database.HistoryBookmarkRepository(this)
+            repo.open(true)
+            repo.clearTable(com.petal.browser.database.HistoryBookmarkContract.TABLE_HISTORY)
+            repo.close()
+            PetalBrowserUtils.clearStoredSearchTerms(this)
+            if (!sp.edit().putBoolean(PREF_HISTORY_REMOVED, true).commit()) {
+                Log.e(TAG, "Could not persist history-removal migration state")
+            }
+        } catch (t: Throwable) {
+            Log.e(TAG, "Failed to remove old browsing history; migration will retry next launch", t)
+        }
+    }
+
     override fun onLowMemory() {
         super.onLowMemory()
         if (!isMainProcess()) return
@@ -245,6 +278,8 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
     }
 
     companion object {
+        private const val PREF_CLEAR_COOKIES_ON_EXIT = "sp_clear_cookies_on_exit"
+        private const val PREF_HISTORY_REMOVED = "sp_history_removed_v1"
         private const val TAG = "PetalApplication"
         @JvmField
         var instance: PetalApplication? = null

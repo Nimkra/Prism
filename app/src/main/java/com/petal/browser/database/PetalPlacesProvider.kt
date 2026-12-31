@@ -10,16 +10,13 @@ import mozilla.components.browser.storage.sync.PlacesHistoryStorage
 import mozilla.components.concept.storage.BookmarkInfo
 import mozilla.components.concept.storage.BookmarkNode
 import mozilla.components.concept.storage.BookmarkNodeType
-import mozilla.components.concept.storage.PageVisit
-import mozilla.components.concept.storage.VisitType
 
 /**
  * PetalPlacesProvider
- * Single source of truth for browser History and Bookmarks, backed by official
- * Mozilla Android Components [PlacesHistoryStorage] and [PlacesBookmarksStorage].
+ * Storage for bookmarks backed by Mozilla Android Components [PlacesBookmarksStorage].
  *
  * Implements a one-time idempotent migration from legacy SQLite tables ("Ninja4.db"),
- * keeping the Compose history & bookmarks UI, HTML exporter, and Firefox Sync in lockstep.
+ * keeping bookmark consumers in lockstep.
  */
 object PetalPlacesProvider {
     private const val TAG = "PetalPlacesProvider"
@@ -30,113 +27,77 @@ object PetalPlacesProvider {
     private const val BOOKMARK_MOBILE_GUID = "mobile______"
 
     @Volatile
-    private var historyStorage: PlacesHistoryStorage? = null
-
-    @Volatile
     private var bookmarksStorage: PlacesBookmarksStorage? = null
 
     @Synchronized
-    fun getHistoryStorage(context: Context): PlacesHistoryStorage {
-        historyStorage?.let { return it }
-        val appContext = context.applicationContext
-        val storage = PlacesHistoryStorage(appContext)
-        historyStorage = storage
-        migrateIfNeeded(appContext, storage, getBookmarksStorage(context))
-        return storage
-    }
-
-    @Synchronized
     fun getBookmarksStorage(context: Context): PlacesBookmarksStorage {
-        bookmarksStorage?.let { return it }
         val appContext = context.applicationContext
+        bookmarksStorage?.let {
+            migrateIfNeeded(appContext, it)
+            return it
+        }
         val storage = PlacesBookmarksStorage(appContext)
         bookmarksStorage = storage
+        migrateIfNeeded(appContext, storage)
         return storage
     }
 
-    private fun migrateIfNeeded(
-        appContext: Context,
-        history: PlacesHistoryStorage,
-        bookmarks: PlacesBookmarksStorage
-    ) {
+    private fun migrateIfNeeded(appContext: Context, bookmarks: PlacesBookmarksStorage) {
         val sp = PreferenceManager.getDefaultSharedPreferences(appContext)
         if (sp.getBoolean(PREF_MIGRATED, false)) return
 
         val helper = PetalDatabaseOpenHelper(appContext)
-        val oldDb = try { helper.readableDatabase } catch (_: Throwable) { null }
-        if (oldDb != null) {
-            try {
-                val db = oldDb
-                // 1. Migrate Bookmarks from TABLE_BOOKMARK
-                try {
-                    val cursor = db.query(
-                        HistoryBookmarkContract.TABLE_BOOKMARK,
-                        arrayOf(
-                            HistoryBookmarkContract.COLUMN_TITLE,
-                            HistoryBookmarkContract.COLUMN_URL
-                        ),
-                        null, null, null, null, null
-                    )
-                    cursor?.use { c ->
-                        val titleCol = c.getColumnIndex(HistoryBookmarkContract.COLUMN_TITLE)
-                        val urlCol = c.getColumnIndex(HistoryBookmarkContract.COLUMN_URL)
-                        while (c.moveToNext()) {
-                            val title = if (titleCol >= 0) c.getString(titleCol) else ""
-                            val url = if (urlCol >= 0) c.getString(urlCol) else ""
-                            if (!url.isNullOrBlank() && url.startsWith("http")) {
-                                runBlocking(Dispatchers.IO) {
-                                    try {
-                                        bookmarks.addItem(
-                                            parentGuid = BOOKMARK_MOBILE_GUID,
-                                            url = url.trim(),
-                                            title = title.ifBlank { url }.trim(),
-                                            position = null
-                                        )
-                                    } catch (_: Throwable) {}
-                                }
-                            }
-                        }
-                    }
-                } catch (t: Throwable) {
-                    Log.w(TAG, "Legacy bookmark table migration error: ${t.message}")
-                }
-
-                // 2. Migrate History from TABLE_HISTORY
-                try {
-                    val cursor = db.query(
-                        HistoryBookmarkContract.TABLE_HISTORY,
-                        arrayOf(
-                            HistoryBookmarkContract.COLUMN_TITLE,
-                            HistoryBookmarkContract.COLUMN_URL,
-                            HistoryBookmarkContract.COLUMN_TIME
-                        ),
-                        null, null, null, null, null
-                    )
-                    cursor?.use { c ->
-                        val urlCol = c.getColumnIndex(HistoryBookmarkContract.COLUMN_URL)
-                        while (c.moveToNext()) {
-                            val url = if (urlCol >= 0) c.getString(urlCol) else ""
-                            if (!url.isNullOrBlank() && url.startsWith("http")) {
-                                runBlocking(Dispatchers.IO) {
-                                    try {
-                                        history.recordVisit(
-                                            url.trim(),
-                                            PageVisit(VisitType.LINK)
-                                        )
-                                    } catch (_: Throwable) {}
-                                }
-                            }
-                        }
-                    }
-                } catch (t: Throwable) {
-                    Log.w(TAG, "Legacy history table migration error: ${t.message}")
-                }
-            } catch (t: Throwable) {
-                Log.e(TAG, "Migration from legacy database failed: ${t.message}", t)
-            }
+        val oldDb = try {
+            helper.readableDatabase
+        } catch (t: Exception) {
+            Log.e(TAG, "Could not open legacy database; bookmark migration will retry", t)
+            return
         }
-        sp.edit().putBoolean(PREF_MIGRATED, true).apply()
-        Log.i(TAG, "Places migration from legacy SQLite completed.")
+
+        try {
+            val cursor = oldDb.query(
+                HistoryBookmarkContract.TABLE_BOOKMARK,
+                arrayOf(
+                    HistoryBookmarkContract.COLUMN_TITLE,
+                    HistoryBookmarkContract.COLUMN_URL
+                ),
+                null, null, null, null, null
+            )
+            cursor.use { c ->
+                runBlocking(Dispatchers.IO) {
+                    val root = bookmarks.getTree(BOOKMARK_ROOT_GUID, true).getOrThrow()
+                        ?: throw IllegalStateException("Places returned no bookmark root")
+                    val existingUrls = mutableSetOf<String>()
+                    fun collectUrls(node: BookmarkNode) {
+                        if (node.type == BookmarkNodeType.ITEM) {
+                            node.url?.let { existingUrls.add(normalizeUrl(it)) }
+                        }
+                        node.children?.forEach(::collectUrls)
+                    }
+                    collectUrls(root)
+
+                    val titleCol = c.getColumnIndex(HistoryBookmarkContract.COLUMN_TITLE)
+                    val urlCol = c.getColumnIndex(HistoryBookmarkContract.COLUMN_URL)
+                    while (c.moveToNext()) {
+                        val url = if (urlCol >= 0) c.getString(urlCol)?.trim() else null
+                        if (url.isNullOrBlank() || !url.startsWith("http") || !existingUrls.add(url)) continue
+                        val title = if (titleCol >= 0) c.getString(titleCol).orEmpty() else ""
+                        bookmarks.addItem(
+                            parentGuid = BOOKMARK_MOBILE_GUID,
+                            url = url,
+                            title = title.ifBlank { url }.trim(),
+                            position = null
+                        ).getOrThrow()
+                    }
+                }
+            }
+            sp.edit().putBoolean(PREF_MIGRATED, true).apply()
+            Log.i(TAG, "Places migration from legacy SQLite completed.")
+        } catch (t: Exception) {
+            Log.e(TAG, "Legacy bookmark migration failed; it will retry", t)
+        } finally {
+            helper.close()
+        }
     }
 
     private fun normalizeUrl(url: String): String = url.trim()
@@ -279,95 +240,10 @@ object PetalPlacesProvider {
         }
     }
 
-    fun getHistory(context: Context): List<Record> {
-        val hs = getHistoryStorage(context)
-        return runBlocking(Dispatchers.IO) {
-            try {
-                // Same exclusions as Firefox's history list: no reloads, redirect hops, embeds,
-                // downloads or framed links, so counts and "Today/Yesterday" groups match Firefox.
-                val visits = hs.getDetailedVisits(
-                    0L,
-                    Long.MAX_VALUE,
-                    excludeTypes = listOf(
-                        VisitType.DOWNLOAD,
-                        VisitType.REDIRECT_PERMANENT,
-                        VisitType.REDIRECT_TEMPORARY,
-                        VisitType.RELOAD,
-                        VisitType.EMBED,
-                        VisitType.FRAMED_LINK
-                    )
-                )
-                visits.map { v ->
-                    Record(
-                        v.title?.ifBlank { v.url } ?: v.url,
-                        v.url,
-                        v.visitTime,
-                        0L
-                    )
-                }.sortedByDescending { it.time }
-            } catch (_: Throwable) {
-                emptyList()
-            }
-        }
-    }
-
-    fun recordVisit(context: Context, url: String, title: String) {
-        // Normal browsing history is intentionally not persisted.
-    }
-
-    fun recordTitleObservation(context: Context, url: String, title: String) {
-        // Page titles are not retained independently of navigation history.
-    }
-
-    fun hasVisited(context: Context, url: String): Boolean {
-        if (url.isBlank() || url.startsWith("about:") || url.startsWith("moz-extension://")) return false
-        val hs = getHistoryStorage(context)
-        return runBlocking(Dispatchers.IO) {
-            try {
-                hs.getVisited(listOf(url.trim())).firstOrNull() ?: false
-            } catch (_: Throwable) {
-                false
-            }
-        }
-    }
-
-    fun getVisited(context: Context, urls: List<String>): List<Boolean> {
-        if (urls.isEmpty()) return emptyList()
-        val hs = getHistoryStorage(context)
-        return runBlocking(Dispatchers.IO) {
-            try {
-                hs.getVisited(urls.map { it.trim() })
-            } catch (_: Throwable) {
-                urls.map { false }
-            }
-        }
-    }
-
-    fun deleteHistory(context: Context, url: String) {
-        if (url.isBlank()) return
-        val hs = getHistoryStorage(context)
-        runBlocking(Dispatchers.IO) {
-            try {
-                hs.deleteVisitsFor(url.trim())
-            } catch (_: Throwable) {}
-        }
-    }
-
-    // Deletes every visit recorded at or after [sinceMillis] (used for session-isolated history).
-    fun deleteVisitsSince(context: Context, sinceMillis: Long) {
-        val hs = getHistoryStorage(context)
-        runBlocking(Dispatchers.IO) {
-            try {
-                hs.deleteVisitsSince(sinceMillis)
-            } catch (_: Throwable) {}
-        }
-    }
-
     fun clearHistory(context: Context): Boolean {
         return try {
-            val hs = getHistoryStorage(context)
             runBlocking(Dispatchers.IO) {
-                hs.deleteEverything()
+                PlacesHistoryStorage(context.applicationContext).deleteEverything()
             }
             true
         } catch (e: Exception) {
@@ -376,15 +252,4 @@ object PetalPlacesProvider {
         }
     }
 
-    fun deleteHistoryByTitle(context: Context, title: String) {
-        if (title.isBlank()) return
-        val hs = getHistoryStorage(context)
-        runBlocking(Dispatchers.IO) {
-            try {
-                val visits = hs.getDetailedVisits(0L, Long.MAX_VALUE)
-                val matches = visits.filter { it.title.equals(title, ignoreCase = true) }
-                matches.forEach { v -> hs.deleteVisitsFor(v.url) }
-            } catch (_: Throwable) {}
-        }
-    }
 }

@@ -329,9 +329,9 @@ object PetalBrowserUtils {
     fun clearOnExit(context: Context?, waitForCompletion: Boolean = false) {
         if (context == null) return
         val sp = PreferenceManager.getDefaultSharedPreferences(context)
-        val clearQuit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
+        val clearCookies = sp.getBoolean("sp_clear_cookies_on_exit", true)
         val backupQuit = sp.getBoolean("sp_backup_quit", false)
-        if (!clearQuit && !backupQuit) return
+        if (!clearCookies && !backupQuit) return
 
         if (!hasClearedOnExit.compareAndSet(false, true)) {
             if (waitForCompletion && exitWorkFuture != null) {
@@ -362,11 +362,11 @@ object PetalBrowserUtils {
 
         val task = Runnable {
             try {
-                if (!clearQuit && backupQuit) {
+                if (!clearCookies && backupQuit) {
                     PetalBackupManager.backupData(appContext, 0)
                     sp.edit().putBoolean(PREF_PENDING_EXIT_CLEANUP, false).commit()
                     completionLatch.countDown()
-                } else if (clearQuit) {
+                } else if (clearCookies) {
                     performClearOnExitInternal(
                         appContext,
                         clearPendingOnSuccess = !backupQuit
@@ -420,7 +420,6 @@ object PetalBrowserUtils {
             flags = flags or PetalCacheManager.Flags.DOM_WEB_STORAGE or PetalCacheManager.Flags.SITE_SETTINGS
         }
         if (sp.getBoolean("sp_clear_permissions", false)) flags = flags or PetalCacheManager.Flags.PERMISSIONS
-        if (sp.getBoolean("sp_clear_autofill", false)) flags = flags or PetalCacheManager.Flags.AUTH_SESSIONS
         return flags
     }
 
@@ -441,39 +440,17 @@ object PetalBrowserUtils {
         try {
             val appContext = context.applicationContext ?: context
             val sp = PreferenceManager.getDefaultSharedPreferences(appContext)
-            val clearQuit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
-            if (!clearQuit) {
+            if (!sp.getBoolean("sp_clear_cookies_on_exit", true)) {
                 isPerformingClear.set(false)
                 onCompleted?.invoke(true)
                 return
             }
 
-            val clearHistoryPref = sp.getBoolean("sp_clear_history", false)
-            val clearTabsPref = sp.getBoolean(PREF_CLEAR_TABS_ON_EXIT, false)
-
-            if (clearHistoryPref) {
-                clearHistory(appContext)
-                PetalSessionHistoryManager.clearSessionHistory(appContext)
-            } else {
-                PetalSessionHistoryManager.resetSession()
-            }
-
-            if (clearTabsPref) {
-                PetalSessionRestoreManager.clearSession(appContext)
-            }
-
-            val flags = clearCacheFlagsForPrefs(sp)
-            var synchronousCleanupSucceeded = true
-            try {
-                PetalStorageManager.cleanEphemeralStorage(appContext)
-                PetalStorageManager.optimizeDatabases(appContext)
-            } catch (e: Exception) {
-                PetalAppLogger.w("PetalBrowserUtils", "Error optimizing databases or cleaning storage", e)
-                synchronousCleanupSucceeded = false
-            }
-
-            PetalCacheManager.clearCacheWithResult(appContext, flags) { cacheCleanupSucceeded ->
-                var success = synchronousCleanupSucceeded && cacheCleanupSucceeded
+            PetalCacheManager.clearCacheWithResult(
+                appContext,
+                PetalCacheManager.Flags.COOKIES
+            ) { cacheCleanupSucceeded ->
+                var success = cacheCleanupSucceeded
                 if (success) {
                     val editor = sp.edit().putBoolean(PREF_CLEAR_EXIT_DIRTY, false)
                     if (clearPendingOnSuccess) editor.putBoolean(PREF_PENDING_EXIT_CLEANUP, false)

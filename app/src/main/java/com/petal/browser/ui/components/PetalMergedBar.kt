@@ -66,7 +66,6 @@ private class MergedBarCallbacks(
     val onDownloadsClick: () -> Unit,
     val onFindInPageClick: () -> Unit,
     val onBookmarkClick: () -> Unit,
-    val onHistoryClick: () -> Unit,
     val onBookmarksManagerClick: () -> Unit,
     val onReaderClick: () -> Unit,
     val onHardRefresh: () -> Unit,
@@ -99,7 +98,6 @@ fun PetalMergedBar(
     onDownloadsClick: () -> Unit = {},
     onFindInPageClick: () -> Unit = {},
     onBookmarkClick: () -> Unit = {},
-    onHistoryClick: () -> Unit = {},
     onBookmarksManagerClick: () -> Unit = onBookmarkClick,
     onSwipeNextTab: () -> Unit = {},
     onSwipePrevTab: () -> Unit = {},
@@ -144,7 +142,6 @@ fun PetalMergedBar(
     val currentDownloads by rememberUpdatedState(onDownloadsClick)
     val currentFindInPage by rememberUpdatedState(onFindInPageClick)
     val currentBookmark by rememberUpdatedState(onBookmarkClick)
-    val currentHistory by rememberUpdatedState(onHistoryClick)
     val currentBookmarksManager by rememberUpdatedState(onBookmarksManagerClick)
     val currentReader by rememberUpdatedState(onReaderClick)
     val currentHardRefresh by rememberUpdatedState(onHardRefresh)
@@ -164,7 +161,6 @@ fun PetalMergedBar(
             onDownloadsClick = { currentDownloads() },
             onFindInPageClick = { currentFindInPage() },
             onBookmarkClick = { currentBookmark() },
-            onHistoryClick = { currentHistory() },
             onBookmarksManagerClick = { currentBookmarksManager() },
             onReaderClick = { currentReader() },
             onHardRefresh = { currentHardRefresh() },
@@ -624,7 +620,6 @@ private fun dispatchBarAction(
         BarAction.READER -> callbacks.onReaderClick()
         BarAction.DOWNLOADS -> callbacks.onDownloadsClick()
         BarAction.FIND_IN_PAGE -> callbacks.onFindInPageClick()
-        BarAction.HISTORY -> callbacks.onHistoryClick()
         BarAction.MENU -> callbacks.onMenuClick()
     }
 }
@@ -663,12 +658,7 @@ private fun BarActionButton(
     val longClickHandler: (() -> Unit)? = if (action.supportsLongPress) {
         {
             when (action) {
-                // Long-press Back: this tab's back/forward popup (falls back to full history).
-                BarAction.BACK -> if (canGoBack) {
-                    com.petal.browser.browser.PetalTabHistoryState.requestOpen()
-                } else {
-                    callbacks.onHistoryClick()
-                }
+                BarAction.BACK -> if (canGoBack) com.petal.browser.browser.PetalTabHistoryState.requestOpen()
                 BarAction.BOOKMARK -> callbacks.onBookmarksManagerClick()
                 BarAction.RELOAD -> if (!isLoading) callbacks.onHardRefresh()
                 BarAction.TABS -> callbacks.onNewTabClick()

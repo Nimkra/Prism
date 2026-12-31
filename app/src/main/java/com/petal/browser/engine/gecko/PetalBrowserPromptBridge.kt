@@ -6,9 +6,6 @@ import android.content.Intent
 import androidx.fragment.app.FragmentActivity
 import androidx.preference.PreferenceManager
 import com.petal.browser.R
-import com.petal.browser.passwords.PetalCredential
-import com.petal.browser.passwords.PetalCredentialVault
-import com.petal.browser.passwords.PetalSavePasswordSheet
 import com.petal.browser.ui.components.PetalChoiceOption
 import com.petal.browser.ui.components.PetalExpressivePromptBridge
 import kotlinx.coroutines.CoroutineScope
@@ -402,108 +399,13 @@ class PetalBrowserPromptBridge(
             }
 
             is PromptRequest.SaveLoginPrompt -> {
-                val tab = store.state.tabs.firstOrNull { it.id == tabId }
-                val loginEntry = request.logins.firstOrNull()
-                if (tab?.content?.private == true || loginEntry == null) {
-                    request.onDismiss()
-                    consume(tabId, request)
-                    return
-                }
-
-                val rawOrigin = loginEntry.origin.ifBlank { loginEntry.formActionOrigin.orEmpty() }
-                val domain = PetalCredentialVault.cleanDomain(rawOrigin)
-                val username = loginEntry.username.orEmpty()
-                val password = loginEntry.password.orEmpty()
-                if (password.isBlank() || domain.isBlank()) {
-                    request.onDismiss()
-                    consume(tabId, request)
-                    return
-                }
-
-                PetalCredentialVault.init(activity)
-                if (PetalCredentialVault.isNeverSave(activity, domain)) {
-                    request.onDismiss()
-                    consume(tabId, request)
-                    return
-                }
-
-                val existing = PetalCredentialVault.findByDomainAndUsername(domain, username)
-                if (existing != null && existing.password == password) {
-                    PetalCredentialVault.markUsed(existing.id)
-                    request.onDismiss()
-                    consume(tabId, request)
-                    return
-                }
-
-                PetalSavePasswordSheet.show(
-                    activity = activity,
-                    domain = domain,
-                    initialUsername = username,
-                    initialPassword = password,
-                    onSave = { finalUser, finalPass ->
-                        request.onConfirm(loginEntry.copy(username = finalUser, password = finalPass))
-                        consume(tabId, request)
-                    },
-                    onNeverSave = {
-                        PetalCredentialVault.addNeverSaveDomain(activity, domain)
-                        request.onDismiss()
-                        consume(tabId, request)
-                    },
-                    onDismiss = {
-                        request.onDismiss()
-                        consume(tabId, request)
-                    }
-                )
+                request.onDismiss()
+                consume(tabId, request)
             }
 
             is PromptRequest.SelectLoginPrompt -> {
-                if (request.logins.isEmpty()) {
-                    request.onDismiss()
-                    consume(tabId, request)
-                    return
-                }
-                if (request.logins.size == 1) {
-                    val onlyLogin = request.logins.first()
-                    PetalExpressivePromptBridge.showConfirm(
-                        activity,
-                        "Autofill Account",
-                        "Sign in as ${onlyLogin.username.orEmpty().ifBlank { "saved account" }} on ${onlyLogin.origin}?",
-                        onConfirm = {
-                            onlyLogin.guid?.let { PetalCredentialVault.markUsed(it) }
-                            request.onConfirm(onlyLogin)
-                            consume(tabId, request)
-                        },
-                        onCancel = {
-                            request.onDismiss()
-                            consume(tabId, request)
-                        }
-                    )
-                } else {
-                    val options = request.logins.mapIndexed { index, login ->
-                        PetalChoiceOption(
-                            id = index.toString(),
-                            label = login.username.orEmpty().ifBlank { "Account ${index + 1}" },
-                            selected = index == 0
-                        )
-                    }
-                    PetalExpressivePromptBridge.showChoice(
-                        activity,
-                        "Select Account",
-                        options,
-                        multiple = false,
-                        onConfirm = { selectedIds ->
-                            val selectedIndex = selectedIds.firstOrNull()?.toIntOrNull() ?: 0
-                            val chosen = request.logins.getOrNull(selectedIndex) ?: request.logins.first()
-                            chosen.guid?.let { PetalCredentialVault.markUsed(it) }
-                            request.onConfirm(chosen)
-                            consume(tabId, request)
-                        },
-                        onCancel = {
-                            request.onDismiss()
-                            consume(tabId, request)
-                        }
-                    )
-                }
+                request.onDismiss()
+                consume(tabId, request)
             }
 
             else -> {

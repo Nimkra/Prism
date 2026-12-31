@@ -167,17 +167,10 @@ object PetalSettingsSearchIndex {
         ),
         SettingsSearchItem(
             id = "privacy_incognito",
-            title = "Clear Data, App Lock & Biometric Tab Lock",
-            subtitle = "Clear browsing data, clear data on exit, App Lock, and biometric lock for private tabs",
+            title = "Clear Cookies on Exit, App Lock & Biometric Tab Lock",
+            subtitle = "Automatically clear cookies when Prism closes, App Lock, and biometric lock for private tabs",
             category = SettingsCategory.PRIVACY,
-            keywords = listOf("incognito", "private", "biometric", "fingerprint lock", "app lock", "passcode", "clear on exit", "clear browsing data", "quit")
-        ),
-        SettingsSearchItem(
-            id = "privacy_passwords",
-            title = "Password Manager & Autofill Vault",
-            subtitle = "Encrypted local credentials and passkeys",
-            category = SettingsCategory.PRIVACY,
-            keywords = listOf("passwords", "passkeys", "credentials", "vault", "webauthn")
+            keywords = listOf("incognito", "private", "biometric", "fingerprint lock", "app lock", "passcode", "clear cookies on exit", "clear browsing data", "quit")
         ),
         SettingsSearchItem(
             id = "privacy_etp",
@@ -234,13 +227,6 @@ object PetalSettingsSearchIndex {
             subtitle = "Advanced: Allow playing DRM-protected digital media (Widevine)",
             category = SettingsCategory.PRIVACY,
             keywords = listOf("drm", "widevine", "protected media", "streaming")
-        ),
-        SettingsSearchItem(
-            id = "privacy_autofill",
-            title = "Autofill Logins & Passwords",
-            subtitle = "Advanced: Automatically suggest and fill saved credentials on web forms",
-            category = SettingsCategory.PRIVACY,
-            keywords = listOf("autofill", "autofill logins", "saved logins", "forms", "passwords")
         ),
         SettingsSearchItem(
             id = "privacy_reset",
@@ -468,14 +454,14 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "data_export_backup",
             title = "Export Full Backup (JSON)",
-            subtitle = "Backup bookmarks, browsing history, start sites, tab sessions, saved sites, and settings to a JSON file",
+            subtitle = "Backup bookmarks, start sites, tab sessions, saved sites, and settings to a JSON file",
             category = SettingsCategory.DATA_STORAGE,
             keywords = listOf("backup", "export backup", "json backup", "save data", "full backup", "data export")
         ),
         SettingsSearchItem(
             id = "data_restore_backup",
             title = "Restore from Backup File",
-            subtitle = "Restore all your browser data, tabs, history, and bookmarks from a previously saved JSON file",
+            subtitle = "Restore browser data, tabs, and bookmarks from a previously saved JSON file",
             category = SettingsCategory.DATA_STORAGE,
             keywords = listOf("restore", "import backup", "restore json", "load backup", "data import")
         ),
@@ -495,10 +481,10 @@ object PetalSettingsSearchIndex {
         ),
         SettingsSearchItem(
             id = "privacy_incognito",
-            title = "Clear Browsing Data & Cache",
-            subtitle = "Delete browsing history, cookies, cached images, web storage, and form autofill data",
+            title = "Clear Website Data & Cache",
+            subtitle = "Delete cookies, cached images, web storage, and site data",
             category = SettingsCategory.PRIVACY,
-            keywords = listOf("clear data", "clear cache", "delete history", "clear cookies", "wipe data", "storage")
+            keywords = listOf("clear data", "clear cache", "clear cookies", "wipe data", "storage")
         ),
 
         // ==================== ABOUT & DEVELOPER ====================
@@ -549,9 +535,9 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "account_sync_folder",
             title = "Account & Sync",
-            subtitle = "Profile, and sync bookmarks and history through a folder you own",
+            subtitle = "Profile, and sync bookmarks through a folder you own",
             category = SettingsCategory.ACCOUNT_SYNC,
-            keywords = listOf("sync", "account", "profile", "folder sync", "bookmarks sync", "history sync", "encrypted", "passphrase", "drive", "nextcloud", "syncthing", "name", "avatar", "picture")
+            keywords = listOf("sync", "account", "profile", "folder sync", "bookmarks sync", "encrypted", "passphrase", "drive", "nextcloud", "syncthing", "name", "avatar", "picture")
         ),
         SettingsSearchItem(
             id = "app_lock_config",

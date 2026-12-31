@@ -12,7 +12,7 @@ Prism Browser ("we", "our", or "the App") is a GeckoView-based Android browser. 
 Prism does **not** collect, sell, or rent personal data to first-party servers. Normal browser data is stored locally as described below.
 
 Specifically:
-- **Browsing History & Bookmarks:** Bookmarks are stored locally. Prism does not save normal navigation history or open-tab URLs to disk; in-session back/forward history and open tabs remain in memory while the app process is running. Recently closed tabs are also memory-only.
+- **Browsing History & Bookmarks:** Bookmarks are stored locally. Global browsing-history recording, listings, and suggestions are removed; existing local history and recent-search data are purged during the upgrade. In-session per-tab back/forward history and open tabs remain available while the app process is running. Recently closed tabs are also memory-only.
 - **Search Queries:** Sent directly to your chosen search provider (e.g., Google, DuckDuckGo, Brave Search, Bing, Ecosia). Prism does not retain a separate recent-search list or save search URLs in browsing history.
 - **Downloaded Files:** Saved locally to your device's designated download folder or external download manager.
 - **Saved Passwords & Credentials:** Stored in Prism's private credential vault, protected with Android Keystore-backed encryption.
@@ -42,20 +42,20 @@ Network traffic still occurs when needed for browsing and features you explicitl
 - **Folder sync and AI tools:** If you enable these features, the storage provider you choose receives an encrypted backup file; folder sync is paused while clear-on-exit is enabled. An AI provider you configure receives the prompts or page content you submit.
 - **Bug reports:** If you choose to submit a report, the selected issue tracker receives the information you include.
 
-The policies of those services apply to requests you initiate. The app does not send browsing history, bookmarks, or saved passwords to its developers.
+The policies of those services apply to requests you initiate. The app does not send browsing history or bookmarks to its developers, and the browser no longer provides a saved-password vault.
 
 ---
 
 ## 4. Web Engine & Cookies
 
 - **Engine:** The browser runs on Mozilla's GeckoView engine, bundled inside the app. It does not use the Android system WebView.
-- **Cookie Control:** GeckoView cookie behavior can be configured in **Settings > Privacy & Security**. Clear-on-exit is enabled by default and includes cookies by default, which may sign you out of websites. Cleanup requires a clean app exit; force-stop, crash, or power loss can interrupt it.
+- **Cookie Control:** GeckoView cookie behavior can be configured in **Settings > Privacy & Security**. Cookie clearing on app exit is enabled by default and may sign you out of websites. It clears cookies only—not cache, tabs, or site storage—and requires a clean app exit; force-stop, crash, or power loss can interrupt it.
 
 ---
 
 ## 5. Security of Your Data
 
-Bookmarks, cookies, and custom preferences are stored in the application's private storage sandbox. Normal browsing history, open-tab sessions, and recently closed tabs are not persisted. New manual backups omit normal history and tab sessions, but manual backup/export files are not encrypted; previously exported files are not erased by this policy change, so delete old exports yourself. Android cloud-backup and device-transfer rules exclude app data. The saved-password vault uses Android Keystore-backed encryption. Prism uses GeckoView protections and offers HTTPS-only mode, private browsing, and controls for clearing local data. DNS resolution uses the device's configured resolver unless GeckoView traffic is routed through an optional local SOCKS proxy; this is not equivalent to Tor Browser and does not guarantee all app traffic uses that proxy.
+Bookmarks, cookies, and custom preferences are stored in the application's private storage sandbox. Normal browsing history, open-tab sessions, and recently closed tabs are not persisted. New manual backups omit global browsing history but can include tab sessions when selected; manual backup/export files are not encrypted, and previously exported files are not erased. On upgrade, the app removes its former local password-vault and Gecko login data; external backup copies are unaffected. Android cloud-backup and device-transfer rules exclude app data. Prism uses GeckoView protections and offers HTTPS-only mode, private browsing, and controls for clearing local data. DNS resolution uses the device's configured resolver unless GeckoView traffic is routed through an optional local SOCKS proxy; this is not equivalent to Tor Browser and does not guarantee all app traffic uses that proxy.
 
 ---
 

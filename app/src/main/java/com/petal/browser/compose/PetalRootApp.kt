@@ -83,7 +83,6 @@ import com.petal.browser.compose.engine.ComposeEngineViewport
 import com.petal.browser.compose.extensions.PetalExtensionPopupScreen
 import com.petal.browser.compose.extensions.PetalExtensionsMenuSheet
 import com.petal.browser.compose.extensions.PetalExtensionsScreen
-import com.petal.browser.compose.history.PetalHistoryScreen
 import com.petal.browser.compose.home.PetalHomeScreen
 import com.petal.browser.compose.incognito.PetalIncognitoHomeScreen
 import com.petal.browser.compose.incognito.PetalIncognitoSessionManager
@@ -100,8 +99,10 @@ import com.petal.browser.compose.tabs.PetalDesktopTabBarHandler
 import com.petal.browser.extensions.PetalExtensionManager
 import com.petal.browser.predictive.PetalContentSnapshot
 import com.petal.browser.ui.components.PetalAddressBar
+import com.petal.browser.ui.components.PetalCompactBrowserToolbar
 import com.petal.browser.ui.components.PetalMergedBar
 import com.petal.browser.ui.components.BarPrefs
+import com.petal.browser.ui.components.AddressBarToolbarMode
 import com.petal.browser.ui.components.PetalBottomNavBar
 import com.petal.browser.ui.components.PetalNavTab
 import com.petal.browser.ui.components.PetalOmniboxPage
@@ -173,7 +174,6 @@ fun PetalRootApp(
     val isTabSwitcherOpen by viewModel.isTabSwitcherOpen.collectAsStateWithLifecycle()
     val isSettingsOpen by viewModel.isSettingsOpen.collectAsStateWithLifecycle()
     val isBookmarksOpen by viewModel.isBookmarksOpen.collectAsStateWithLifecycle()
-    val isHistoryOpen by viewModel.isHistoryOpen.collectAsStateWithLifecycle()
     val isDownloadsOpen by viewModel.isDownloadsOpen.collectAsStateWithLifecycle()
     val isMenuOpen by viewModel.isMenuOpen.collectAsStateWithLifecycle()
     val isExtensionsOpen by viewModel.isExtensionsOpen.collectAsStateWithLifecycle()
@@ -203,6 +203,10 @@ fun PetalRootApp(
     val homeGraphicsLayer = rememberGraphicsLayer()
     var renderedHomeTabId by remember { mutableStateOf<String?>(null) }
     var renderedWebTabId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(activeTab?.id, activeTab?.engineState?.engineSession) {
+        renderedHomeTabId = null
+        renderedWebTabId = null
+    }
 
     val switcherHold = remember { TabSwitcherHold() }
 
@@ -298,6 +302,7 @@ fun PetalRootApp(
     val barSettings = com.petal.browser.ui.components.rememberBarSettings()
     val floatingTabBar = barSettings.floatingNav
     val isBottomAddressBar = barSettings.position == com.petal.browser.ui.components.AddressBarPosition.BOTTOM
+    val isCompactToolbar = barSettings.toolbarMode == AddressBarToolbarMode.COMPACT
     val isMerge = barSettings.style == com.petal.browser.ui.components.AddressBarStyle.MERGE
     val effectiveFloating = floatingTabBar && !isBottomAddressBar
     val haptic = remember(context) { PetalHapticEngine.getInstance(context) }
@@ -328,6 +333,11 @@ fun PetalRootApp(
     LaunchedEffect(activeUrl, isIncognito) {
         BarCollapseState.updatePage(activeUrl, isIncognito)
         (activity as? MainActivity)?.animateAddressBarCollapse(false) ?: BarCollapseState.setFraction(0f)
+    }
+    LaunchedEffect(isCompactToolbar) {
+        if (isCompactToolbar) {
+            (activity as? MainActivity)?.animateAddressBarCollapse(false) ?: BarCollapseState.setFraction(0f)
+        }
     }
     LaunchedEffect(Unit) {
         BarCollapseState.onExpandRequested = {
@@ -404,7 +414,6 @@ fun PetalRootApp(
     val isOverlayShowing = isOmniboxOpen ||
             isTabSwitcherOpen ||
             isBookmarksOpen ||
-            isHistoryOpen ||
             isDownloadsOpen ||
             isSettingsOpen ||
             isExtensionsOpen ||
@@ -416,7 +425,8 @@ fun PetalRootApp(
 
     val isImeVisible = WindowInsets.ime.getBottom(density) > WindowInsets.navigationBars.getBottom(density)
     val navAllowedOnSurface = isHome || barSettings.navShowOnPages
-    val isBottomBarVisible = !isFullscreen && !isOverlayShowing && navAllowedOnSurface && (!isMerge || isHome) && !(isImeVisible && !isHome)
+    val isBottomBarVisible = !isCompactToolbar && !isFullscreen && !isOverlayShowing &&
+        navAllowedOnSurface && (!isMerge || isHome) && !(isImeVisible && !isHome)
 
     // Live underlay: while a full-screen overlay (Settings, History, Account...) is dragged away, the
     // real page below animates with it (parallax, dim, depth blur) instead of relying on a snapshot,
@@ -845,7 +855,6 @@ fun PetalRootApp(
                             },
                             onOpenAccountSync = { viewModel.openAccountSync() },
                             onOpenBookmarksAction = { viewModel.openBookmarks() },
-                            onOpenHistoryAction = { viewModel.openHistory() },
                             onOpenDownloadsAction = { viewModel.openDownloads() },
                             onNewTabAction = { viewModel.openNewTab("about:home", selectTab = true) },
                             onOpenTabSwitcher = { viewModel.toggleTabSwitcher() }
@@ -936,7 +945,40 @@ fun PetalRootApp(
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.petal.browser.ui.glass.LocalPetalGlassSource provides (if (isHome) null else (activeWebEngineView ?: (activity as? android.app.Activity)?.findViewById(com.petal.browser.R.id.gecko_engine_content)))
                 ) {
-                    if (showDesktopTabBar && isBottomAddressBar) {
+                    if (isCompactToolbar) {
+                        PetalCompactBrowserToolbar(
+                            url = activeUrl,
+                            title = activeTitle.ifBlank { activeUrl },
+                            favicon = activeTab?.content?.icon,
+                            progress = loadProgress / 100f,
+                            isIncognito = isIncognito,
+                            isLoading = isLoading,
+                            isBottom = isBottomAddressBar,
+                            tabCount = tabCount,
+                            onHomeClick = { viewModel.goHome(isIncognito = isIncognito) },
+                            onAddressClick = { viewModel.openOmnibox() },
+                            onNewTabClick = { viewModel.openNewTab(selectTab = true, private = isIncognito) },
+                            onTabsClick = { viewModel.toggleTabSwitcher() },
+                            onMenuClick = { viewModel.toggleMenu() },
+                            modifier = if (isBottomAddressBar) {
+                                Modifier
+                                    .fillMaxWidth()
+                                    .align(Alignment.BottomCenter)
+                                    .navigationBarsPadding()
+                                    .zIndex(2f)
+                                    .onSizeChanged { com.petal.browser.ui.components.BarMetrics.reportBottomAddress(it.height) }
+                            } else {
+                                Modifier
+                                    .fillMaxWidth()
+                                    .align(Alignment.TopCenter)
+                                    .statusBarsPadding()
+                                    .zIndex(2f)
+                                    .onSizeChanged { com.petal.browser.ui.components.BarMetrics.reportTop(it.height) }
+                            }
+                        )
+                    }
+
+                    if (!isCompactToolbar && showDesktopTabBar && isBottomAddressBar) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -951,7 +993,7 @@ fun PetalRootApp(
                         }
                     }
 
-                    if (showDesktopTabBar && !isBottomAddressBar) {
+                    if (!isCompactToolbar && showDesktopTabBar && !isBottomAddressBar) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1013,7 +1055,6 @@ fun PetalRootApp(
                                     onDownloadsClick = { viewModel.openDownloads() },
                                     onFindInPageClick = { viewModel.openFindInPage() },
                                     onBookmarkClick = { viewModel.toggleBookmark(activeTitle, activeUrl) },
-                                    onHistoryClick = { viewModel.openHistory() },
                                     onBookmarksManagerClick = { viewModel.openBookmarks() },
                                     onSwipeNextTab = { viewModel.switchToNextTab() },
                                     onSwipePrevTab = { viewModel.switchToPreviousTab() },
@@ -1049,7 +1090,6 @@ fun PetalRootApp(
                                     onBookmarksClick = { viewModel.openBookmarks() },
                                     onFindInPageClick = { viewModel.openFindInPage() },
                                     onDownloadsClick = { viewModel.openDownloads() },
-                                    onHistoryClick = { viewModel.openHistory() },
                                     onCustomizeClick = { viewModel.openSettings(com.petal.browser.compose.settings.SettingsCategory.ADDRESS_BAR) },
                                     onReaderClick = { (activity as? MainActivity)?.showReaderMode() },
                                     onHardRefresh = { viewModel.reload() },
@@ -1065,7 +1105,7 @@ fun PetalRootApp(
                             }
                             }
                         }
-                    } else if (isMerge) {
+                    } else if (!isCompactToolbar && isMerge) {
                         PetalMergedBar(
                             url = activeUrl,
                             title = activeTitle.ifBlank { activeUrl },
@@ -1103,7 +1143,6 @@ fun PetalRootApp(
                             onDownloadsClick = { viewModel.openDownloads() },
                             onFindInPageClick = { viewModel.openFindInPage() },
                             onBookmarkClick = { viewModel.toggleBookmark(activeTitle, activeUrl) },
-                            onHistoryClick = { viewModel.openHistory() },
                             onBookmarksManagerClick = { viewModel.openBookmarks() },
                             onSwipeNextTab = { viewModel.switchToNextTab() },
                             onSwipePrevTab = { viewModel.switchToPreviousTab() },
@@ -1129,7 +1168,7 @@ fun PetalRootApp(
                                     .onSizeChanged { com.petal.browser.ui.components.BarMetrics.reportTop(it.height) }
                             }
                         )
-                    } else {
+                    } else if (!isCompactToolbar) {
                         PetalAddressBar(
                             url = activeUrl,
                             title = activeTitle.ifBlank { activeUrl },
@@ -1152,7 +1191,6 @@ fun PetalRootApp(
                             onBookmarksClick = { viewModel.openBookmarks() },
                             onFindInPageClick = { viewModel.openFindInPage() },
                             onDownloadsClick = { viewModel.openDownloads() },
-                            onHistoryClick = { viewModel.openHistory() },
                             onCustomizeClick = { viewModel.openSettings(com.petal.browser.compose.settings.SettingsCategory.ADDRESS_BAR) },
                             onReaderClick = { (activity as? MainActivity)?.showReaderMode() },
                             onHardRefresh = { viewModel.reload() },
@@ -1204,7 +1242,6 @@ fun PetalRootApp(
             val navTabsClick = remember(viewModel) { { viewModel.toggleTabSwitcher() } }
             val navMenuClick = remember(viewModel) { { viewModel.toggleMenu() } }
             val navSearchClick = remember(viewModel) { { viewModel.openOmnibox() } }
-            val navHistoryClick = remember(viewModel) { { viewModel.openHistory() } }
             val navBookmarksClick = remember(viewModel) { { viewModel.openBookmarks() } }
             val navSwipeLeftClick = remember(viewModel) { { viewModel.switchToPreviousTab() } }
             val navSwipeRightClick = remember(viewModel) { { viewModel.switchToNextTab() } }
@@ -1220,7 +1257,6 @@ fun PetalRootApp(
                 onTabsClick = navTabsClick,
                 onMenuClick = navMenuClick,
                 onSearchClick = navSearchClick,
-                onHistoryClick = navHistoryClick,
                 onBookmarksClick = navBookmarksClick,
                 onDownloadsClick = { viewModel.openDownloads() },
                 onSwipeTabLeft = navSwipeLeftClick,
@@ -1291,7 +1327,6 @@ fun PetalRootApp(
                                     viewModel.openNewTab("about:home", selectTab = true)
                                 PetalOmniboxCommand.NEW_INCOGNITO_TAB ->
                                     viewModel.openNewTab("about:home", selectTab = true, private = true)
-                                PetalOmniboxCommand.HISTORY -> viewModel.openHistory()
                                 PetalOmniboxCommand.BOOKMARKS -> viewModel.openBookmarks()
                                 PetalOmniboxCommand.DOWNLOADS -> viewModel.openDownloads()
                                 PetalOmniboxCommand.SETTINGS -> viewModel.openSettings(SettingsCategory.OVERVIEW)
@@ -1486,10 +1521,6 @@ fun PetalRootApp(
                         viewModel.setMenuOpen(false)
                         viewModel.openNewTab("about:home", selectTab = true, private = true)
                     },
-                    onOpenHistory = {
-                        viewModel.setMenuOpen(false)
-                        viewModel.openHistory()
-                    },
                     onDeleteBrowsingData = {
                         viewModel.setMenuOpen(false)
                         viewModel.openDelete()
@@ -1633,10 +1664,6 @@ fun PetalRootApp(
                         viewModel.setMenuOpen(false)
                         viewModel.openNewTab("about:home", selectTab = true, private = true)
                     },
-                    onOpenHistory = {
-                        viewModel.setMenuOpen(false)
-                        viewModel.openHistory()
-                    },
                     onDeleteBrowsingData = {
                         viewModel.setMenuOpen(false)
                         viewModel.openDelete()
@@ -1750,7 +1777,6 @@ fun PetalRootApp(
             }
             LaunchedEffect(
                 isBookmarksOpen,
-                isHistoryOpen,
                 isDownloadsOpen,
                 isSettingsOpen,
                 isExtensionsOpen,
@@ -1758,7 +1784,7 @@ fun PetalRootApp(
                 isDeleteOpen,
                 isSafeLockerOpen,
             ) {
-                if (isBookmarksOpen || isHistoryOpen || isDownloadsOpen || isSettingsOpen ||
+                if (isBookmarksOpen || isDownloadsOpen || isSettingsOpen ||
                     isExtensionsOpen || isAccountSyncOpen || isDeleteOpen || isSafeLockerOpen
                 ) {
                     PetalPredictiveJunction.clearGestureDismissed()
@@ -1781,33 +1807,6 @@ fun PetalRootApp(
                     },
                     onBookmarksChanged = { viewModel.notifyBookmarksChanged() },
                     onDismiss = { viewModel.setBookmarksOpen(false) },
-                    isIncognito = isIncognito
-                )
-            }
-
-            // History Screen
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isHistoryOpen,
-                enter = androidx.compose.animation.fadeIn(animationSpec = PetalSpring.calm()) +
-                        androidx.compose.animation.slideInVertically(animationSpec = PetalSpring.calm()) { it / 10 },
-                exit = overlayExit,
-                modifier = Modifier.fillMaxSize().zIndex(8f)
-            ) {
-                PetalHistoryScreen(
-                    backgroundSnapshot = overlayPageSnapshot,
-                    onOpenUrl = { url ->
-                        viewModel.setHistoryOpen(false)
-                        viewModel.loadUrl(url)
-                    },
-                    onOpenUrlInNewTab = { url ->
-                        viewModel.setHistoryOpen(false)
-                        viewModel.openNewTab(url, selectTab = true)
-                    },
-                    onClearBrowsingData = {
-                        viewModel.setHistoryOpen(false)
-                        viewModel.openDelete()
-                    },
-                    onDismiss = { viewModel.setHistoryOpen(false) },
                     isIncognito = isIncognito
                 )
             }

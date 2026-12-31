@@ -288,7 +288,6 @@ class PetalQuickSearchActivity : AppCompatActivity() {
             PetalOmniboxCommand.TABS -> PetalSearchWidgetProvider.ACTION_OPEN_TABS
             PetalOmniboxCommand.NEW_TAB -> PetalSearchWidgetProvider.ACTION_OPEN_NEW_TAB
             PetalOmniboxCommand.NEW_INCOGNITO_TAB -> PetalSearchWidgetProvider.ACTION_OPEN_INCOGNITO
-            PetalOmniboxCommand.HISTORY -> PetalSearchWidgetProvider.ACTION_OPEN_HISTORY
             PetalOmniboxCommand.BOOKMARKS -> PetalSearchWidgetProvider.ACTION_OPEN_BOOKMARKS
             PetalOmniboxCommand.DOWNLOADS -> PetalSearchWidgetProvider.ACTION_OPEN_DOWNLOADS
             PetalOmniboxCommand.READER_MODE -> null

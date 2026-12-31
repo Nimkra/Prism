@@ -36,6 +36,17 @@ enum class AddressBarPosition(val pref: String) {
     }
 }
 
+enum class AddressBarToolbarMode(val pref: String) {
+    FULL("FULL"),
+    COMPACT("COMPACT");
+
+    companion object {
+        @JvmStatic
+        fun fromPref(raw: String?): AddressBarToolbarMode =
+            entries.firstOrNull { it.pref.equals(raw, ignoreCase = true) } ?: COMPACT
+    }
+}
+
 enum class BarCollapseStyle(val pref: String) {
     PILL("PILL"),
     HIDE("HIDE");
@@ -121,7 +132,6 @@ enum class NavSearchButtonStyle(val pref: String) {
 enum class NavMidSlot(val pref: String) {
     NEW_TAB("NEW_TAB"),
     BOOKMARKS("BOOKMARKS"),
-    HISTORY("HISTORY"),
     DOWNLOADS("DOWNLOADS");
 
     companion object {
@@ -143,9 +153,11 @@ object BarSettings {
     const val KEY_QUICK_ACTIONS = "sp_address_bar_quick_actions"
     const val KEY_ACTION = "sp_address_bar_action"
     const val KEY_SHOW_NAV_LABELS = "sp_show_nav_labels"
+    const val KEY_TOOLBAR_MODE = "sp_address_bar_toolbar_mode"
 
     var height by mutableStateOf(AddressBarHeight.DEFAULT); private set
     var position by mutableStateOf(AddressBarPosition.TOP); private set
+    var toolbarMode by mutableStateOf(AddressBarToolbarMode.COMPACT); private set
     var collapseStyle by mutableStateOf(BarCollapseStyle.PILL); private set
     var style by mutableStateOf(AddressBarStyle.CLASSIC); private set
     var mergeLayout by mutableStateOf(MergeLayout.SINGLE); private set
@@ -184,7 +196,7 @@ object BarSettings {
 
     private fun readAll(p: SharedPreferences) {
         listOf(
-            KEY_HEIGHT, BarPrefs.KEY_ADDRESS_BAR_POSITION, BarPrefs.KEY_BAR_COLLAPSE_STYLE,
+            KEY_HEIGHT, BarPrefs.KEY_ADDRESS_BAR_POSITION, KEY_TOOLBAR_MODE, BarPrefs.KEY_BAR_COLLAPSE_STYLE,
             BarPrefs.KEY_ADDRESS_BAR_STYLE, BarPrefs.KEY_MERGE_LAYOUT, KEY_FLOATING,
             KEY_SHOW_NAV_LABELS, KEY_SWIPE_TABS, KEY_QUICK_ACTIONS,
             BarPrefs.KEY_HIDE_BARS_ON_SCROLL, BarPrefs.KEY_EXTENSION_CHIPS,
@@ -201,6 +213,8 @@ object BarSettings {
             KEY_HEIGHT -> height = AddressBarHeight.fromPref(p.getString(KEY_HEIGHT, null))
             BarPrefs.KEY_ADDRESS_BAR_POSITION ->
                 position = AddressBarPosition.fromPref(p.getString(key, null))
+            KEY_TOOLBAR_MODE ->
+                toolbarMode = AddressBarToolbarMode.fromPref(p.getString(key, null))
             BarPrefs.KEY_BAR_COLLAPSE_STYLE ->
                 collapseStyle = BarCollapseStyle.fromPref(p.getString(key, null))
             BarPrefs.KEY_ADDRESS_BAR_STYLE -> style = AddressBarStyle.fromPref(p.getString(key, null))

@@ -28,17 +28,18 @@ class WebsiteStabilityWiringTest {
         assertTrue(engineStore.contains("historyTrackingDelegate = null"))
         assertFalse(engineStore.contains("feature.session.HistoryDelegate"))
 
-        val places = src("database/PetalPlacesProvider.kt")
-        val recordVisitBody = places
-            .substringAfter("fun recordVisit(context: Context, url: String, title: String) {")
-            .substringBefore("fun recordTitleObservation")
-        assertFalse(recordVisitBody.contains("recordVisit("))
-        assertFalse(recordVisitBody.contains("recordObservation("))
+        val controller = src("browser/PetalTabViewController.kt")
+        assertTrue(controller.contains("GeckoResult.fromValue(false)"))
+        assertFalse(src("database/HistoryBookmarkRepository.kt").contains("fun listHistory("))
+        assertFalse(src("database/HistoryBookmarkRepository.kt").contains("fun addHistory("))
     }
 
     @Test
-    fun sessionHistoryClearHitsPlaces() {
-        assertTrue(src("unit/PetalSessionHistoryManager.kt").contains("PetalPlacesProvider.deleteVisitsSince"))
+    fun tabNavigationHistoryRemainsAvailable() {
+        val tabHistory = src("browser/PetalTabHistoryState.kt")
+        assertTrue(tabHistory.contains("data class Entry"))
+        assertTrue(tabHistory.contains("data class TabHistory"))
+        assertTrue(tabHistory.contains("fun update("))
     }
 
     @Test

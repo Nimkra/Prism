@@ -1,10 +1,13 @@
 ### Unreleased — Privacy, Tab Switching & Address Bar
 
-- **Privacy and retention**: Disabled persistent browsing-history recording and tab-session restoration, purged existing browsing history at startup, and made recently closed tabs memory-only. Clean-exit cleanup is enabled by default and clears cookies and authenticated sessions, which may sign users out; folder sync pauses while that cleanup is enabled.
+- **Privacy and retention**: Removed global browsing-history recording, listings, omnibox suggestions, and backup/sync support; existing local history and search records are purged once. Per-tab Back/Forward navigation remains available while tabs are open. Cookie-only cleanup on app exit is enabled by default and does not clear cache, tabs, or site storage; migration preserves the prior default when an older preference is missing, and folder sync pauses while cleanup is enabled.
+- **Backup and migration reliability**: Removed inactive tab-session backup/restore choices and APIs. Legacy bookmarks are migrated in a batch, skipped when already present, and retried if migration fails instead of being marked complete prematurely.
 - **Privacy and security hardening**: Updated backup handling, logging, proxy-failure behavior, and CI checks; refreshed the privacy policy and security audit documentation.
-- **Tab switching**: Replaced the glitch-prone multi-stage tab-selection zoom with a subtle grid fade and slight downward drift after the selected page is ready. New tabs are appended before being selected so the previous tab remains available.
+- **Password manager removal**: Removed the browser password manager and login Autofill, removed password backup/sync surfaces, and added a one-time migration to delete local saved-password data. User-created backup files outside app storage are not modified.
+- **Tab switching**: Replaced the glitch-prone multi-stage tab-selection zoom with a subtle grid fade and slight downward drift. The grid now waits for a fresh render after a tab/session switch, preventing stale home content from flashing over the selected website. New tabs are appended before being selected so the previous tab remains available.
 - **Overflow menu**: Reduced the menu’s entrance scale and movement to avoid the abrupt, glitchy transition.
 - **Address bar**: Removed the Frequently Visited shortcut row. DuckDuckGo search result URLs now display the search terms instead of the search-engine host.
+- **Compact browser toolbar**: Added a persistent, solid Material 3 Expressive toolbar with Home, address, new-tab, tabs, and menu controls. Choose Full or Compact in Address Bar settings; compact mode reuses the existing Top/Bottom position setting and stays visible while scrolling.
 
 ### v4.9
 

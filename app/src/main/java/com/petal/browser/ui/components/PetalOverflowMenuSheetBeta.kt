@@ -175,7 +175,6 @@ fun PetalOverflowMenuSheetBeta(
     onToggleAdBlock: (Boolean) -> Unit = {},
     onNewTab: () -> Unit,
     onNewIncognitoTab: () -> Unit,
-    onOpenHistory: () -> Unit,
     onDeleteBrowsingData: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenBookmarks: () -> Unit,
@@ -338,14 +337,6 @@ fun PetalOverflowMenuSheetBeta(
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        BetaTile(
-                            modifier = Modifier.weight(1f),
-                            icon = Icons.Rounded.History,
-                            label = stringResource(R.string.ui_history),
-                            role = BetaRole.Neutral,
-                            shape = petalContainmentShape(20.dp),
-                            onClick = onOpenHistory
-                        )
                         BetaTile(
                             modifier = Modifier.weight(1f),
                             icon = Icons.Rounded.Bookmark,

@@ -105,11 +105,9 @@ fun PetalAccountScreen(
 
     // sync preferences
     var bookmarksOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_BOOKMARKS)) }
-    var historyOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_HISTORY)) }
     var shortcutsOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_SHORTCUTS)) }
     var rulesOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_RULES)) }
     var tabsOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_TABS)) }
-    var passwordsOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_PASSWORDS)) }
     var deviceName by remember { mutableStateOf(PetalFolderSync.deviceName(context)) }
     var autoOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_AUTO)) }
     var syncExpanded by remember { mutableStateOf(false) }
@@ -117,7 +115,6 @@ fun PetalAccountScreen(
     // security prefs (live)
     var appLockOn by remember { mutableStateOf(sp.getBoolean("sp_app_lock_enabled", false)) }
     var appLockType by remember { mutableStateOf(sp.getString("sp_app_lock_type", "FINGERPRINT") ?: "FINGERPRINT") }
-    var clearOnExit by remember { mutableStateOf(sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)) }
     var httpsOnly by remember { mutableStateOf(sp.getBoolean("sp_https_only", false)) }
     DisposableEffect(sp) {
         val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -126,13 +123,10 @@ fun PetalAccountScreen(
                 "sp_app_lock_type" -> appLockType = sp.getString("sp_app_lock_type", "FINGERPRINT") ?: "FINGERPRINT"
                 "sp_https_only", "profileStandard_httpsOnly" ->
                     httpsOnly = sp.getBoolean("sp_https_only", sp.getBoolean("profileStandard_httpsOnly", false))
-                "sp_clear_quit", "sp_clear_on_exit" ->
-                    clearOnExit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
             }
             if (key == null) {
                 appLockType = sp.getString("sp_app_lock_type", "FINGERPRINT") ?: "FINGERPRINT"
                 httpsOnly = sp.getBoolean("sp_https_only", sp.getBoolean("profileStandard_httpsOnly", false))
-                clearOnExit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
             }
         }
         sp.registerOnSharedPreferenceChangeListener(l)
@@ -384,10 +378,10 @@ fun PetalAccountScreen(
                                         onClick = { pickedFolder = null; showSetup = true }
                                     )
                                 } else {
-                                    val onCount = listOf(bookmarksOn, historyOn, passwordsOn, tabsOn, shortcutsOn, rulesOn).count { it }
+                                    val onCount = listOf(bookmarksOn, tabsOn, shortcutsOn, rulesOn).count { it }
                                     PetalGroupNavigationRow(
                                         title = "Sync settings",
-                                        subtitle = "${folderName ?: "Folder selected"} · $onCount of 6 on · ${otherDevices.size} other device${if (otherDevices.size == 1) "" else "s"}",
+                                        subtitle = "${folderName ?: "Folder selected"} · $onCount of 4 on · ${otherDevices.size} other device${if (otherDevices.size == 1) "" else "s"}",
                                         position = petalGroupPositionFor(0, 1),
                                         leadingIcon = { Icon(Icons.Rounded.Sync, null) },
                                         trailingIcon = { Icon(if (syncExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null) },
@@ -408,33 +402,17 @@ fun PetalAccountScreen(
                                                     leadingIcon = { Icon(Icons.Rounded.Bookmark, null) }
                                                 )
                                                 PetalGroupControlRow(
-                                                    title = "History", subtitle = "Pages you have visited",
-                                                    checked = historyOn,
-                                                    onCheckedChange = { historyOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_HISTORY, it) },
-                                                    position = petalGroupPositionFor(1, 7),
-                                                    variant = PetalBadgeVariant.SECONDARY,
-                                                    leadingIcon = { Icon(Icons.Rounded.History, null) }
-                                                )
-                                                PetalGroupControlRow(
-                                                    title = "Passwords", subtitle = "Saved logins, encrypted with your passphrase",
-                                                    checked = passwordsOn,
-                                                    onCheckedChange = { passwordsOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_PASSWORDS, it) },
-                                                    position = petalGroupPositionFor(2, 7),
-                                                    variant = PetalBadgeVariant.TERTIARY,
-                                                    leadingIcon = { Icon(Icons.Rounded.Key, null) }
-                                                )
-                                                PetalGroupControlRow(
                                                     title = "Open tabs", subtitle = "See and send tabs between your devices",
                                                     checked = tabsOn,
                                                     onCheckedChange = { tabsOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_TABS, it) },
-                                                    position = petalGroupPositionFor(3, 7),
+                                                    position = petalGroupPositionFor(1, 5),
                                                     leadingIcon = { Icon(Icons.Rounded.Devices, null) }
                                                 )
                                                 PetalGroupControlRow(
                                                     title = "Home shortcuts", subtitle = "Your start page sites",
                                                     checked = shortcutsOn,
                                                     onCheckedChange = { shortcutsOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_SHORTCUTS, it) },
-                                                    position = petalGroupPositionFor(4, 7),
+                                                    position = petalGroupPositionFor(2, 5),
                                                     variant = PetalBadgeVariant.SECONDARY,
                                                     leadingIcon = { Icon(Icons.Rounded.Description, null) }
                                                 )
@@ -442,7 +420,7 @@ fun PetalAccountScreen(
                                                     title = "Site rules", subtitle = "Saved, trusted and protected sites",
                                                     checked = rulesOn,
                                                     onCheckedChange = { rulesOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_RULES, it) },
-                                                    position = petalGroupPositionFor(5, 7),
+                                                    position = petalGroupPositionFor(3, 5),
                                                     variant = PetalBadgeVariant.TERTIARY,
                                                     leadingIcon = { Icon(Icons.Rounded.Https, null) }
                                                 )
@@ -454,7 +432,7 @@ fun PetalAccountScreen(
                                                         PetalFolderSync.setOn(context, PetalFolderSync.KEY_AUTO, it)
                                                         PetalFolderSync.onAutoChanged(context)
                                                     },
-                                                    position = petalGroupPositionFor(6, 7),
+                                                    position = petalGroupPositionFor(4, 5),
                                                     leadingIcon = { Icon(Icons.Rounded.Refresh, null) }
                                                 )
                                             }
@@ -567,17 +545,6 @@ fun PetalAccountScreen(
                                         onClick = { if (!PetalAccountRepository.openAppLock(context)) say("Couldn't open App Lock") }
                                     )
                                     PetalGroupControlRow(
-                                        title = "Clear data on exit", subtitle = "Purge cache and history when Prism closes",
-                                        checked = clearOnExit,
-                                        onCheckedChange = {
-                                            clearOnExit = it
-                                            sp.edit().putBoolean("sp_clear_quit", it).putBoolean("sp_clear_on_exit", it).apply()
-                                        },
-                                        position = petalGroupPositionFor(1, 3),
-                                        variant = PetalBadgeVariant.SECONDARY,
-                                        leadingIcon = { Icon(Icons.Rounded.CleaningServices, null) }
-                                    )
-                                    PetalGroupControlRow(
                                         title = "HTTPS-only mode", subtitle = "Upgrade insecure connections",
                                         checked = httpsOnly,
                                         onCheckedChange = {
@@ -590,7 +557,7 @@ fun PetalAccountScreen(
                                                 com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
                                             } catch (_: Throwable) {}
                                         },
-                                        position = petalGroupPositionFor(2, 3),
+                                        position = petalGroupPositionFor(1, 2),
                                         variant = PetalBadgeVariant.TERTIARY,
                                         leadingIcon = { Icon(Icons.Rounded.Https, null) }
                                     )
@@ -841,7 +808,7 @@ fun PetalAccountScreen(
         PetalMaterialAlertDialog(
             onDismissRequest = { showResetSync = false },
             title = { Text("Delete synced data?", fontWeight = FontWeight.Bold) },
-            text = { Text("This deletes the sync file in your folder. Bookmarks, history and passwords on your devices stay. Pick a new passphrase afterwards and sync again; your other devices must use the same new one.") },
+            text = { Text("This deletes the sync file in your folder. Bookmarks, tabs, shortcuts and site rules on your devices stay. Pick a new passphrase afterwards and sync again; your other devices must use the same new one.") },
             confirmButton = {
                 Button(onClick = { showResetSync = false; PetalFolderSync.resetRemote(context) }, shape = petalConnectedShape(1, 2)) { Text("Delete") }
             },
@@ -855,7 +822,7 @@ fun PetalAccountScreen(
         PetalMaterialAlertDialog(
             onDismissRequest = { showDisconnect = false },
             title = { Text("Turn off sync?", fontWeight = FontWeight.Bold) },
-            text = { Text("Prism forgets the folder and passphrase on this device. Your bookmarks and history here stay, and the file in your folder is left as it is.") },
+            text = { Text("Prism forgets the folder and passphrase on this device. Your local bookmarks and other app data stay, and the file in your folder is left as it is.") },
             confirmButton = {
                 Button(onClick = { showDisconnect = false; PetalFolderSync.disconnect(context); syncExpanded = false }, shape = petalConnectedShape(1, 2)) { Text("Turn off") }
             },
@@ -882,10 +849,10 @@ fun PetalAccountScreen(
     if (showClearData) {
         com.petal.browser.ui.components.PetalClearBrowsingDataDialog(
             onDismiss = { showClearData = false },
-            onPerformClear = { cache, cookies, storage, autofill, permissions ->
+            onPerformClear = { cache, cookies, storage, permissions ->
                 showClearData = false
                 com.petal.browser.unit.BrowsingDataManager.clearBrowsingDataAsync(
-                    context, cache, cookies, storage, autofill, permissions
+                    context, cache, cookies, storage, permissions
                 ) {
                     cacheRefresh++
                     say("Selected browsing data cleared")

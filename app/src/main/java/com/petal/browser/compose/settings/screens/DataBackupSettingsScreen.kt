@@ -39,9 +39,6 @@ import com.petal.browser.ui.containment.PetalHeroCard
 import com.petal.browser.ui.containment.PetalSettingsSection
 import com.petal.browser.unit.PetalBackupManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import com.petal.browser.passwords.PetalCredentialVault
-import com.petal.browser.view.PetalToast
 import com.petal.browser.R
 
 @Composable
@@ -56,16 +53,12 @@ fun DataBackupSettingsScreen(
     var showRestoreDialog by remember { mutableStateOf(false) }
 
     var backupBookmarks by remember { mutableStateOf(true) }
-    var backupHistory by remember { mutableStateOf(true) }
     var backupStartSites by remember { mutableStateOf(true) }
-    var backupTabSessions by remember { mutableStateOf(true) }
     var backupSavedSites by remember { mutableStateOf(true) }
     var backupSettings by remember { mutableStateOf(true) }
 
     var restoreBookmarks by remember { mutableStateOf(true) }
-    var restoreHistory by remember { mutableStateOf(true) }
     var restoreStartSites by remember { mutableStateOf(true) }
-    var restoreTabSessions by remember { mutableStateOf(true) }
     var restoreSavedSites by remember { mutableStateOf(true) }
     var restoreSettings by remember { mutableStateOf(true) }
 
@@ -77,48 +70,10 @@ fun DataBackupSettingsScreen(
                 context,
                 uri,
                 backupBookmarks,
-                backupHistory,
                 backupStartSites,
-                backupTabSessions,
                 backupSavedSites,
                 backupSettings
             )
-        }
-    }
-
-    // Passwords: always password-encrypted (AES-GCM via PetalCredentialVault), never plain text
-    var showPasswordsDialog by remember { mutableStateOf(false) }
-    var vaultPassword by remember { mutableStateOf("") }
-    var pendingVaultExport by remember { mutableStateOf<String?>(null) }
-
-    val vaultExportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/json")
-    ) { uri: Uri? ->
-        val content = pendingVaultExport
-        pendingVaultExport = null
-        if (uri != null && content != null) {
-            try {
-                context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
-                PetalToast.show(context, "Passwords exported (encrypted)")
-            } catch (e: Exception) {
-                PetalToast.show(context, "Export failed: ${e.message}")
-            }
-        }
-    }
-    val vaultImportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            try {
-                val text = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                    ?: throw IllegalStateException("Could not open the file")
-                PetalCredentialVault.init(context)
-                val n = PetalCredentialVault.importWithPasswordOrThrow(text, vaultPassword)
-                PetalToast.show(context, "Imported $n passwords")
-                vaultPassword = ""
-            } catch (e: Exception) {
-                PetalToast.show(context, e.message ?: "Import failed (wrong password?)")
-            }
         }
     }
 
@@ -131,9 +86,7 @@ fun DataBackupSettingsScreen(
                 context,
                 uri,
                 restoreBookmarks,
-                restoreHistory,
                 restoreStartSites,
-                restoreTabSessions,
                 restoreSavedSites,
                 restoreSettings
             )
@@ -142,7 +95,7 @@ fun DataBackupSettingsScreen(
 
 
     if (showBackupDialog) {
-        val allSelected = backupBookmarks && backupHistory && backupStartSites && backupTabSessions && backupSavedSites && backupSettings
+        val allSelected = backupBookmarks && backupStartSites && backupSavedSites && backupSettings
         com.petal.browser.ui.containment.PetalMaterialAlertDialog(
             onDismissRequest = { showBackupDialog = false },
             shape = RoundedCornerShape(32.dp),
@@ -191,9 +144,7 @@ fun DataBackupSettingsScreen(
                             onClick = {
                                 val target = !allSelected
                                 backupBookmarks = target
-                                backupHistory = target
                                 backupStartSites = target
-                                backupTabSessions = target
                                 backupSavedSites = target
                                 backupSettings = target
                             },
@@ -227,30 +178,10 @@ fun DataBackupSettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             BackupOptionRow(
-                                icon = Icons.Rounded.History,
-                                label = stringResource(R.string.ui_browsing_history),
-                                checked = backupHistory,
-                                onCheckedChange = { backupHistory = it }
-                            )
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                                modifier = Modifier.padding(horizontal = 16.dp)
-                            )
-                            BackupOptionRow(
                                 icon = Icons.Rounded.Home,
                                 label = stringResource(R.string.ui_home_screen_top_sites_shortcuts),
                                 checked = backupStartSites,
                                 onCheckedChange = { backupStartSites = it }
-                            )
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                                modifier = Modifier.padding(horizontal = 16.dp)
-                            )
-                            BackupOptionRow(
-                                icon = Icons.Rounded.Tab,
-                                label = stringResource(R.string.ui_open_tabs_tab_groups),
-                                checked = backupTabSessions,
-                                onCheckedChange = { backupTabSessions = it }
                             )
                             HorizontalDivider(
                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
@@ -277,36 +208,17 @@ fun DataBackupSettingsScreen(
 
                     Spacer(Modifier.height(4.dp))
 
-                    // Secondary action buttons (Export Passwords & Custom Folder - connected segmented pair)
+                    // Export through Android's document picker.
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.Center
                     ) {
-                        FilledTonalButton(
-                            onClick = {
-                                showBackupDialog = false
-                                showPasswordsDialog = true
-                            },
-                            shape = RoundedCornerShape(topStart = 50.dp, bottomStart = 50.dp, topEnd = 6.dp, bottomEnd = 6.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            ),
-                            modifier = Modifier.weight(1f).height(44.dp)
-                        ) {
-                            Icon(Icons.Rounded.Key, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                stringResource(R.string.ui_export_passwords),
-                                style = PetalText.rowTitle
-                            )
-                        }
                         FilledTonalButton(
                             onClick = {
                                 showBackupDialog = false
                                 createBackupLauncher.launch("petal_browser_backup.json")
                             },
-                            shape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 50.dp, bottomEnd = 50.dp),
+                            shape = RoundedCornerShape(50.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                                 contentColor = MaterialTheme.colorScheme.onSurface
@@ -330,9 +242,7 @@ fun DataBackupSettingsScreen(
                         PetalBackupManager.backupToDownloadManager(
                             context,
                             backupBookmarks,
-                            backupHistory,
                             backupStartSites,
-                            backupTabSessions,
                             backupSavedSites,
                             backupSettings
                         )
@@ -364,7 +274,7 @@ fun DataBackupSettingsScreen(
     }
 
     if (showRestoreDialog) {
-        val allRestoreSelected = restoreBookmarks && restoreHistory && restoreStartSites && restoreTabSessions && restoreSavedSites && restoreSettings
+        val allRestoreSelected = restoreBookmarks && restoreStartSites && restoreSavedSites && restoreSettings
         com.petal.browser.ui.containment.PetalMaterialAlertDialog(
             onDismissRequest = { showRestoreDialog = false },
             shape = RoundedCornerShape(32.dp),
@@ -413,9 +323,7 @@ fun DataBackupSettingsScreen(
                             onClick = {
                                 val target = !allRestoreSelected
                                 restoreBookmarks = target
-                                restoreHistory = target
                                 restoreStartSites = target
-                                restoreTabSessions = target
                                 restoreSavedSites = target
                                 restoreSettings = target
                             },
@@ -449,30 +357,10 @@ fun DataBackupSettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             BackupOptionRow(
-                                icon = Icons.Rounded.History,
-                                label = stringResource(R.string.ui_browsing_history),
-                                checked = restoreHistory,
-                                onCheckedChange = { restoreHistory = it }
-                            )
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                                modifier = Modifier.padding(horizontal = 16.dp)
-                            )
-                            BackupOptionRow(
                                 icon = Icons.Rounded.Home,
                                 label = stringResource(R.string.ui_home_screen_top_sites_shortcuts),
                                 checked = restoreStartSites,
                                 onCheckedChange = { restoreStartSites = it }
-                            )
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                                modifier = Modifier.padding(horizontal = 16.dp)
-                            )
-                            BackupOptionRow(
-                                icon = Icons.Rounded.Tab,
-                                label = stringResource(R.string.ui_open_tabs_tab_groups),
-                                checked = restoreTabSessions,
-                                onCheckedChange = { restoreTabSessions = it }
                             )
                             HorizontalDivider(
                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
@@ -531,67 +419,6 @@ fun DataBackupSettingsScreen(
     }
 
 
-    if (showPasswordsDialog) {
-        com.petal.browser.ui.containment.PetalMaterialAlertDialog(
-            onDismissRequest = { showPasswordsDialog = false },
-            title = { Text("Passwords backup", fontWeight = FontWeight.Bold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        "Choose a password to protect the file. You will need the same password to import it. Prism cannot recover it.",
-                        style = PetalText.dialogBody,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    com.petal.browser.ui.kit.TextField(
-                        value = vaultPassword,
-                        onValueChange = { vaultPassword = it },
-                        label = { Text("Backup password") },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        try {
-                            PetalCredentialVault.init(context)
-                            pendingVaultExport = PetalCredentialVault.exportWithPassword(vaultPassword)
-                            showPasswordsDialog = false
-                            vaultExportLauncher.launch("petal_passwords_backup.json")
-                        } catch (e: IllegalArgumentException) {
-                            PetalToast.show(context, e.message ?: "Invalid password")
-                        }
-                    },
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.heightIn(min = 44.dp)
-                ) { Text("Export") }
-            },
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(
-                        onClick = {
-                            if (vaultPassword.isBlank()) {
-                                PetalToast.show(context, "Enter the backup password first")
-                            } else {
-                                showPasswordsDialog = false
-                                vaultImportLauncher.launch(arrayOf("application/json", "*/*"))
-                            }
-                        },
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.height(44.dp)
-                    ) { Text("Import file…") }
-                    TextButton(
-                        onClick = { showPasswordsDialog = false; vaultPassword = "" },
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.height(44.dp)
-                    ) { Text(stringResource(R.string.ui_cancel)) }
-                }
-            }
-        )
-    }
-
     Box(modifier = modifier.fillMaxSize()) {
         com.petal.browser.ui.components.PetalGlassHeaderLayout(
             modifier = Modifier.fillMaxSize(),
@@ -601,7 +428,7 @@ fun DataBackupSettingsScreen(
                     modifier = headerModifier,
                     backdrop = headerBackdrop,
                     title = "Data & Backup",
-                    subtitle = "Backup and restore history, bookmarks & settings",
+                    subtitle = "Back up and restore bookmarks, tabs & settings",
                     onBack = onNavigateBack
                 )
             }
@@ -642,7 +469,7 @@ fun DataBackupSettingsScreen(
                                 com.petal.browser.ui.containment.PetalGroupRow(
                                     icon = Icons.Rounded.CloudUpload,
                                     title = stringResource(R.string.ui_backup_json),
-                                    subtitle = "Bookmarks, reading list, history, shortcuts, tabs, site rules, settings, wallpapers & fonts",
+                                    subtitle = "Bookmarks, reading list, shortcuts, tabs, site rules, settings, wallpapers & fonts",
                                     position = position,
                                     onClick = { showBackupDialog = true },
                                     trailing = {
@@ -678,15 +505,6 @@ fun DataBackupSettingsScreen(
                                     }
                                 )
                             }
-                            2 -> {
-                                com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Rounded.Key,
-                                    title = "Passwords (encrypted)",
-                                    subtitle = "Export or import saved passwords, protected by a password you choose",
-                                    position = position,
-                                    onClick = { showPasswordsDialog = true }
-                                )
-                            }
                         }
                     }
                 }
@@ -706,9 +524,7 @@ fun DataBackupSettingsScreen(
                         context,
                         uri,
                         restoreBookmarks,
-                        restoreHistory,
                         restoreStartSites,
-                        restoreTabSessions,
                         restoreSavedSites,
                         restoreSettings
                     )

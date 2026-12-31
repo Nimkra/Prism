@@ -94,11 +94,13 @@ The development fork includes a strict/default-hardened privacy configuration:
 - DRM and login autofill disabled in recommended/reset defaults.
 - Shortcut/favicon fetching disabled in recommended/reset defaults.
 - Normal navigation history and tab sessions are not persisted; recently closed tabs remain available only until the app process ends.
-- Clear-on-exit is enabled by default, with cookie/auth-session clearing included by default; this can sign users out, and force-stops or crashes can interrupt cleanup.
+- The global browsing-history screen, suggestions, recording and backup category are removed. Existing local history/search records are purged once; active tabs keep their normal Back/Forward navigation.
+- The browser password manager and login Autofill are removed. The upgrade migration deletes locally saved vault/Gecko login data; copies in user-created backup files are not changed.
+- Cookie clearing on app exit is enabled by default and affects cookies only, not cache, tabs or site storage. It can sign users out; force-stops or crashes can interrupt cleanup.
 - Folder sync pauses while clear-on-exit is enabled.
 - Private DNS remains off by default.
 - Tor/Orbot route remains off by default.
-- Android cloud backup and configured device-transfer rules exclude app data. New manual exports omit history and tab sessions but remain unencrypted; previously exported files are not erased. OEM transfer behavior may vary.
+- Android cloud backup and configured device-transfer rules exclude app data. New manual exports omit global browsing history, but can include tab sessions when selected; exports remain unencrypted, and previously exported files are not erased. OEM transfer behavior may vary.
 
 These are preferences and application code, not a guarantee of anonymity or of every preference being supported/applied by the installed GeckoView build.
 
@@ -158,7 +160,8 @@ Camera/lens, voice search, geolocation and all-files workflows may be unavailabl
 - Removing permissions can break features not guarded for permission denial.
 - Privacy settings may depend on GeckoView preference support and profile/user.js application.
 - Tab, splash and icon behavior should be verified from a clean install on the target phone.
-- No complete bug sweep or independent privacy/security audit was completed.
+- The browser password vault and login Autofill have been removed, and an upgrade migration deletes local saved-password data. Device verification of the migration and Android Autofill settings cleanup is still pending; previously exported files are unaffected.
+- A diff-level static bug review found no other significant issues in the reviewed changes. This was not an exhaustive whole-repository or runtime audit.
 - Removing the media scanner also removes its extension-driven reader/PWA prompts; normal website media playback remains in GeckoView.
 - Startup database compaction and temporary-file sweeps no longer run on every launch; this is intended to reduce launch-time storage contention, but needs on-device timing and memory verification.
 

@@ -238,15 +238,15 @@ class MainActivity : FragmentActivity(), BrowserController {
         // overwrite the stored session). restoreSession() is a cheap no-op when the process is
         // alive and the store already holds tabs (rotation, theme change, etc.).
         run {
-            val clearQuit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
-            if (clearQuit && !com.petal.browser.unit.PetalBrowserUtils.isLiveSessionActive() &&
+            val clearCookies = sp.getBoolean("sp_clear_cookies_on_exit", true)
+            if (clearCookies && !com.petal.browser.unit.PetalBrowserUtils.isLiveSessionActive() &&
                 sp.getBoolean(com.petal.browser.unit.PetalBrowserUtils.PREF_CLEAR_EXIT_DIRTY, false)
             ) {
-                // Process was swiped from Recents/killed before clean exit cleanup ran; purge before restore.
+                // Process was killed before exit cookie cleanup ran; retry before browser startup.
                 com.petal.browser.unit.PetalBrowserUtils.performClearOnExitInternal(applicationContext)
             }
             sp.edit()
-                .putBoolean(com.petal.browser.unit.PetalBrowserUtils.PREF_CLEAR_EXIT_DIRTY, clearQuit)
+                .putBoolean(com.petal.browser.unit.PetalBrowserUtils.PREF_CLEAR_EXIT_DIRTY, clearCookies)
                 .apply()
 
             val restored = com.petal.browser.browser.PetalSessionRestoreManager.restoreSession(this)
@@ -329,14 +329,13 @@ class MainActivity : FragmentActivity(), BrowserController {
         window.decorView.removeCallbacks(suspendSweep)
         com.petal.browser.account.sync.PetalFolderSync.onAppBackground(this)
         val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
-        val clearQuit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
-        if (isFinishing && clearQuit) {
+        val clearCookies = sp.getBoolean("sp_clear_cookies_on_exit", true)
+        if (isFinishing && clearCookies) {
             com.petal.browser.unit.PetalBrowserUtils.clearOnExit(this, waitForCompletion = true)
-        } else {
-            // Snapshot session BEFORE triggering async tab suspension so live engine states aren't mid-teardown.
-            com.petal.browser.browser.PetalSessionRestoreManager.saveSession(this, isStopping = true)
-            try { com.petal.browser.engine.gecko.PetalTabSuspender.sweepIdleTabs(applicationContext) } catch (_: Throwable) {}
         }
+        // Snapshot the session independently of cookie cleanup before asynchronously suspending tabs.
+        com.petal.browser.browser.PetalSessionRestoreManager.saveSession(this, isStopping = true)
+        try { com.petal.browser.engine.gecko.PetalTabSuspender.sweepIdleTabs(applicationContext) } catch (_: Throwable) {}
         try {
             // Drop sidecar metadata of tabs that are gone (keeping recently-closed ids for undo).
             val st = com.petal.browser.engine.gecko.PetalEngineStore.getStore(this).state
@@ -524,7 +523,6 @@ class MainActivity : FragmentActivity(), BrowserController {
     fun showBookmarksPage() { viewModel.openBookmarks() }
     fun showBookmarks() { viewModel.openBookmarks() }
     fun showBookmarksSheet() { viewModel.openBookmarks() }
-    fun showHistoryScreen() { viewModel.openHistory() }
     fun showOmniboxPage(initialQuery: String? = null) {
         viewModel.openOmnibox(initialQuery)
     }
@@ -660,7 +658,6 @@ class MainActivity : FragmentActivity(), BrowserController {
     fun setSelectedTab() {
         when (overViewTab) {
             getString(R.string.album_title_bookmarks) -> viewModel.openBookmarks()
-            getString(R.string.album_title_history) -> viewModel.openHistory()
             else -> viewModel.setTabSwitcherOpen(true)
         }
     }
@@ -1271,9 +1268,6 @@ class MainActivity : FragmentActivity(), BrowserController {
             com.petal.browser.widget.PetalSearchWidgetProvider.ACTION_OPEN_TABS -> {
                 viewModel.dismissAllOverlays()
                 viewModel.setTabSwitcherOpen(true)
-            }
-            com.petal.browser.widget.PetalSearchWidgetProvider.ACTION_OPEN_HISTORY -> {
-                viewModel.openHistory()
             }
             com.petal.browser.compose.incognito.PetalIncognitoSessionManager.ACTION_CLOSE_INCOGNITO -> {
                 viewModel.closeAllTabs(isIncognitoOnly = true)

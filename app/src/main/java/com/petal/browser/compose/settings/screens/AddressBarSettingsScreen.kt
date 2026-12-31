@@ -60,6 +60,7 @@ fun AddressBarSettingsScreen(
     val quickActions by viewModel.quickActions.collectAsStateWithLifecycle()
 
     val style by viewModel.style.collectAsStateWithLifecycle()
+    val toolbarMode by viewModel.toolbarMode.collectAsStateWithLifecycle()
     val mergeLeadingRaw by viewModel.mergeLeading.collectAsStateWithLifecycle()
     val mergeTrailingRaw by viewModel.mergeTrailing.collectAsStateWithLifecycle()
     val mergeLayout by viewModel.mergeLayout.collectAsStateWithLifecycle()
@@ -304,7 +305,6 @@ fun AddressBarSettingsScreen(
                                 onBookmarksClick = {},
                                 onFindInPageClick = {},
                                 onDownloadsClick = {},
-                                onHistoryClick = {},
                                 onSwipeNextTab = {},
                                 onSwipePrevTab = {},
                                 isReaderEligible = !previewIsHome,
@@ -507,6 +507,30 @@ fun AddressBarSettingsScreen(
                         selected = position.pref,
                         onSelect = { selectedPos ->
                             viewModel.setPosition(AddressBarPosition.fromPref(selectedPos))
+                        }
+                    )
+                }
+
+                PetalSettingsSection(
+                    title = "Toolbar Layout",
+                    icon = Icons.Rounded.Tune,
+                    cardId = "toolbar_layout",
+                    targetHighlightId = targetHighlightItemId
+                ) {
+                    Text(
+                        text = "Compact keeps Home, the address field, new tab, tabs, and menu in one solid toolbar. Its position follows the Top/Bottom setting above.",
+                        style = PetalText.caption,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    PetalChoiceButtonGroup(
+                        options = listOf(
+                            PetalButtonGroupItem(AddressBarToolbarMode.FULL.pref, "Full Toolbar"),
+                            PetalButtonGroupItem(AddressBarToolbarMode.COMPACT.pref, "Compact Toolbar")
+                        ),
+                        selected = toolbarMode.pref,
+                        onSelect = { selectedMode ->
+                            viewModel.setToolbarMode(AddressBarToolbarMode.fromPref(selectedMode))
                         }
                     )
                 }
@@ -821,7 +845,6 @@ fun AddressBarSettingsScreen(
                         listOf(
                             NavMidSlot.NEW_TAB to "New Tab",
                             NavMidSlot.BOOKMARKS to "Bookmarks",
-                            NavMidSlot.HISTORY to "History",
                             NavMidSlot.DOWNLOADS to "Downloads"
                         ).forEach { (slot, label) ->
                             FilterChip(
@@ -1107,14 +1130,13 @@ private fun getActionDescription(action: BarAction): String = when (action) {
     BarAction.HOME -> "Navigate directly to your home start page"
     BarAction.SEARCH -> "Focus search input and engine picker"
     BarAction.BACK -> "Navigate back to previous web page"
-    BarAction.FORWARD -> "Navigate forward in browsing history"
+    BarAction.FORWARD -> "Navigate forward within this tab"
     BarAction.RELOAD -> "Refresh and reload active web page"
     BarAction.SHARE -> "Share current web link with other apps"
     BarAction.BOOKMARK -> "Save current web page to bookmarks"
     BarAction.READER -> "Distraction-free clean reader mode"
     BarAction.DOWNLOADS -> "Open downloaded files manager"
     BarAction.FIND_IN_PAGE -> "Find text and keywords on current page"
-    BarAction.HISTORY -> "Open browsing history"
     BarAction.MENU -> "Open browser main overflow menu"
 }
 

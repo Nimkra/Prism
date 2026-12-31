@@ -38,7 +38,7 @@ data class ReceivedTab(val id: String, val from: String, val title: String, val 
  * in it ([FILE_NAME]). Every device pointed at that folder with the same passphrase merges what the
  * others have written and writes the combined result back. No Prism or third-party account is involved.
  *
- * Covers bookmarks, history, passwords, home shortcuts, site rules, open tabs, a
+ * Covers bookmarks, home shortcuts, site rules, open tabs, a
  * device list and "send tab to device". Deletions travel too: each device notices what disappeared since
  * its last sync and records it, and the most recent change to an item wins (see [SyncCategoryState]).
  * Those timestamps come from each device's clock, so badly wrong clocks can make a stale change win.
@@ -71,8 +71,6 @@ object PetalFolderSync {
     private const val MIME = PetalSyncImport.MIME
 
     const val KEY_BOOKMARKS = "sync_bookmarks"
-    const val KEY_HISTORY = "sync_history"
-    const val KEY_PASSWORDS = "sync_passwords"
     const val KEY_TABS = "sync_tabs"
     const val KEY_SHORTCUTS = "sync_shortcuts"
     const val KEY_RULES = "sync_site_rules"
@@ -111,8 +109,7 @@ object PetalFolderSync {
 
     // settings
 
-    // Passwords are the only category that stays off until the user turns it on.
-    fun isOn(c: Context, key: String): Boolean = prefs(c).getBoolean(key, key != KEY_PASSWORDS)
+    fun isOn(c: Context, key: String): Boolean = prefs(c).getBoolean(key, true)
     fun setOn(c: Context, key: String, value: Boolean) = prefs(c).edit().putBoolean(key, value).apply()
 
     fun deviceId(c: Context): String {
@@ -160,9 +157,6 @@ object PetalFolderSync {
     // Called when the app goes to the background, so changes reach the other devices soon after.
     fun onAppBackground(context: Context) {
         val app = context.applicationContext
-        // "Clear on exit" empties history at about the same moment; syncing now could send that as deletions.
-        val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(app)
-        if (sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)) return
         syncIfDue(app, FOREGROUND_MIN_GAP_MS)
     }
 
@@ -290,11 +284,9 @@ object PetalFolderSync {
         val tree = treeUri(context) ?: throw SyncException("Choose a sync folder first.")
         val pass = PetalSyncVault.load(context) ?: throw SyncException("Set a sync passphrase first.")
         val wantBookmarks = isOn(context, KEY_BOOKMARKS)
-        val wantHistory = isOn(context, KEY_HISTORY)
         val wantShortcuts = isOn(context, KEY_SHORTCUTS)
         val wantRules = isOn(context, KEY_RULES)
         val wantTabs = isOn(context, KEY_TABS)
-        val wantPasswords = isOn(context, KEY_PASSWORDS)
         val now = System.currentTimeMillis()
         val myId = deviceId(context)
 
@@ -322,23 +314,19 @@ object PetalFolderSync {
         // what this device holds now, and what it changed since the last sync
         val base = PetalSyncFiles.loadBase(context) // null on this device's first sync
         val state = PetalSyncFiles.loadState(context)
-        val before = PetalBackupManager.buildBackupJson(context, wantBookmarks, wantHistory, wantShortcuts, false, wantRules, false)
-        if ((wantBookmarks && !before.has("bookmarks")) || (wantHistory && !before.has("history"))) {
-            throw SyncException("Couldn't read bookmarks or history on this device. Nothing was changed.")
+        val before = PetalBackupManager.buildBackupJson(context, wantBookmarks, wantShortcuts, wantRules, false)
+        if (wantBookmarks && !before.has("bookmarks")) {
+            throw SyncException("Couldn't read bookmarks on this device. Nothing was changed.")
         }
         val bookmarksBefore = urls(before.optJSONArray("bookmarks"))
-        val historyBefore = urls(before.optJSONArray("history"))
         val readingBefore = readingUrls(before.optJSONArray("bookmarks"))
         val shortcutsBefore = urls(before.optJSONArray("start_sites"))
         val rulesBefore = ruleKeys(before)
         val localTitles = titlesOf(before.optJSONArray("bookmarks"))
         val titles = PetalSyncFiles.loadTitles(context)
         if (wantBookmarks) trackTitles(titles, localTitles, now)
-        val passwordsBefore = if (wantPasswords) PetalSyncPasswords.read(context) else emptyList()
         if (base != null) {
             if (wantBookmarks) noteLocalChanges(state.bookmarks, base.bookmarks, bookmarksBefore, now)
-            if (wantHistory) noteLocalChanges(state.history, base.history, historyBefore, now)
-            if (wantPasswords) noteLocalChanges(state.passwords, base.passwords, passwordsBefore.map { it.key }.toSet(), now)
             if (wantBookmarks) noteLocalChanges(state.reading, base.reading, readingBefore, now)
             if (wantShortcuts) noteLocalChanges(state.shortcuts, base.shortcuts, shortcutsBefore, now)
             if (wantRules) noteLocalChanges(state.rules, base.rules, rulesBefore, now)
@@ -349,8 +337,6 @@ object PetalFolderSync {
         if (remote != null) {
             val remoteState = SyncState.fromJson(remote.optJSONObject("state"))
             state.bookmarks.mergeFrom(remoteState.bookmarks)
-            state.history.mergeFrom(remoteState.history)
-            state.passwords.mergeFrom(remoteState.passwords)
             state.reading.mergeFrom(remoteState.reading)
             state.shortcuts.mergeFrom(remoteState.shortcuts)
             state.rules.mergeFrom(remoteState.rules)
@@ -363,24 +349,15 @@ object PetalFolderSync {
                 }
                 if (wantShortcuts) deleteLocalShortcuts(context, shortcutsBefore.filter { state.shortcuts.isDeleted(it) })
                 if (wantRules) deleteLocalRules(context, rulesBefore.filter { state.rules.isDeleted(it) })
-                if (wantHistory) historyBefore.filter { state.history.isDeleted(it) }.forEach { PetalPlacesProvider.deleteHistory(context, it) }
-                if (wantPasswords) PetalSyncPasswords.applyDeletes(context, passwordsBefore, state.passwords)
             }
 
             val additions = JSONObject()
             remote.optJSONArray("bookmarks")?.let { additions.put("bookmarks", fixReading(dropDeleted(it, state.bookmarks), state.reading)) }
-            remote.optJSONArray("history")?.let { additions.put("history", dropDeleted(it, state.history)) }
             remote.optJSONArray("start_sites")?.let { additions.put("start_sites", dropDeleted(it, state.shortcuts)) }
             for ((k, prefix) in RULE_KEYS) remote.optJSONArray(k)?.let { additions.put(k, dropDeletedStrings(it, prefix, state.rules)) }
-            val merged = PetalBackupManager.mergeSyncSnapshot(context, additions, wantBookmarks, wantHistory, wantShortcuts, wantRules)
+            val merged = PetalBackupManager.mergeSyncSnapshot(context, additions, wantBookmarks, wantShortcuts, wantRules)
             summary = merged.removePrefix("Restored: ").removeSuffix(".").ifBlank { summary }
             if (wantBookmarks) applyRemoteTitles(context, remote.optJSONArray("bookmarks"), localTitles, titles)
-
-            if (wantPasswords) {
-                val changed = PetalSyncPasswords.mergeRemote(context, remote.optJSONArray("passwords"), state.passwords, passwordsBefore)
-                if (changed > 0) summary += ", $changed password${if (changed == 1) "" else "s"}"
-                PetalSyncPasswords.refreshVault(context)
-            }
         }
 
         // devices, open tabs and tabs sent between devices
@@ -400,21 +377,16 @@ object PetalFolderSync {
         val deliveredIds = deliverOutbox(context, inbox, myId, devices, now)
 
         // write everything back
-        val after = PetalBackupManager.buildBackupJson(context, wantBookmarks, wantHistory, wantShortcuts, false, wantRules, false)
+        val after = PetalBackupManager.buildBackupJson(context, wantBookmarks, wantShortcuts, wantRules, false)
         if (remote != null) {
             // A category this device doesn't sync must not wipe what other devices stored for it.
             val keep = ArrayList<String>()
             if (!wantBookmarks) keep += "bookmarks"
-            if (!wantHistory) keep += "history"
             if (!wantShortcuts) keep += "start_sites"
             if (!wantRules) keep += listOf("saved_sites", "trusted_sites", "protected_sites")
-            if (!wantPasswords) keep += "passwords"
             for (k in keep) remote.opt(k)?.let { after.put(k, it) }
         }
         if (wantBookmarks) stampTitles(after.optJSONArray("bookmarks"), titles, now)
-        if (wantHistory) after.optJSONArray("history")?.let { after.put("history", dedupeByUrl(it)) }
-        val passwordsAfter = if (wantPasswords) PetalSyncPasswords.read(context) else emptyList()
-        if (wantPasswords) after.put("passwords", PetalSyncPasswords.toJson(passwordsAfter))
         state.prune(now)
         after.put("v", 2)
         after.put("state", state.toJson())
@@ -434,8 +406,6 @@ object PetalFolderSync {
             context,
             SyncBase(
                 bookmarks = if (wantBookmarks) urls(after.optJSONArray("bookmarks")) else base?.bookmarks ?: emptySet(),
-                history = if (wantHistory) urls(after.optJSONArray("history")) else base?.history ?: emptySet(),
-                passwords = if (wantPasswords) passwordsAfter.map { it.key }.toSet() else base?.passwords ?: emptySet(),
                 reading = if (wantBookmarks) readingUrls(after.optJSONArray("bookmarks")) else base?.reading ?: emptySet(),
                 shortcuts = if (wantShortcuts) urls(after.optJSONArray("start_sites")) else base?.shortcuts ?: emptySet(),
                 rules = if (wantRules) ruleKeys(after) else base?.rules ?: emptySet()
@@ -813,7 +783,7 @@ object PetalFolderSync {
                 val n = s.read(buf)
                 if (n < 0) break
                 total += n
-                if (total > MAX_FILE_BYTES) throw SyncException("The sync file is larger than 100 MB. Reset the synced data or clear old history.")
+                if (total > MAX_FILE_BYTES) throw SyncException("The sync file is larger than 100 MB. Reset the synced data or remove old backup data.")
                 out.write(buf, 0, n)
             }
             out.toByteArray()
@@ -968,8 +938,8 @@ object PetalFolderSync {
 
     /**
      * Earlier builds could sign in with a Mozilla account. That feature is gone, so remove the account
-     * state it left behind. The password manager's own storage ("petal_fxa_logins") is deliberately
-     * NOT touched: it only keeps its historical name and holds the key to the user's saved logins.
+     * state it left behind. The old Gecko login store is removed separately by the startup
+     * password-data migration.
      */
     private fun removeLegacyAccountData(context: Context) {
         val p = prefs(context)

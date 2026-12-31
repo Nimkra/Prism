@@ -21,7 +21,6 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceManager
 import com.petal.browser.R
-import com.petal.browser.browser.PetalSessionRestoreManager
 import com.petal.browser.browser.StandardDomainWhitelist
 import com.petal.browser.database.HistoryBookmarkContract
 import com.petal.browser.database.HistoryBookmarkRepository
@@ -363,9 +362,7 @@ object PetalBackupManager {
     fun buildBackupJson(
         context: Context,
         backupBookmarks: Boolean,
-        backupHistory: Boolean,
         backupStartSites: Boolean,
-        backupTabSessions: Boolean,
         backupSavedSites: Boolean,
         backupSettings: Boolean
     ): JSONObject {
@@ -399,27 +396,6 @@ object PetalBackupManager {
                 }
             }
 
-            if (backupHistory) {
-                try {
-                    val action = HistoryBookmarkRepository(context)
-                    action.open(false)
-                    val history = action.listHistory(context)
-                    action.close()
-
-                    val historyArray = JSONArray()
-                    for (r in history) {
-                        val obj = JSONObject()
-                        obj.put("title", r.title ?: "")
-                        obj.put("url", r.url ?: "")
-                        obj.put("time", r.time)
-                        historyArray.put(obj)
-                    }
-                    backupJson.put("history", historyArray)
-                } catch (e: Exception) {
-                    Log.e("Prism", "Error extracting history for JSON backup", e)
-                }
-            }
-
             if (backupStartSites) {
                 try {
                     val action = HistoryBookmarkRepository(context)
@@ -439,17 +415,6 @@ object PetalBackupManager {
                     backupJson.put("start_sites", startArray)
                 } catch (e: Exception) {
                     Log.e("Prism", "Error extracting start sites for JSON backup", e)
-                }
-            }
-
-            if (backupTabSessions) {
-                try {
-                    val sessionJson = PetalSessionRestoreManager.exportSessionForBackup(context)
-                    if (!sessionJson.isNullOrBlank()) {
-                        backupJson.put("tab_sessions", sessionJson)
-                    }
-                } catch (e: Exception) {
-                    Log.e("Prism", "Error extracting tab sessions for JSON backup", e)
                 }
             }
 
@@ -524,33 +489,18 @@ object PetalBackupManager {
     fun backupToJson(
         context: Activity,
         backupBookmarks: Boolean,
-        backupHistory: Boolean,
-        backupSavedSites: Boolean,
-        backupSettings: Boolean
-    ) {
-        backupToDownloadManager(context, backupBookmarks, backupHistory, true, true, backupSavedSites, backupSettings)
-    }
-
-    @JvmStatic
-    fun backupToJson(
-        context: Activity,
-        backupBookmarks: Boolean,
-        backupHistory: Boolean,
         backupStartSites: Boolean,
-        backupTabSessions: Boolean,
         backupSavedSites: Boolean,
         backupSettings: Boolean
     ) {
-        backupToDownloadManager(context, backupBookmarks, backupHistory, backupStartSites, backupTabSessions, backupSavedSites, backupSettings)
+        backupToDownloadManager(context, backupBookmarks, backupStartSites, backupSavedSites, backupSettings)
     }
 
     @JvmStatic
     fun backupToDownloadManager(
         context: Context,
         backupBookmarks: Boolean,
-        backupHistory: Boolean,
         backupStartSites: Boolean,
-        backupTabSessions: Boolean,
         backupSavedSites: Boolean,
         backupSettings: Boolean
     ) {
@@ -559,7 +509,7 @@ object PetalBackupManager {
         executor.execute {
             try {
                 com.petal.browser.live.PetalLiveActionBus.postBackupProgress("Backing up", "Preparing your data…", -1)
-                val backupJson = buildBackupJson(context, backupBookmarks, backupHistory, backupStartSites, backupTabSessions, backupSavedSites, backupSettings)
+                val backupJson = buildBackupJson(context, backupBookmarks, backupStartSites, backupSavedSites, backupSettings)
                 val dataBytes = backupJson.toString(2).toByteArray(StandardCharsets.UTF_8)
 
                 val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
@@ -642,21 +592,7 @@ object PetalBackupManager {
         context: Context,
         uri: Uri,
         backupBookmarks: Boolean,
-        backupHistory: Boolean,
-        backupSavedSites: Boolean,
-        backupSettings: Boolean
-    ) {
-        backupToUri(context, uri, backupBookmarks, backupHistory, true, true, backupSavedSites, backupSettings)
-    }
-
-    @JvmStatic
-    fun backupToUri(
-        context: Context,
-        uri: Uri,
-        backupBookmarks: Boolean,
-        backupHistory: Boolean,
         backupStartSites: Boolean,
-        backupTabSessions: Boolean,
         backupSavedSites: Boolean,
         backupSettings: Boolean
     ) {
@@ -695,7 +631,7 @@ object PetalBackupManager {
             try {
                 com.petal.browser.live.PetalLiveActionBus.postBackupProgress("Backing up", "Collecting your data…", -1)
                 finalStream.use { stream ->
-                    val backupJson = buildBackupJson(context, backupBookmarks, backupHistory, backupStartSites, backupTabSessions, backupSavedSites, backupSettings)
+                    val backupJson = buildBackupJson(context, backupBookmarks, backupStartSites, backupSavedSites, backupSettings)
                     val dataBytes = backupJson.toString(2).toByteArray(StandardCharsets.UTF_8)
                     Log.i("Prism", "Writing backup payload: ${dataBytes.size} bytes")
 
@@ -791,12 +727,11 @@ object PetalBackupManager {
      */
     // Empties the chosen local lists so a restore can replace them. Only call this once the replacement data has been decrypted and parsed, never before.
     @JvmStatic
-    fun clearForRestore(context: Context, bookmarks: Boolean, history: Boolean, startSites: Boolean, savedSites: Boolean) {
+    fun clearForRestore(context: Context, bookmarks: Boolean, startSites: Boolean, savedSites: Boolean) {
         val repo = HistoryBookmarkRepository(context)
         try {
             repo.open(true)
             if (bookmarks) repo.clearTable(HistoryBookmarkContract.TABLE_BOOKMARK)
-            if (history) repo.clearTable(HistoryBookmarkContract.TABLE_HISTORY)
             if (startSites) repo.clearTable(HistoryBookmarkContract.TABLE_START)
             if (savedSites) {
                 repo.clearTable(HistoryBookmarkContract.TABLE_STANDARD)
@@ -817,24 +752,20 @@ object PetalBackupManager {
         context: Context,
         json: JSONObject,
         bookmarks: Boolean,
-        history: Boolean,
         startSites: Boolean,
         savedSites: Boolean
-    ): String = applyBackupJson(context, json, bookmarks, history, startSites, false, savedSites, false)
+    ): String = applyBackupJson(context, json, bookmarks, startSites, savedSites, false)
 
     private fun applyBackupJson(
         context: Context,
         backupJson: JSONObject,
         restoreBookmarks: Boolean,
-        restoreHistory: Boolean,
         restoreStartSites: Boolean,
-        restoreTabSessions: Boolean,
         restoreSavedSites: Boolean,
         restoreSettings: Boolean
     ): String {
-        var bookmarksAdded = 0; var readingAdded = 0; var historyAdded = 0
+        var bookmarksAdded = 0; var readingAdded = 0
         var startAdded = 0; var sitesAdded = 0; var prefsFiles = 0; var filesRestored = 0
-        var tabsRestored = false
         val problems = ArrayList<String>()
 
         fun pick(o: JSONObject, vararg keys: String): String {
@@ -875,28 +806,6 @@ object PetalBackupManager {
                 } catch (e: Exception) { Log.e("Prism", "restore bookmarks", e); problems.add("bookmarks") }
             }
 
-            if (restoreHistory) backupJson.optJSONArray("history")?.let { arr ->
-                try {
-                    val seenUrls = HashSet<String>()
-                    val candidates = ArrayList<JSONObject>()
-                    for (i in 0 until arr.length()) {
-                        val o = arr.optJSONObject(i) ?: continue
-                        val url = pick(o, "url", "href", "link").trim()
-                        if (usable(url) && seenUrls.add(url)) candidates.add(o)
-                    }
-                    for (chunk in candidates.chunked(500)) {
-                        val urlsInChunk = chunk.map { pick(it, "url", "href", "link").trim() }
-                        val visited = com.petal.browser.database.PetalPlacesProvider.getVisited(context, urlsInChunk)
-                        chunk.forEachIndexed { idx, o ->
-                            if (visited.getOrNull(idx) == true) return@forEachIndexed
-                            val url = urlsInChunk[idx]
-                            repo.addHistory(Record(pick(o, "title", "name").ifEmpty { url }, url, o.optLong("time", System.currentTimeMillis()), 0L))
-                            historyAdded++
-                        }
-                    }
-                } catch (e: Exception) { Log.e("Prism", "restore history", e); problems.add("history") }
-            }
-
             if (restoreStartSites) backupJson.optJSONArray("start_sites")?.let { arr ->
                 try {
                     for (i in 0 until arr.length()) {
@@ -932,20 +841,6 @@ object PetalBackupManager {
             try { repo.close() } catch (_: Throwable) {}
         }
 
-        if (restoreTabSessions && backupJson.has("tab_sessions")) {
-            try {
-                val obj = backupJson.opt("tab_sessions")
-                val json = when (obj) {
-                    is JSONObject, is JSONArray -> obj.toString()
-                    is String -> obj
-                    else -> null
-                }
-                if (!json.isNullOrBlank()) {
-                    tabsRestored = PetalSessionRestoreManager.importSessionFromBackup(context, json)
-                }
-            } catch (e: Exception) { Log.e("Prism", "restore tabs", e); problems.add("tabs") }
-        }
-
         if (restoreSettings) {
             // Files first, so settings that point at them (wallpaper, font) resolve immediately.
             backupJson.optJSONObject("files")?.let { filesRestored = restoreBackupFiles(context, it) }
@@ -971,9 +866,7 @@ object PetalBackupManager {
 
         val parts = ArrayList<String>()
         if (restoreBookmarks) parts.add("$bookmarksAdded bookmarks" + if (readingAdded > 0) " + $readingAdded reading list" else "")
-        if (restoreHistory) parts.add("$historyAdded history items")
         if (restoreStartSites) parts.add("$startAdded shortcuts")
-        if (restoreTabSessions && tabsRestored) parts.add("tabs")
         if (restoreSavedSites) parts.add("$sitesAdded site rules")
         if (restoreSettings) parts.add("settings" + if (filesRestored > 0) " + $filesRestored files" else "")
         val head = "Restored: " + parts.joinToString(", ")
@@ -987,21 +880,7 @@ object PetalBackupManager {
         context: Context,
         uri: Uri,
         restoreBookmarks: Boolean,
-        restoreHistory: Boolean,
-        restoreSavedSites: Boolean,
-        restoreSettings: Boolean
-    ) {
-        restoreFromUri(context, uri, restoreBookmarks, restoreHistory, true, true, restoreSavedSites, restoreSettings)
-    }
-
-    @JvmStatic
-    fun restoreFromUri(
-        context: Context,
-        uri: Uri,
-        restoreBookmarks: Boolean,
-        restoreHistory: Boolean,
         restoreStartSites: Boolean,
-        restoreTabSessions: Boolean,
         restoreSavedSites: Boolean,
         restoreSettings: Boolean
     ) {
@@ -1031,10 +910,7 @@ object PetalBackupManager {
 
                 val backupJson = JSONObject(sb.toString())
 
-                val summary = applyBackupJson(
-                    context, backupJson, restoreBookmarks, restoreHistory, restoreStartSites,
-                    restoreTabSessions, restoreSavedSites, restoreSettings
-                )
+                val summary = applyBackupJson(context, backupJson, restoreBookmarks, restoreStartSites, restoreSavedSites, restoreSettings)
                 handler.post {
                     PetalToast.show(context, summary)
                     com.petal.browser.live.PetalLiveActionBus.postBackupResult(true, "Restore finished", null, "Restore complete")
@@ -1069,20 +945,7 @@ object PetalBackupManager {
     fun restoreFromJson(
         context: Activity,
         restoreBookmarks: Boolean,
-        restoreHistory: Boolean,
-        restoreSavedSites: Boolean,
-        restoreSettings: Boolean
-    ) {
-        restoreFromJson(context, restoreBookmarks, restoreHistory, true, true, restoreSavedSites, restoreSettings)
-    }
-
-    @JvmStatic
-    fun restoreFromJson(
-        context: Activity,
-        restoreBookmarks: Boolean,
-        restoreHistory: Boolean,
         restoreStartSites: Boolean,
-        restoreTabSessions: Boolean,
         restoreSavedSites: Boolean,
         restoreSettings: Boolean
     ) {
@@ -1113,10 +976,7 @@ object PetalBackupManager {
 
                 val backupJson = JSONObject(sb.toString())
 
-                val summary = applyBackupJson(
-                    context, backupJson, restoreBookmarks, restoreHistory, restoreStartSites,
-                    restoreTabSessions, restoreSavedSites, restoreSettings
-                )
+                val summary = applyBackupJson(context, backupJson, restoreBookmarks, restoreStartSites, restoreSavedSites, restoreSettings)
                 handler.post {
                     PetalToast.show(context, summary)
                     if (restoreSettings) {
@@ -1153,7 +1013,7 @@ object PetalBackupManager {
     @JvmStatic
     fun backupData(context: Context?, i: Int) {
         if (context == null) return
-        backupToDownloadManager(context.applicationContext, true, true, true, true, true, true)
+        backupToDownloadManager(context.applicationContext, true, true, true, true)
     }
 
     @JvmStatic
@@ -1181,9 +1041,7 @@ object PetalBackupManager {
                 val action = HistoryBookmarkRepository(context)
                 action.open(false)
                 val bookmarks = action.listBookmark(context, false, 0)
-                val history = action.listHistory(context)
                 val startSites = action.listStartSites()
-                val sessionJson = PetalSessionRestoreManager.exportSessionForBackup(context)
                 val domains = action.listDomains(HistoryBookmarkContract.TABLE_STANDARD)
                 val trusted = action.listDomains(HistoryBookmarkContract.TABLE_TRUSTED)
                 val protect = action.listDomains(HistoryBookmarkContract.TABLE_PROTECTED)
@@ -1201,16 +1059,6 @@ object PetalBackupManager {
                 }
                 backupJson.put("bookmarks", bookmarksArray)
 
-                val historyArray = JSONArray()
-                for (r in history) {
-                    val obj = JSONObject()
-                    obj.put("title", r.title ?: "")
-                    obj.put("url", r.url ?: "")
-                    obj.put("time", r.time)
-                    historyArray.put(obj)
-                }
-                backupJson.put("history", historyArray)
-
                 val startArray = JSONArray()
                 for (r in startSites) {
                     val obj = JSONObject()
@@ -1221,10 +1069,6 @@ object PetalBackupManager {
                     startArray.put(obj)
                 }
                 backupJson.put("start_sites", startArray)
-
-                if (!sessionJson.isNullOrBlank()) {
-                    backupJson.put("tab_sessions", sessionJson)
-                }
 
                 val sitesArray = JSONArray()
                 for (domain in domains) {

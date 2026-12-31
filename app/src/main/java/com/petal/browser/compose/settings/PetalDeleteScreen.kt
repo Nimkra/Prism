@@ -139,16 +139,13 @@ fun PetalDeleteScreen(
     val context = LocalContext.current
     val sp = remember { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
 
-    var clearHistory by remember { mutableStateOf(sp.getBoolean("sp_clear_history", false)) }
     var clearCache by remember { mutableStateOf(sp.getBoolean("sp_clear_cache", false)) }
     var clearIndexedDB by remember { mutableStateOf(sp.getBoolean("sp_clearIndexedDB", false)) }
     var clearCookie by remember { mutableStateOf(sp.getBoolean("sp_clear_cookie", true)) }
     var clearPermissions by remember { mutableStateOf(sp.getBoolean("sp_clear_permissions", false)) }
-    var clearAutofill by remember { mutableStateOf(sp.getBoolean("sp_clear_autofill", false)) }
     var clearDatabase by remember { mutableStateOf(sp.getBoolean("sp_deleteDatabase", false)) }
     var clearSettings by remember { mutableStateOf(sp.getBoolean("sp_clear_settings", false)) }
     var clearTabsOnExit by remember { mutableStateOf(sp.getBoolean(PetalBrowserUtils.PREF_CLEAR_TABS_ON_EXIT, false)) }
-    var clearQuit by remember { mutableStateOf(sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)) }
 
     var cacheInfo by remember { mutableStateOf<com.petal.browser.unit.PetalCacheManager.CacheSizeInfo?>(null) }
     var cacheRefreshTrigger by remember { mutableIntStateOf(0) }
@@ -226,7 +223,7 @@ fun PetalDeleteScreen(
                         modifier = headerModifier,
                         backdrop = headerBackdrop,
                         title = context.getString(R.string.menu_delete),
-                        subtitle = "Clear Browsing Data & History",
+                        subtitle = "Clear cookies, cache and site data",
                         onBack = { if (showConfirmDialog) showConfirmDialog = false else onBackPress() }
                     )
                 }
@@ -320,24 +317,6 @@ fun PetalDeleteScreen(
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         com.petal.browser.ui.containment.PetalGroupControlRow(
-                            title = context.getString(R.string.album_title_history),
-                            subtitle = stringResource(R.string.ui_clear_visited_web_pages_and),
-                            checked = clearHistory,
-                            onCheckedChange = {
-                                clearHistory = it
-                                sp.edit().putBoolean("sp_clear_history", it).apply()
-                            },
-                            position = com.petal.browser.ui.containment.PetalGroupPosition.TOP,
-                            variant = com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY,
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Rounded.History,
-                                    contentDescription = null,
-                                )
-                            }
-                        )
-
-                        com.petal.browser.ui.containment.PetalGroupControlRow(
                             title = context.getString(R.string.clear_title_cache),
                             subtitle = stringResource(R.string.ui_frees_up_space_by_clearing),
                             checked = clearCache,
@@ -345,7 +324,7 @@ fun PetalDeleteScreen(
                                 clearCache = it
                                 sp.edit().putBoolean("sp_clear_cache", it).apply()
                             },
-                            position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
+                            position = com.petal.browser.ui.containment.PetalGroupPosition.TOP,
                             variant = com.petal.browser.ui.containment.PetalBadgeVariant.SECONDARY,
                             leadingIcon = {
                                 Icon(
@@ -410,24 +389,6 @@ fun PetalDeleteScreen(
                         )
 
                         com.petal.browser.ui.containment.PetalGroupControlRow(
-                            title = stringResource(R.string.ui_autofill_passwords_logins),
-                            subtitle = "Clear cached authentication sessions & HTTP auth credentials",
-                            checked = clearAutofill,
-                            onCheckedChange = {
-                                clearAutofill = it
-                                sp.edit().putBoolean("sp_clear_autofill", it).apply()
-                            },
-                            position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
-                            variant = com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY,
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Rounded.Password,
-                                    contentDescription = null,
-                                )
-                            }
-                        )
-
-                        com.petal.browser.ui.containment.PetalGroupControlRow(
                             title = "Open Tabs & Session State",
                             subtitle = "Clear persisted open tabs, groups & recently closed undo list",
                             checked = clearTabsOnExit,
@@ -481,23 +442,6 @@ fun PetalDeleteScreen(
                             }
                         )
 
-                        com.petal.browser.ui.containment.PetalGroupControlRow(
-                            title = context.getString(R.string.clear_title_quit),
-                            subtitle = stringResource(R.string.ui_automatically_clear_history_cache_and),
-                            checked = clearQuit,
-                            onCheckedChange = {
-                                clearQuit = it
-                                sp.edit().putBoolean("sp_clear_quit", it).putBoolean("sp_clear_on_exit", it).apply()
-                            },
-                            position = com.petal.browser.ui.containment.PetalGroupPosition.BOTTOM,
-                            variant = com.petal.browser.ui.containment.PetalBadgeVariant.ERROR,
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Rounded.PowerSettingsNew,
-                                    contentDescription = null,
-                                )
-                            }
-                        )
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))

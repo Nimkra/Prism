@@ -7,7 +7,6 @@ import com.petal.browser.ui.components.PetalSpring
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.basicMarquee
@@ -38,7 +37,6 @@ import androidx.preference.PreferenceManager
 import com.petal.browser.R
 import com.petal.browser.browser.PetalAdBlockEngine
 import com.petal.browser.compose.settings.viewmodel.PrivacySettingsViewModel
-import com.petal.browser.passwords.PetalPasswordsScreen
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.scrollMotionBlur
 import com.petal.browser.ui.containment.*
@@ -54,8 +52,7 @@ import java.text.NumberFormat
  * 3. Fingerprinting Protection (Gecko RFP / FPP primary defense, Canvas/Audio randomization)
  * 4. Connection Security (HTTPS-Only, WebRTC leak shield, Privacy signals GPC+DNT, Strict referrer trimming)
  * 5. Site Permissions & Content (Popups, GDPR cookie banners, JavaScript)
- * 6. Private Browsing (Biometric lock, Clear on exit)
- * 7. Passwords & Passkeys (Unified Password manager & autofill vault)
+ * 6. Private Browsing and data controls
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -86,8 +83,7 @@ fun PrivacySettingsScreen(
     val bounceTracking by viewModel.bounceTracking.collectAsStateWithLifecycle()
     val canvasLetterboxing by viewModel.canvasLetterboxing.collectAsStateWithLifecycle()
     val drmEnabled by viewModel.drmEnabled.collectAsStateWithLifecycle()
-    val loginAutofillEnabled by viewModel.loginAutofillEnabled.collectAsStateWithLifecycle()
-    val clearOnExit by viewModel.clearOnExit.collectAsStateWithLifecycle()
+    val clearCookiesOnExit by viewModel.clearCookiesOnExit.collectAsStateWithLifecycle()
 
     PrivacySettingsScreenContent(
         privacyProfile = privacyProfile,
@@ -111,8 +107,7 @@ fun PrivacySettingsScreen(
         bounceTracking = bounceTracking,
         canvasLetterboxing = canvasLetterboxing,
         drmEnabled = drmEnabled,
-        loginAutofillEnabled = loginAutofillEnabled,
-        clearOnExit = clearOnExit,
+        clearCookiesOnExit = clearCookiesOnExit,
         onPrivacyProfileChange = viewModel::setPrivacyProfile,
         onAdBlockEnabledChange = viewModel::setAdBlockEnabled,
         onBlockThirdPartyCookiesChange = viewModel::setBlockThirdPartyCookies,
@@ -135,8 +130,7 @@ fun PrivacySettingsScreen(
         onBounceTrackingChange = viewModel::setBounceTracking,
         onCanvasLetterboxingChange = viewModel::setCanvasLetterboxing,
         onDrmEnabledChange = viewModel::setDrmEnabled,
-        onLoginAutofillEnabledChange = viewModel::setLoginAutofillEnabled,
-        onClearOnExitChange = viewModel::setClearOnExit,
+        onClearCookiesOnExitChange = viewModel::setClearCookiesOnExit,
         onResetPrivacyToRecommended = viewModel::resetPrivacyToRecommended,
         onNavigateBack = onNavigateBack,
         onNavigateToAppLock = onNavigateToAppLock,
@@ -169,8 +163,7 @@ fun PrivacySettingsScreenContent(
     bounceTracking: Boolean = false,
     canvasLetterboxing: Boolean = false,
     drmEnabled: Boolean = true,
-    loginAutofillEnabled: Boolean = true,
-    clearOnExit: Boolean = false,
+    clearCookiesOnExit: Boolean = true,
     onPrivacyProfileChange: (String) -> Unit = {},
     onAdBlockEnabledChange: (Boolean) -> Unit,
     onBlockThirdPartyCookiesChange: (Boolean) -> Unit,
@@ -193,8 +186,7 @@ fun PrivacySettingsScreenContent(
     onBounceTrackingChange: (Boolean) -> Unit = {},
     onCanvasLetterboxingChange: (Boolean) -> Unit = {},
     onDrmEnabledChange: (Boolean) -> Unit = {},
-    onLoginAutofillEnabledChange: (Boolean) -> Unit = {},
-    onClearOnExitChange: (Boolean) -> Unit = {},
+    onClearCookiesOnExitChange: (Boolean) -> Unit = {},
     onResetPrivacyToRecommended: () -> Unit = {},
     onNavigateBack: () -> Unit,
     onNavigateToAppLock: () -> Unit = {},
@@ -207,7 +199,6 @@ fun PrivacySettingsScreenContent(
     val wallpaper = ambientWallpaper ?: rememberPetalGlassWallpaper()
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
 
-    var showPasswordsScreen by remember { mutableStateOf(false) }
     var showAdBlockSettings by remember { mutableStateOf(false) }
     var showWhitelistDialog by remember { mutableStateOf(false) }
     var showDeleteScreenDialog by remember { mutableStateOf(false) }
@@ -234,7 +225,6 @@ fun PrivacySettingsScreenContent(
             "privacy_webgl",
             "privacy_webauthn",
             "privacy_drm",
-            "privacy_autofill",
             "privacy_javascript",
         )
     }
@@ -358,19 +348,13 @@ fun PrivacySettingsScreenContent(
     }
 
     CompositionLocalProvider(LocalPetalGlassWallpaper provides wallpaper) {
-        val passwordsActivity = context as? ComponentActivity
         val hasAdBlockSub = showAdBlockSettings
-        val hasPasswordsSub = showPasswordsScreen && passwordsActivity != null
-        // AdBlock Settings and Password Manager are real sub-pages: this page stays composed
-        // (and blurred / dimmed by the sub-page's own back gesture) behind them.
         com.petal.browser.predictive.PetalSubPageHost(
-            visible = hasAdBlockSub || hasPasswordsSub,
+            visible = hasAdBlockSub,
             onBack = {
                 if (hasAdBlockSub) {
                     showAdBlockSettings = false
                     whitelistedDomainsState = PetalAdBlockEngine.getWhitelistedDomains()
-                } else {
-                    showPasswordsScreen = false
                 }
             },
             modifier = modifier,
@@ -382,12 +366,6 @@ fun PrivacySettingsScreenContent(
                             whitelistedDomainsState = PetalAdBlockEngine.getWhitelistedDomains()
                         },
                         modifier = Modifier.fillMaxSize()
-                    )
-                } else if (hasPasswordsSub && passwordsActivity != null) {
-                    PetalPasswordsScreen(
-                        activity = passwordsActivity,
-                        onNavigateBack = { showPasswordsScreen = false },
-                        embedded = true
                     )
                 }
             },
@@ -606,18 +584,18 @@ fun PrivacySettingsScreenContent(
                         )
                     }
 
-                    // 4. Data, Lock & Passwords (Clear Data, Exit Purge, App Lock, Biometric Tab Lock, Password Manager)
+                    // 4. Data and lock controls
                     PetalSettingsSection(
-                        title = "Data, Lock & Passwords",
+                        title = "Data & Lock",
                         icon = Icons.Rounded.Lock,
                         cardId = "privacy_incognito",
-                        highlightIds = listOf("privacy_clear_data", "privacy_app_lock", "privacy_passwords"),
+                        highlightIds = listOf("privacy_clear_data", "privacy_app_lock"),
                         targetHighlightId = targetHighlightItemId
                     ) {
                         com.petal.browser.ui.containment.PetalGroupRow(
                             position = PetalGroupPosition.TOP,
                             title = "Clear Browsing Data",
-                            subtitle = "Permanently remove history, cache, cookies, and local database storage",
+                            subtitle = "Remove cached files, cookies, and site data",
                             icon = Icons.Rounded.DeleteOutline,
                             onClick = { showDeleteScreenDialog = true }
                         )
@@ -625,11 +603,11 @@ fun PrivacySettingsScreenContent(
                         PetalSettingsToggleRow(
                             variant = privacyRowVariants[0],
                             position = PetalGroupPosition.MIDDLE,
-                            title = "Clear Data on Exit",
-                            subtitle = "Automatically purge cache, cookies, and browsing sessions when closing Prism",
+                            title = "Automatically Clear Cookies on Exit",
+                            subtitle = "Sign out of most websites when Prism closes. Turn off to keep cookies.",
                             icon = Icons.Rounded.DeleteSweep,
-                            checked = clearOnExit,
-                            onCheckedChange = onClearOnExitChange
+                            checked = clearCookiesOnExit,
+                            onCheckedChange = onClearCookiesOnExitChange
                         )
 
                         PetalGroupNavigationRow(
@@ -651,14 +629,6 @@ fun PrivacySettingsScreenContent(
                             onCheckedChange = onBiometricTabLockChange
                         )
 
-                        PetalGroupNavigationRow(
-                            variant = privacyRowVariants[0],
-                            title = "Password Manager & Autofill Vault",
-                            subtitle = "Encrypted local credentials and passkeys",
-                            position = PetalGroupPosition.BOTTOM,
-                            onClick = { showPasswordsScreen = true },
-                            leadingIcon = { Icon(Icons.Rounded.VpnKey, contentDescription = null) }
-                        )
                     }
 
                     // 5. Advanced (Collapsed by default; auto-expands on search target match)
@@ -797,7 +767,7 @@ fun PrivacySettingsScreenContent(
 
                         Spacer(Modifier.height(4.dp))
 
-                        // Referrers, Signals, WebRTC, DRM, Autofill, JavaScript
+                        // Referrers, Signals, WebRTC, DRM, JavaScript
                         PetalSettingsToggleRow(
                             variant = privacyRowVariants[2],
                             position = PetalGroupPosition.TOP,
@@ -856,16 +826,6 @@ fun PrivacySettingsScreenContent(
                             icon = Icons.Rounded.PlayCircle,
                             checked = drmEnabled,
                             onCheckedChange = onDrmEnabledChange
-                        )
-
-                        PetalSettingsToggleRow(
-                            variant = privacyRowVariants[0],
-                            position = PetalGroupPosition.MIDDLE,
-                            title = "Autofill Logins & Passwords",
-                            subtitle = "Automatically suggest and fill saved credentials on web forms",
-                            icon = Icons.Rounded.Password,
-                            checked = loginAutofillEnabled,
-                            onCheckedChange = onLoginAutofillEnabledChange
                         )
 
                         PetalSettingsToggleRow(

@@ -12,5 +12,4 @@ object PetalSearchWidgetProvider {
     const val ACTION_OPEN_NEW_TAB = "com.petal.browser.action.OPEN_NEW_TAB"
     const val ACTION_OPEN_MENU = "com.petal.browser.action.OPEN_MENU"
     const val ACTION_OPEN_TABS = "com.petal.browser.action.OPEN_TABS"
-    const val ACTION_OPEN_HISTORY = "com.petal.browser.action.OPEN_HISTORY"
 }

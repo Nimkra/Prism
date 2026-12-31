@@ -31,12 +31,11 @@ import com.petal.browser.ui.containment.petalGroupSurfaceColor
 @Composable
 fun PetalClearBrowsingDataDialog(
     onDismiss: () -> Unit,
-    onPerformClear: (cache: Boolean, cookies: Boolean, storage: Boolean, autofill: Boolean, permissions: Boolean) -> Unit
+    onPerformClear: (cache: Boolean, cookies: Boolean, storage: Boolean, permissions: Boolean) -> Unit
 ) {
     var clearCache by remember { mutableStateOf(true) }
     var clearCookies by remember { mutableStateOf(true) }
     var clearStorage by remember { mutableStateOf(true) }
-    var clearAutofill by remember { mutableStateOf(false) }
     var clearPermissions by remember { mutableStateOf(false) }
     var splitMenuExpanded by remember { mutableStateOf(false) }
 
@@ -126,16 +125,6 @@ fun PetalClearBrowsingDataDialog(
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                         ExpressiveClearOptionRow(
-                            icon = Icons.Rounded.Password,
-                            label = stringResource(R.string.ui_autofill_passwords_logins),
-                            checked = clearAutofill,
-                            onCheckedChange = { clearAutofill = it }
-                        )
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
-                        ExpressiveClearOptionRow(
                             icon = Icons.Rounded.Security,
                             label = stringResource(R.string.ui_site_permissions_location_etc),
                             checked = clearPermissions,
@@ -150,7 +139,7 @@ fun PetalClearBrowsingDataDialog(
                 ExpressiveSplitButton(
                     label = stringResource(R.string.ui_clear),
                     onPrimaryClick = {
-                        onPerformClear(clearCache, clearCookies, clearStorage, clearAutofill, clearPermissions)
+                        onPerformClear(clearCache, clearCookies, clearStorage, clearPermissions)
                     },
                     onMenuClick = { splitMenuExpanded = !splitMenuExpanded },
                     icon = Icons.Rounded.DeleteSweep,
@@ -170,7 +159,7 @@ fun PetalClearBrowsingDataDialog(
                         },
                         onClick = {
                             splitMenuExpanded = false
-                            onPerformClear(true, true, true, true, true)
+                            onPerformClear(true, true, true, true)
                         }
                     )
                     PetalExpressiveMenuItem(
@@ -180,7 +169,7 @@ fun PetalClearBrowsingDataDialog(
                         },
                         onClick = {
                             splitMenuExpanded = false
-                            onPerformClear(true, false, false, false, false)
+                            onPerformClear(true, false, false, false)
                         }
                     )
                     PetalExpressiveMenuItem(
@@ -190,7 +179,7 @@ fun PetalClearBrowsingDataDialog(
                         },
                         onClick = {
                             splitMenuExpanded = false
-                            onPerformClear(true, true, false, false, false)
+                            onPerformClear(true, true, false, false)
                         }
                     )
                 }

@@ -47,7 +47,7 @@ import mozilla.components.feature.webnotifications.WebNotificationFeature
  *   feature-downloads .... DownloadMiddleware + AbstractFetchDownloadService (PetalMozillaDownloadService), the only downloader
  *   feature-recentlyclosed  intentionally NOT used: PetalRecentlyClosedManager is the single recently-closed store
  *   feature-search ....... SearchUseCases (getSearchUseCases)
- *   feature-top-sites .... PinnedSiteStorage + DefaultTopSitesStorage (getPinnedSiteStorage / getDefaultTopSitesStorage)
+ *   feature-top-sites .... PinnedSiteStorage
  *   feature-app-links .... AppLinksUseCases inside PetalAppLinksBridge (no AppLinksFeature: Prism's Compose prompt decides)
  *   feature-webcompat .... WebCompatFeature.install(engine) via PetalBuiltInExtensions
  *   feature-media ........ MediaSessionFullscreenFeature (PetalBrowserFeatures); media state mirrored into the store below
@@ -119,9 +119,6 @@ object PetalEngineStore {
 
     @Volatile
     private var pinnedSiteStorage: mozilla.components.feature.top.sites.PinnedSiteStorage? = null
-
-    @Volatile
-    private var defaultTopSitesStorage: mozilla.components.feature.top.sites.DefaultTopSitesStorage? = null
 
     @Volatile
     private var manifestStorage: mozilla.components.feature.pwa.ManifestStorage? = null
@@ -429,18 +426,6 @@ object PetalEngineStore {
         pinnedSiteStorage = storage
         migrateTopSitesOnce(context.applicationContext, storage)
         Log.i(TAG, "Initialized Mozilla PinnedSiteStorage")
-        return storage
-    }
-
-    @JvmStatic
-    @Synchronized
-    fun getDefaultTopSitesStorage(context: Context): mozilla.components.feature.top.sites.DefaultTopSitesStorage {
-        defaultTopSitesStorage?.let { return it }
-        val pinned = getPinnedSiteStorage(context)
-        val history = com.petal.browser.database.PetalPlacesProvider.getHistoryStorage(context)
-        val storage = mozilla.components.feature.top.sites.DefaultTopSitesStorage(pinned, history)
-        defaultTopSitesStorage = storage
-        Log.i(TAG, "Initialized Mozilla DefaultTopSitesStorage")
         return storage
     }
 

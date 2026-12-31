@@ -111,11 +111,6 @@ object BrowserGestureHandler {
                 activity.setSelectedTab()
                 activity.showOverview()
             }
-            "31" -> {
-                activity.overViewTab = activity.getString(R.string.album_title_history)
-                activity.setSelectedTab()
-                activity.showOverview()
-            }
         }
     }
 }

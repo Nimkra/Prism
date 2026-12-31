@@ -231,7 +231,7 @@ internal fun NavGlyph(
     }
     val painter = when (tab) {
         PetalNavTab.HOME -> painterResource(if (selected) R.drawable.home_filled else R.drawable.home)
-        PetalNavTab.NEW_TAB -> rememberVectorPainter(resolveNavMidSlot(midSlot, {}, {}, {}, {}).icon)
+        PetalNavTab.NEW_TAB -> rememberVectorPainter(resolveNavMidSlot(midSlot, {}, {}, {}).icon)
         PetalNavTab.SEARCH -> painterResource(R.drawable.ic_petal_search)
         else -> rememberVectorPainter(Icons.Rounded.MoreVert)
     }

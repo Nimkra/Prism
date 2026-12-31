@@ -260,8 +260,6 @@ class PetalTabViewController private constructor(
     private var fullScreenFeature: FullScreenFeature? = null
     private var attachedLifecycle: Lifecycle? = null
     private val engineLifecycleObserver = mozilla.components.concept.engine.LifecycleObserver(this)
-    private var lastRecordedHistoryUrl: String? = null
-    private var lastRecordedHistoryTitle: String? = null
 
     // Receives browser-relevant session updates without coupling the activity to GeckoView.
     var onBrowserStateChanged: ((State) -> Unit)? = null
@@ -313,9 +311,6 @@ class PetalTabViewController private constructor(
             pageTitle = title
             tab?.let { browserStore.dispatch(ContentAction.UpdateTitleAction(it.id, title)) }
             publishState()
-            if (title.isNotBlank() && !isIncognito() && !pageUrl.startsWith("about:") && !com.petal.browser.unit.PetalBrowserUtils.isHomePage(pageUrl)) {
-                com.petal.browser.browser.PetalPlacesStorage.recordTitleObservation(context, pageUrl, title)
-            }
         }
 
         override fun onProgress(progress: Int) {
@@ -349,7 +344,6 @@ class PetalTabViewController private constructor(
                         ?.onActivePageLoadFinished()
                 }
                 injectPagePrivacyAndAdBlock()
-                // Visit is recorded once by HistoryDelegate.onVisited; do not add another here.
                 com.petal.browser.accessibility.PetalAccessibilityEngine.applyAccessibilitySettings(this@PetalTabViewController)
             }
         }
@@ -897,7 +891,7 @@ class PetalTabViewController private constructor(
                 )
             }
 
-            // GeckoSession HistoryDelegate to record top-level page visits into Prism history
+            // Keep tab-local Back/Forward state without storing a cross-tab visit list.
             val existingHistory = gs.historyDelegate
             if (existingHistory !is PetalOwnedDelegate) {
                 engineHistoryDelegate = existingHistory
@@ -938,55 +932,14 @@ class PetalTabViewController private constructor(
                         lastVisitedURL: String?,
                         flags: Int
                     ): org.mozilla.geckoview.GeckoResult<Boolean> {
-                        val isTopLevel = (flags and org.mozilla.geckoview.GeckoSession.HistoryDelegate.VISIT_TOP_LEVEL) != 0
-                        val isError = (flags and org.mozilla.geckoview.GeckoSession.HistoryDelegate.VISIT_UNRECOVERABLE_ERROR) != 0
-                        val isRedirect = (flags and org.mozilla.geckoview.GeckoSession.HistoryDelegate.VISIT_REDIRECT_SOURCE) != 0 ||
-                                         (flags and org.mozilla.geckoview.GeckoSession.HistoryDelegate.VISIT_REDIRECT_SOURCE_PERMANENT) != 0
-
-                        if (isIncognito()) {
-                            return org.mozilla.geckoview.GeckoResult.fromValue(false)
-                        }
-                        if (isTopLevel && !isError && !isRedirect) {
-                            com.petal.browser.unit.PetalSessionHistoryManager.recordSessionVisit(url)
-                        }
-                        val engineDelegate = engineHistoryDelegate
-                        if (engineDelegate != null) {
-                            return try {
-                                engineDelegate.onVisited(session, url, lastVisitedURL, flags)
-                                    ?: org.mozilla.geckoview.GeckoResult.fromValue(true)
-                            } catch (_: Throwable) {
-                                org.mozilla.geckoview.GeckoResult.fromValue(true)
-                            }
-                        }
-                        if (isTopLevel && !isError && !isRedirect) {
-                            recordHistoryVisit(url, pageTitle, force = true)
-                        }
-                        return org.mozilla.geckoview.GeckoResult.fromValue(true)
+                        return org.mozilla.geckoview.GeckoResult.fromValue(false)
                     }
 
                     override fun getVisited(
                         session: org.mozilla.geckoview.GeckoSession,
                         urls: Array<out String>
                     ): org.mozilla.geckoview.GeckoResult<BooleanArray>? {
-                        engineHistoryDelegate?.let { d ->
-                            try { d.getVisited(session, urls)?.let { return it } } catch (_: Throwable) {}
-                        }
-                        val result = org.mozilla.geckoview.GeckoResult<BooleanArray>()
-                        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-                            try {
-                                val filterUrls = urls.map { it.trim() }
-                                val visitedList = com.petal.browser.database.PetalPlacesProvider.getVisited(context, filterUrls)
-                                val visited = BooleanArray(filterUrls.size) { i ->
-                                    val u = filterUrls[i]
-                                    if (u.isBlank() || u.startsWith("about:") || u.startsWith("moz-extension://")) false
-                                    else visitedList.getOrElse(i) { false }
-                                }
-                                result.complete(visited)
-                            } catch (_: Throwable) {
-                                result.complete(BooleanArray(urls.size) { false })
-                            }
-                        }
-                        return result
+                        return org.mozilla.geckoview.GeckoResult.fromValue(BooleanArray(urls.size))
                     }
                 }
             }
@@ -2257,38 +2210,6 @@ class PetalTabViewController private constructor(
     private fun injectPagePrivacyAndAdBlock() {
         // Late gs.loadUri(javascript:) injection deleted per Stage 4.
         // Cosmetic filtering and scriptlets are handled early at document_start via WebExtension content scripts.
-    }
-
-    private fun recordHistoryVisit(targetUrl: String, titleToRecord: String? = null, force: Boolean = false) {
-        val rawTitle = titleToRecord ?: pageTitle
-        val effectiveTitle = if (rawTitle.isBlank() || rawTitle == "Prism Start" || rawTitle == "Prism Home") {
-            try {
-                val host = android.net.Uri.parse(targetUrl).host
-                if (!host.isNullOrBlank()) host else targetUrl
-            } catch (_: Exception) {
-                targetUrl
-            }
-        } else {
-            rawTitle
-        }
-
-        if (isIncognito() || targetUrl.isBlank() || targetUrl.equals("about:blank", ignoreCase = true) ||
-            targetUrl.startsWith("about:", ignoreCase = true) || com.petal.browser.unit.PetalBrowserUtils.isHomePage(targetUrl)) {
-            return
-        }
-        if (!force && targetUrl == lastRecordedHistoryUrl && effectiveTitle == lastRecordedHistoryTitle) {
-            return
-        }
-
-        try {
-            val action = com.petal.browser.database.HistoryBookmarkRepository(appContext)
-            action.open(true)
-            action.addHistory(com.petal.browser.database.Record(effectiveTitle, targetUrl, System.currentTimeMillis(), 0))
-            action.close()
-            com.petal.browser.unit.PetalSessionHistoryManager.recordSessionVisit(targetUrl)
-            lastRecordedHistoryUrl = targetUrl
-            lastRecordedHistoryTitle = effectiveTitle
-        } catch (_: Exception) {}
     }
 
     private fun publishState() {

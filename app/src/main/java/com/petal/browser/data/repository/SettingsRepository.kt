@@ -83,8 +83,7 @@ interface SettingsRepository {
     val bounceTracking: Flow<Boolean>
     val canvasLetterboxing: Flow<Boolean>
     val drmEnabled: Flow<Boolean>
-    val loginAutofillEnabled: Flow<Boolean>
-    val clearOnExit: Flow<Boolean>
+    val clearCookiesOnExit: Flow<Boolean>
 
     // Accessibility & Display
     val immersiveFullScreen: Flow<Boolean>
@@ -105,6 +104,7 @@ interface SettingsRepository {
     val addressBarHeight: Flow<String>
     val addressBarAction: Flow<String>
     val addressBarStyle: Flow<String>
+    val addressBarToolbarMode: Flow<String>
     val mergeLeading: Flow<String>
     val mergeTrailing: Flow<String>
     val mergeLayout: Flow<String>
@@ -217,8 +217,7 @@ interface SettingsRepository {
     suspend fun setBounceTracking(enabled: Boolean)
     suspend fun setCanvasLetterboxing(enabled: Boolean)
     suspend fun setDrmEnabled(enabled: Boolean)
-    suspend fun setLoginAutofillEnabled(enabled: Boolean)
-    suspend fun setClearOnExit(enabled: Boolean)
+    suspend fun setClearCookiesOnExit(enabled: Boolean)
     suspend fun setCrossSiteTracking(strict: Boolean)
     suspend fun resetPrivacyToRecommended()
 
@@ -240,6 +239,7 @@ interface SettingsRepository {
     suspend fun setAddressBarHeight(height: String)
     suspend fun setAddressBarAction(action: String)
     suspend fun setAddressBarStyle(style: String)
+    suspend fun setAddressBarToolbarMode(mode: String)
     suspend fun setMergeLeading(leading: String)
     suspend fun setMergeTrailing(trailing: String)
     suspend fun setMergeLayout(layout: String)

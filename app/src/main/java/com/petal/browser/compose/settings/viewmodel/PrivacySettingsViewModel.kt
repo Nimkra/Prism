@@ -75,11 +75,8 @@ class PrivacySettingsViewModel @Inject constructor(
     val drmEnabled: StateFlow<Boolean> = settingsRepository.drmEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
-    val loginAutofillEnabled: StateFlow<Boolean> = settingsRepository.loginAutofillEnabled
+    val clearCookiesOnExit: StateFlow<Boolean> = settingsRepository.clearCookiesOnExit
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    val clearOnExit: StateFlow<Boolean> = settingsRepository.clearOnExit
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     fun setAdBlockEnabled(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setAdBlockEnabled(enabled)
@@ -161,12 +158,8 @@ class PrivacySettingsViewModel @Inject constructor(
         settingsRepository.setDrmEnabled(enabled)
     }
 
-    fun setLoginAutofillEnabled(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setLoginAutofillEnabled(enabled)
-    }
-
-    fun setClearOnExit(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setClearOnExit(enabled)
+    fun setClearCookiesOnExit(enabled: Boolean) = viewModelScope.launch {
+        settingsRepository.setClearCookiesOnExit(enabled)
     }
 
     fun setCrossSiteTracking(strict: Boolean) = viewModelScope.launch {

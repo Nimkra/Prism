@@ -139,7 +139,6 @@ internal class PetalNavCallbacks(
     val onSwipeTabLeft: () -> Unit,
     val onSwipeTabRight: () -> Unit,
     val onSearchClick: () -> Unit,
-    val onHistoryClick: () -> Unit,
     val onBookmarksClick: () -> Unit,
     val onDownloadsClick: () -> Unit,
 )
@@ -156,12 +155,10 @@ internal fun resolveNavMidSlot(
     slot: NavMidSlot,
     onNewTabClick: () -> Unit,
     onBookmarksClick: () -> Unit,
-    onHistoryClick: () -> Unit,
     onDownloadsClick: () -> Unit
 ): NavMidSlotSpec = when (slot) {
     NavMidSlot.NEW_TAB -> NavMidSlotSpec(Icons.Rounded.Add, R.string.bar_new, true, onNewTabClick, onNewTabClick)
     NavMidSlot.BOOKMARKS -> NavMidSlotSpec(Icons.Rounded.Bookmarks, R.string.bar_bookmark, false, onBookmarksClick, onNewTabClick)
-    NavMidSlot.HISTORY -> NavMidSlotSpec(Icons.Rounded.History, R.string.bar_history, false, onHistoryClick, onNewTabClick)
     NavMidSlot.DOWNLOADS -> NavMidSlotSpec(Icons.Rounded.Download, R.string.bar_downloads, false, onDownloadsClick, onNewTabClick)
 }
 
@@ -195,7 +192,6 @@ fun PetalBottomNavBar(
     onSwipeTabLeft: () -> Unit = {},
     onSwipeTabRight: () -> Unit = {},
     onSearchClick: () -> Unit = {},
-    onHistoryClick: () -> Unit = {},
     onBookmarksClick: () -> Unit = {},
     onDownloadsClick: () -> Unit = {},
     showSearch: Boolean = true,
@@ -212,7 +208,6 @@ fun PetalBottomNavBar(
     val currentSwipeLeft by rememberUpdatedState(onSwipeTabLeft)
     val currentSwipeRight by rememberUpdatedState(onSwipeTabRight)
     val currentSearch by rememberUpdatedState(onSearchClick)
-    val currentHistory by rememberUpdatedState(onHistoryClick)
     val currentBookmarks by rememberUpdatedState(onBookmarksClick)
     val currentDownloads by rememberUpdatedState(onDownloadsClick)
     val callbacks = remember {
@@ -224,7 +219,6 @@ fun PetalBottomNavBar(
             onSwipeTabLeft = { currentSwipeLeft() },
             onSwipeTabRight = { currentSwipeRight() },
             onSearchClick = { currentSearch() },
-            onHistoryClick = { currentHistory() },
             onBookmarksClick = { currentBookmarks() },
             onDownloadsClick = { currentDownloads() },
         )
@@ -267,7 +261,6 @@ fun PetalBottomNavBar(
         slot = midSlot,
         onNewTabClick = callbacks.onNewTabClick,
         onBookmarksClick = callbacks.onBookmarksClick,
-        onHistoryClick = callbacks.onHistoryClick,
         onDownloadsClick = callbacks.onDownloadsClick
     )
     val newTabLabel = stringResource(midSlotSpec.labelRes)
@@ -365,7 +358,7 @@ fun PetalBottomNavBar(
             PetalNavTab.MENU -> callbacks.onMenuClick
         }
         val onLongClick: (() -> Unit)? = when (tab) {
-            PetalNavTab.HOME -> callbacks.onHistoryClick
+            PetalNavTab.HOME -> null
             PetalNavTab.NEW_TAB -> ({
                 markOrigin(tab)
                 (midSlotSpec.onLongClick ?: callbacks.onNewTabClick).invoke()

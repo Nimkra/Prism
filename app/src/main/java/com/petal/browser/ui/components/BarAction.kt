@@ -117,14 +117,6 @@ enum class BarAction(
         supportsBadge = false,
         supportsLongPress = false
     ),
-    HISTORY(
-        id = "HISTORY",
-        label = "History",
-        icon = Icons.Rounded.History,
-        isAvailable = true,
-        supportsBadge = false,
-        supportsLongPress = false
-    ),
     MENU(
         id = "MENU",
         label = "Menu",
@@ -150,7 +142,6 @@ enum class BarAction(
             READER -> R.string.bar_reader_view
             DOWNLOADS -> R.string.bar_downloads
             FIND_IN_PAGE -> R.string.bar_find_in_page
-            HISTORY -> R.string.bar_history
             MENU -> R.string.bar_menu
         }
 

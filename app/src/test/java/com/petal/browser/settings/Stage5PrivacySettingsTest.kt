@@ -44,7 +44,8 @@ class Stage5PrivacySettingsTest {
         assertTrue("Privacy search index should contain privacy_adblock", privacyItems.any { it.id == "privacy_adblock" })
         assertTrue("Privacy search index should contain privacy_etp", privacyItems.any { it.id == "privacy_etp" })
         assertTrue("Privacy search index should contain privacy_incognito", privacyItems.any { it.id == "privacy_incognito" })
-        assertTrue("Privacy search index should contain privacy_passwords", privacyItems.any { it.id == "privacy_passwords" })
+        assertTrue("Privacy search index should contain cookie exit cleanup", privacyItems.any { it.id == "privacy_cookies" })
+        assertFalse("Removed password manager must not appear in privacy search", privacyItems.any { it.id == "privacy_passwords" })
     }
 
     @Test
@@ -54,13 +55,23 @@ class Stage5PrivacySettingsTest {
         val keyEtpStrict = "sp_etp_strict"
         val keyTcp = "sp_total_cookie_protection"
         val keySessionPartitioning = "sp_session_partitioning"
-        val keyClearOnExit = "sp_clear_on_exit"
+        val keyClearOnExit = "sp_clear_cookies_on_exit"
 
         assertNotNull(keyAdBlock)
         assertNotNull(keyEtpStrict)
         assertNotNull(keyTcp)
         assertNotNull(keySessionPartitioning)
         assertNotNull(keyClearOnExit)
+        val repository = resolveAppFile("src/main/java/com/petal/browser/data/repository/SettingsRepositoryImpl.kt")
+        assertTrue(repository.readText().contains("sp.getBoolean(\"sp_clear_cookies_on_exit\", true)"))
+    }
+
+    @Test
+    fun testCookieExitMigrationKeepsMissingLegacyValuesEnabled() {
+        val application = resolveAppFile("src/main/java/com/petal/browser/PetalApplication.kt")
+        val source = application.readText()
+        assertTrue(source.contains("sp.getBoolean(\"sp_clear_quit\", true)"))
+        assertTrue(source.contains("sp.getBoolean(\"sp_clear_on_exit\", true)"))
     }
 
     private fun resolveAppFile(relPath: String): File {
@@ -133,7 +144,7 @@ class Stage5PrivacySettingsTest {
     @Test
     fun testCategorySubtitlesAndSearchIndexConsistency() {
         assertEquals(
-            "Video player, media sniffer & picture-in-picture",
+            "Video player and picture-in-picture",
             com.petal.browser.compose.settings.SettingsCategory.MEDIA.subtitle
         )
         assertEquals(
@@ -141,7 +152,6 @@ class Stage5PrivacySettingsTest {
             com.petal.browser.compose.settings.SettingsCategory.MISCELLANEOUS.subtitle
         )
         val searchItems = com.petal.browser.compose.settings.PetalSettingsSearchIndex.allItems
-        assertTrue(searchItems.any { it.id == "misc_offline_game" && it.category == com.petal.browser.compose.settings.SettingsCategory.MISCELLANEOUS })
         assertTrue(searchItems.any { it.id == "misc_quick_settings" && it.category == com.petal.browser.compose.settings.SettingsCategory.MISCELLANEOUS })
     }
 
@@ -155,7 +165,7 @@ class Stage5PrivacySettingsTest {
         assertTrue(miscScreen.exists())
 
         val privacySrc = privacyScreen.readText()
-        assertTrue("Privacy screen should expose Privacy Profile selector", privacySrc.contains("title = \"Privacy Profile\""))
+        assertTrue("Privacy screen should expose its fixed Maximum Privacy profile", privacySrc.contains("title = \"Maximum Privacy\"") && privacySrc.contains("cardId = \"privacy_profile\""))
         assertTrue("Privacy screen should have collapsed Advanced section", privacySrc.contains("title = \"Advanced\"") && privacySrc.contains("collapsible = true"))
         assertTrue("Privacy screen should group cookies/partitioning/bounce under Cross-site tracking", privacySrc.contains("\"Cross-site tracking\""))
         assertTrue("Canvas Letterboxing should carry may break some sites note", privacySrc.contains("may break some sites"))
@@ -198,7 +208,6 @@ class Stage5PrivacySettingsTest {
             "privacy_profile",
             "privacy_bounce_tracking",
             "privacy_drm",
-            "privacy_autofill",
             "privacy_reset"
         )
         for (id in expectedPrivacyIds) {

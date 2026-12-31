@@ -207,7 +207,7 @@ object PetalCacheManager {
     ) {
         val appContext = context.applicationContext
 
-        val pendingTasks = java.util.concurrent.atomic.AtomicInteger(2)
+        val pendingTasks = java.util.concurrent.atomic.AtomicInteger(1)
         val succeeded = java.util.concurrent.atomic.AtomicBoolean(true)
         val finishOne: (Boolean) -> Unit = { success ->
             if (!success) succeeded.set(false)
@@ -230,7 +230,6 @@ object PetalCacheManager {
             }
             if ((flags and Flags.COOKIES) != 0L) {
                 geckoFlags = geckoFlags or StorageController.ClearFlags.COOKIES
-                geckoFlags = geckoFlags or StorageController.ClearFlags.AUTH_SESSIONS
             }
             if ((flags and Flags.PERMISSIONS) != 0L) {
                 geckoFlags = geckoFlags or StorageController.ClearFlags.PERMISSIONS
@@ -284,37 +283,41 @@ object PetalCacheManager {
         }
 
         // 5. File system temporary directories on background worker
-        try {
-            diskExecutor.execute {
-                var diskSucceeded = true
+        val diskCleanupFlags = Flags.APP_TEMP_CACHE or Flags.CODE_CACHE
+        if ((flags and diskCleanupFlags) != 0L) {
+            pendingTasks.incrementAndGet()
             try {
-                if ((flags and Flags.APP_TEMP_CACHE) != 0L) {
-                    val cacheDir = appContext.cacheDir
-                    if (cacheDir != null && cacheDir.isDirectory) {
-                        deleteDirContentsExcluding(cacheDir, "gecko", "mozilla", "profile", "cookies.sqlite", "databases")
-                    }
-                    val extCache = appContext.externalCacheDir
-                    if (extCache != null && extCache.isDirectory) {
-                        deleteDirContents(extCache)
-                    }
-                }
+                diskExecutor.execute {
+                var diskSucceeded = true
+                    try {
+                        if ((flags and Flags.APP_TEMP_CACHE) != 0L) {
+                            val cacheDir = appContext.cacheDir
+                            if (cacheDir != null && cacheDir.isDirectory) {
+                                deleteDirContentsExcluding(cacheDir, "gecko", "mozilla", "profile", "cookies.sqlite", "databases")
+                            }
+                            val extCache = appContext.externalCacheDir
+                            if (extCache != null && extCache.isDirectory) {
+                                deleteDirContents(extCache)
+                            }
+                        }
 
-                if ((flags and Flags.CODE_CACHE) != 0L) {
-                    val codeCache = appContext.codeCacheDir
-                    if (codeCache != null && codeCache.isDirectory) {
-                        deleteDirContents(codeCache)
+                        if ((flags and Flags.CODE_CACHE) != 0L) {
+                            val codeCache = appContext.codeCacheDir
+                            if (codeCache != null && codeCache.isDirectory) {
+                                deleteDirContents(codeCache)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Error deleting cache directory contents", e)
+                        diskSucceeded = false
+                    } finally {
+                        finishOne(diskSucceeded)
                     }
                 }
             } catch (e: Exception) {
-                Log.w(TAG, "Error deleting cache directory contents", e)
-                diskSucceeded = false
-            } finally {
-                finishOne(diskSucceeded)
+                Log.w(TAG, "Failed to schedule cache directory cleanup", e)
+                finishOne(false)
             }
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to schedule cache directory cleanup", e)
-            finishOne(false)
         }
         finishOne(true)
     }

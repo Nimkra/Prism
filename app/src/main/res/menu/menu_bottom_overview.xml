@@ -22,12 +22,6 @@
         android:title="@string/album_title_bookmarks" />
 
     <item
-        android:id="@+id/page_3"
-        android:enabled="true"
-        android:icon="@drawable/icon_history"
-        android:title="@string/album_title_history" />
-
-    <item
         android:id="@+id/page_4"
         android:enabled="true"
         app:showAsAction="never"

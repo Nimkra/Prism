@@ -6,6 +6,7 @@ import com.petal.browser.data.repository.SettingsRepository
 import com.petal.browser.ui.components.AddressBarHeight
 import com.petal.browser.ui.components.AddressBarPosition
 import com.petal.browser.ui.components.AddressBarStyle
+import com.petal.browser.ui.components.AddressBarToolbarMode
 import com.petal.browser.ui.components.BarCollapseStyle
 import com.petal.browser.ui.components.BarPrefs
 import com.petal.browser.ui.components.BarProgressStyle
@@ -43,6 +44,9 @@ class AddressBarSettingsViewModel @Inject constructor(
     val style: StateFlow<AddressBarStyle> = settingsRepository.addressBarStyle
         .map { AddressBarStyle.fromPref(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AddressBarStyle.CLASSIC)
+    val toolbarMode: StateFlow<AddressBarToolbarMode> = settingsRepository.addressBarToolbarMode
+        .map { AddressBarToolbarMode.fromPref(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AddressBarToolbarMode.COMPACT)
     val mergeLeading: StateFlow<String> = settingsRepository.mergeLeading
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BarPrefs.DEFAULT_MERGE_LEADING)
     val mergeTrailing: StateFlow<String> = settingsRepository.mergeTrailing
@@ -92,6 +96,8 @@ class AddressBarSettingsViewModel @Inject constructor(
     fun setQuickActions(value: Boolean) = viewModelScope.launch { settingsRepository.setAddressBarQuickActions(value) }
 
     fun setStyle(value: AddressBarStyle) = viewModelScope.launch { settingsRepository.setAddressBarStyle(value.pref) }
+    fun setToolbarMode(value: AddressBarToolbarMode) =
+        viewModelScope.launch { settingsRepository.setAddressBarToolbarMode(value.pref) }
     fun setMergeLeading(value: String) = viewModelScope.launch { settingsRepository.setMergeLeading(value) }
     fun setMergeTrailing(value: String) = viewModelScope.launch { settingsRepository.setMergeTrailing(value) }
     fun setMergeLayout(value: MergeLayout) = viewModelScope.launch { settingsRepository.setMergeLayout(value.pref) }

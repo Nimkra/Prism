@@ -16,8 +16,6 @@ import androidx.preference.PreferenceManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.petal.browser.R
 import com.petal.browser.browser.BrowserController
-import com.petal.browser.passwords.PetalCredential
-import com.petal.browser.passwords.PetalCredentialVault
 import com.petal.browser.ui.components.PetalChoiceOption
 import com.petal.browser.ui.components.PetalExpressivePromptBridge
 import com.petal.browser.unit.PetalAndroidUtils
@@ -888,169 +886,14 @@ object PetalEngineBridge {
                     session: GeckoSession,
                     request: GeckoSession.PromptDelegate.AutocompleteRequest<org.mozilla.geckoview.Autocomplete.LoginSaveOption>
                 ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse>? {
-                    val geckoResult = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
-                    val act = activityProvider()
-                    val option = request.options.firstOrNull()
-                    if (option == null || act !is androidx.activity.ComponentActivity || incognitoProvider()) {
-                        return GeckoResult.fromValue(request.dismiss())
-                    }
-
-                    val login = option.value
-                    val username = login.username.orEmpty()
-                    val password = login.password.orEmpty()
-                    val origin = login.origin.orEmpty()
-                    val domain = com.petal.browser.passwords.PetalCredentialVault.cleanDomain(
-                        origin.ifBlank { login.formActionOrigin.orEmpty() }
-                    )
-
-                    if (password.isBlank() || domain.isBlank()) {
-                        return GeckoResult.fromValue(request.dismiss())
-                    }
-
-                    com.petal.browser.passwords.PetalCredentialVault.init(context)
-                    if (com.petal.browser.passwords.PetalCredentialVault.isNeverSave(context, domain)) {
-                        return GeckoResult.fromValue(request.dismiss())
-                    }
-
-                    val existing = com.petal.browser.passwords.PetalCredentialVault.findByDomainAndUsername(domain, username)
-
-                    act.runOnUiThread {
-                        when {
-                            existing == null -> {
-                                // New login: show Material 3 Expressive Save Password Sheet
-                                com.petal.browser.passwords.PetalSavePasswordSheet.show(
-                                    activity = act,
-                                    domain = domain,
-                                    initialUsername = username,
-                                    initialPassword = password,
-                                    onSave = { finalUser, finalPass ->
-                                        val guid = login.guid ?: java.util.UUID.randomUUID().toString()
-                                        com.petal.browser.passwords.PetalCredentialVault.save(
-                                            com.petal.browser.passwords.PetalCredential(
-                                                id = guid,
-                                                domain = domain,
-                                                originUrl = origin.ifBlank { "https://$domain" },
-                                                username = finalUser,
-                                                password = finalPass
-                                            )
-                                        )
-                                        val editedEntry = org.mozilla.geckoview.Autocomplete.LoginEntry.Builder()
-                                            .origin(login.origin)
-                                            .formActionOrigin(login.formActionOrigin)
-                                            .httpRealm(login.httpRealm)
-                                            .username(finalUser)
-                                            .password(finalPass)
-                                            .guid(guid)
-                                            .build()
-                                        val editedOption = org.mozilla.geckoview.Autocomplete.LoginSaveOption(editedEntry)
-                                        geckoResult.complete(request.confirm(editedOption))
-                                    },
-                                    onNeverSave = {
-                                        com.petal.browser.passwords.PetalCredentialVault.addNeverSaveDomain(context, domain)
-                                        geckoResult.complete(request.dismiss())
-                                    },
-                                    onDismiss = {
-                                        geckoResult.complete(request.dismiss())
-                                    }
-                                )
-                            }
-                            existing.password != password -> {
-                                // Password changed: show Update Password Sheet
-                                com.petal.browser.passwords.PetalUpdatePasswordSheet.show(
-                                    activity = act,
-                                    domain = domain,
-                                    username = username,
-                                    newPassword = password,
-                                    onUpdate = { newPass ->
-                                        com.petal.browser.passwords.PetalCredentialVault.updatePassword(existing.id, newPass)
-                                        val editedEntry = org.mozilla.geckoview.Autocomplete.LoginEntry.Builder()
-                                            .origin(login.origin)
-                                            .formActionOrigin(login.formActionOrigin)
-                                            .httpRealm(login.httpRealm)
-                                            .username(username)
-                                            .password(newPass)
-                                            .guid(existing.id)
-                                            .build()
-                                        val editedOption = org.mozilla.geckoview.Autocomplete.LoginSaveOption(editedEntry)
-                                        geckoResult.complete(request.confirm(editedOption))
-                                    },
-                                    onDismiss = {
-                                        geckoResult.complete(request.dismiss())
-                                    }
-                                )
-                            }
-                            else -> {
-                                // Already up to date: mark last used
-                                com.petal.browser.passwords.PetalCredentialVault.markUsed(existing.id)
-                                geckoResult.complete(request.dismiss())
-                            }
-                        }
-                    }
-                    return geckoResult
+                    return GeckoResult.fromValue(request.dismiss())
                 }
 
                 override fun onLoginSelect(
                     session: GeckoSession,
                     request: GeckoSession.PromptDelegate.AutocompleteRequest<org.mozilla.geckoview.Autocomplete.LoginSelectOption>
                 ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse>? {
-                    val geckoResult = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
-                    val act = activityProvider()
-                    val options = request.options
-
-                    if (options.isEmpty()) {
-                        return GeckoResult.fromValue(request.dismiss())
-                    }
-
-                    if (options.size == 1 || act !is androidx.activity.ComponentActivity) {
-                        // Single match: auto-fill directly
-                        val option = options.first()
-                        val login = option.value
-                        login.guid?.let { com.petal.browser.passwords.PetalCredentialVault.markUsed(it) }
-                        return GeckoResult.fromValue(request.confirm(option))
-                    }
-
-                    // Multi-account selection: show Account Picker Sheet
-                    val credentials = options.map { opt ->
-                        val l = opt.value
-                        com.petal.browser.passwords.PetalCredential(
-                            id = l.guid ?: java.util.UUID.randomUUID().toString(),
-                            domain = l.origin.orEmpty(),
-                            originUrl = l.origin.orEmpty(),
-                            username = l.username.orEmpty(),
-                            password = l.password.orEmpty()
-                        )
-                    }
-
-                    act.runOnUiThread {
-                        com.petal.browser.passwords.PetalAccountPickerSheet.show(
-                            activity = act,
-                            domain = options.first().value.origin.orEmpty(),
-                            accounts = credentials,
-                            onAccountSelected = { selected ->
-                                val matchOpt = options.firstOrNull { it.value.guid == selected.id || it.value.username == selected.username }
-                                    ?: options.first()
-                                selected.id.let { com.petal.browser.passwords.PetalCredentialVault.markUsed(it) }
-                                geckoResult.complete(request.confirm(matchOpt))
-                            },
-                            onSuggestPassword = {
-                                val generated = com.petal.browser.passwords.PetalPasswordGenerator.generate()
-                                val clipboard = act.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
-                                clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Password", generated))
-                                com.petal.browser.view.PetalToast.show(act, "Strong password copied to clipboard")
-                                geckoResult.complete(request.dismiss())
-                            },
-                            onManagePasswords = {
-                                if (act is com.petal.browser.activity.MainActivity) {
-                                    act.openSettingsScreen()
-                                }
-                                geckoResult.complete(request.dismiss())
-                            },
-                            onDismiss = {
-                                geckoResult.complete(request.dismiss())
-                            }
-                        )
-                    }
-                    return geckoResult
+                    return GeckoResult.fromValue(request.dismiss())
                 }
 
                 override fun onFilePrompt(
@@ -1121,20 +964,7 @@ object PetalEngineBridge {
                 }
 
 
-                // Autofill Gaps: Credit Card, Address & FedCM (Identity-Credential)
-                // Note: Credit card autofill, physical address autofill, and FedCM
-                // (Federated Credential Management) prompts are currently not supported in Prism Browser.
-                // Dismissing them immediately prevents UI hangs and unhandled Gecko promise rejections.
-                //
-                // Architectural Note - Credit Card / FedCM Handling:
-                // 1. Credit Card Storage & Selection:
-                //    - Store cards encrypted in PetalCredentialVault (Tink AES-256-GCM / Android Keystore).
-                //    - Material 3 Expressive bottom sheets for card selection and save confirmation.
-                // 2. Address Autofill:
-                //    - Encrypted address storage for billing/shipping fields.
-                //    - Address picker bottom sheet conforming to Material 3 Design.
-                // 3. FedCM (Identity Credential):
-                //    - Material 3 Expressive provider and account chooser sheets.
+                // Unsupported credential prompts are dismissed to avoid accepting or persisting credentials.
                 //    - Privacy policy sheet and consent flow.
 
 

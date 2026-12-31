@@ -321,12 +321,8 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_drm", false)
     }
 
-    override val loginAutofillEnabled: Flow<Boolean> = preferenceFlow("sp_login_autofill_enabled") {
-        sp.getBoolean("sp_login_autofill_enabled", false)
-    }
-
-    override val clearOnExit: Flow<Boolean> = preferenceFlow(setOf("sp_clear_quit", "sp_clear_on_exit")) {
-        sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
+    override val clearCookiesOnExit: Flow<Boolean> = preferenceFlow("sp_clear_cookies_on_exit") {
+        sp.getBoolean("sp_clear_cookies_on_exit", true)
     }
 
     // Accessibility & Display
@@ -407,6 +403,11 @@ class SettingsRepositoryImpl @Inject constructor(
     override val addressBarStyle: Flow<String> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_ADDRESS_BAR_STYLE) {
         sp.getString(com.petal.browser.ui.components.BarPrefs.KEY_ADDRESS_BAR_STYLE, com.petal.browser.ui.components.BarPrefs.STYLE_CLASSIC) ?: com.petal.browser.ui.components.BarPrefs.STYLE_CLASSIC
     }
+
+    override val addressBarToolbarMode: Flow<String> =
+        preferenceFlow(com.petal.browser.ui.components.BarSettings.KEY_TOOLBAR_MODE) {
+            sp.getString(com.petal.browser.ui.components.BarSettings.KEY_TOOLBAR_MODE, "COMPACT") ?: "COMPACT"
+        }
 
     override val mergeLeading: Flow<String> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_MERGE_LEADING) {
         sp.getString(com.petal.browser.ui.components.BarPrefs.KEY_MERGE_LEADING, com.petal.browser.ui.components.BarPrefs.DEFAULT_MERGE_LEADING) ?: com.petal.browser.ui.components.BarPrefs.DEFAULT_MERGE_LEADING
@@ -874,16 +875,8 @@ class SettingsRepositoryImpl @Inject constructor(
         com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
     }
 
-    override suspend fun setLoginAutofillEnabled(enabled: Boolean) {
-        sp.edit().putBoolean("sp_login_autofill_enabled", enabled).apply()
-        com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
-    }
-
-    override suspend fun setClearOnExit(enabled: Boolean) {
-        sp.edit()
-            .putBoolean("sp_clear_quit", enabled)
-            .putBoolean("sp_clear_on_exit", enabled)
-            .apply()
+    override suspend fun setClearCookiesOnExit(enabled: Boolean) {
+        sp.edit().putBoolean("sp_clear_cookies_on_exit", enabled).apply()
     }
 
     override suspend fun setCrossSiteTracking(strict: Boolean) {
@@ -920,10 +913,8 @@ class SettingsRepositoryImpl @Inject constructor(
             .putBoolean("sp_bounce_tracking", true)
             .putBoolean("sp_canvas_letterboxing", true)
             .putBoolean("sp_drm", false)
-            .putBoolean("sp_login_autofill_enabled", false)
             .putBoolean("sp_tor_proxy_enabled", false)
-            .putBoolean("sp_clear_quit", true)
-            .putBoolean("sp_clear_on_exit", true)
+            .putBoolean("sp_clear_cookies_on_exit", true)
             .apply()
         com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
     }
@@ -1001,6 +992,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setAddressBarStyle(style: String) {
         sp.edit().putString(com.petal.browser.ui.components.BarPrefs.KEY_ADDRESS_BAR_STYLE, style).apply()
+    }
+
+    override suspend fun setAddressBarToolbarMode(mode: String) {
+        sp.edit().putString(com.petal.browser.ui.components.BarSettings.KEY_TOOLBAR_MODE, mode).apply()
     }
 
     override suspend fun setMergeLeading(leading: String) {

@@ -17,14 +17,12 @@ class TabSessionAndCacheAuditTest {
         cookie: Boolean = false,
         indexedDb: Boolean = false,
         permissions: Boolean = false,
-        autofill: Boolean = false,
     ): SharedPreferences {
         val sp = mock(SharedPreferences::class.java)
         `when`(sp.getBoolean("sp_clear_cache", false)).thenReturn(cache)
         `when`(sp.getBoolean("sp_clear_cookie", true)).thenReturn(cookie)
         `when`(sp.getBoolean("sp_clearIndexedDB", false)).thenReturn(indexedDb)
         `when`(sp.getBoolean("sp_clear_permissions", false)).thenReturn(permissions)
-        `when`(sp.getBoolean("sp_clear_autofill", false)).thenReturn(autofill)
         return sp
     }
 
@@ -41,14 +39,12 @@ class TabSessionAndCacheAuditTest {
             cookie = true,
             indexedDb = true,
             permissions = true,
-            autofill = true,
         )
         val expected = PetalCacheManager.Flags.ALL_CACHES or
             PetalCacheManager.Flags.COOKIES or
             PetalCacheManager.Flags.DOM_WEB_STORAGE or
         PetalCacheManager.Flags.SITE_SETTINGS or
-            PetalCacheManager.Flags.PERMISSIONS or
-            PetalCacheManager.Flags.AUTH_SESSIONS
+            PetalCacheManager.Flags.PERMISSIONS
         assertEquals(expected, PetalBrowserUtils.clearCacheFlagsForPrefs(sp))
     }
 

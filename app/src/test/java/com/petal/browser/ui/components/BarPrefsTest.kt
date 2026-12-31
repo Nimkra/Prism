@@ -35,13 +35,12 @@ class BarPrefsTest {
     }
 
     @Test
-    fun testBarActionParserValid() {
+    fun testBarActionParserIgnoresRemovedHistoryAction() {
         val actions = BarAction.parseActionList("TABS,NEW_TAB,HISTORY,MENU")
-        assertEquals(4, actions.size)
+        assertEquals(3, actions.size)
         assertEquals(BarAction.TABS, actions[0])
         assertEquals(BarAction.NEW_TAB, actions[1])
-        assertEquals(BarAction.HISTORY, actions[2])
-        assertEquals(BarAction.MENU, actions[3])
+        assertEquals(BarAction.MENU, actions[2])
     }
 
     @Test

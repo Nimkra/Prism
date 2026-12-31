@@ -5,9 +5,13 @@
 
 ## Summary
 
-The code has meaningful GeckoView privacy controls and a private credential vault, but some privacy claims exceed what the current storage and lifecycle code guarantees. The selected retention policy is now implemented: normal history and tab URLs are not persisted, old history/session data is purged at startup, and clean-exit cleanup defaults on with cookie clearing included. Cleanup waits for asynchronous Gecko completion and keeps retry state on failure. Manual JSON backups remain unencrypted, and abrupt process termination can still interrupt cleanup.
+The code has meaningful GeckoView privacy controls, but some privacy claims exceed what the current storage and lifecycle code guarantees. The browser password manager and login Autofill have been removed; an upgrade migration deletes locally stored vault and Gecko login data. Global browsing-history recording and surfaces are removed, while active tabs retain ordinary Back/Forward navigation. Clean-exit cookie clearing defaults on and clears cookies only. Manual JSON backups remain unencrypted, user-created backup files are not changed, and abrupt process termination can still interrupt cleanup.
 
 This audit makes targeted changes to remove persisted search/history/session data, exclude app data from Android backup rules, sanitize diagnostic URLs, disable live logging in release builds, fail closed when a selected SOCKS route cannot be configured, prevent two out-of-Gecko request paths from bypassing that route, and harden release signing/CI. The user chose the sign-out tradeoff of clearing cookies on a clean exit by default; force-stops and crashes remain best-effort only.
+
+## Password-manager removal
+
+The prior release contained a password-vault activity and an Android Autofill service. Both have been removed, along with password backup/sync UI. A one-time startup migration deletes local vault files, Gecko login storage, and the old Keystore alias; the migration has not been verified on a physical device. Copies in user-created backup files are outside app storage and are not modified.
 
 ## A. Checklist status matrix
 
@@ -17,8 +21,8 @@ Status definitions: **Implemented** means code is present; it does not imply dev
 
 | Checklist item | Status | Evidence |
 |---|---|---|
-| Search terms and navigation history are not persisted | **Implemented; runtime verification pending** | Recent-search keys are purged and no longer written. Gecko history tracking and direct Places visit recording are disabled; existing Places history is cleared at startup. Recently closed entries are memory-only. |
-| Cookies clear at the intended lifecycle, including crash/restart | **Partial / high risk** | The master clean-exit setting and cookie category both default on. Exit cleanup now waits for Gecko/storage completion; failures retain dirty/pending markers for startup/WorkManager retry. A crash, force-stop, or power loss can interrupt cleanup and has not been device-tested. |
+| Global search terms and browsing history are not persisted | **Implemented; runtime verification pending** | History UI, omnibox suggestions, and visit recording are removed. A one-time migration purges Places/legacy history and stored search terms. Per-tab navigation remains available in the active session. |
+| Cookies clear on a clean app exit | **Partial / high risk** | Cookie clearing defaults on and is independent of cache, tabs, and site storage. Exit cleanup waits for Gecko/storage completion; failures retain dirty/pending markers for startup/WorkManager retry. A crash, force-stop, or power loss can interrupt cleanup and has not been device-tested. |
 | Complete site-data clearing | **Partial** | [PetalCacheManager.kt](../app/src/main/java/com/petal/browser/unit/PetalCacheManager.kt) maps cache, DOM storage, cookies, auth sessions, permissions, and site settings to Gecko flags and has a per-site path. No clean-device tests confirm LocalStorage, IndexedDB, Cache Storage, service workers, permissions, or data re-creation by open tabs. |
 | Supported GeckoView `StorageController` APIs and flags | **Partial** | [PetalGeckoRuntime.kt](../app/src/main/java/com/petal/browser/engine/gecko/PetalGeckoRuntime.kt) calls `StorageController` and reports its asynchronous result through exit cleanup. Gradle pins GeckoView Beta `161.0.20261118090429`; no device test against that runtime or open-session clearing test was performed. |
 | Private/normal data separation and restore | **Partial** | Normal tab session writes/restores are disabled; prior session files, backups, legacy session preferences, tab metadata, thumbnails, and recently-closed records are purged. Private data disposal remains GeckoView-owned. No on-device isolation test was performed. |
@@ -45,7 +49,7 @@ Status definitions: **Implemented** means code is present; it does not imply dev
 | Release signing, update verification, provenance, key handling | **Partial** | Release publication now requires configured signing secrets; PRs use the debug keystore and cannot publish. APK provenance attestation is configured. No release APK was built, no signing key was available for continuity checks, and no store/update installation test was performed. The in-app updater was removed earlier; Android package installation verifies APK signatures. |
 | Exported components, intents, URI handling, downloads, external launches, native bridges | **Partial / needs deeper review** | Exported browser/viewer/custom-tab/PWA components and permission-protected services are declared in [AndroidManifest.xml](../app/src/main/AndroidManifest.xml). The `FileProvider` is non-exported, but [provider_paths.xml](../app/src/main/res/xml/provider_paths.xml) grants broad root paths for external storage, files, and cache. URI callers and native bridges were not exhaustively tested. |
 | Production builds are non-debuggable and do not log sensitive values | **Partial** | Live diagnostic server/file/logcat capture is now debug-build-only and opt-in; Gecko console and remote debugging are tied to the debuggable flag. URL-like values are redacted in app logs/crash reports/diagnostic exports, and direct URL-bearing navigation logs were removed. A release APK was not built or inspected. |
-| Sensitive local data encryption and Android backups | **Partial** | [PetalCredentialVault.kt](../app/src/main/java/com/petal/browser/passwords/PetalCredentialVault.kt) uses Android Keystore AES-GCM. Android backup is disabled and cloud/device-transfer rules exclude app data in [AndroidManifest.xml](../app/src/main/AndroidManifest.xml) and the two backup XML rules. Browser profile data is not app-level encrypted; manual JSON backups remain unencrypted. New backups omit browsing history and tab sessions, but old backup files/datasets are not removed. |
+| Sensitive local data encryption and Android backups | **Partial** | The browser credential vault has been removed; the upgrade migration deletes its local files and old Gecko logins. Android backup is disabled and cloud/device-transfer rules exclude app data in [AndroidManifest.xml](../app/src/main/AndroidManifest.xml) and the two backup XML rules. Browser profile data is not app-level encrypted; manual JSON backups remain unencrypted. New backups omit global browsing history but can include selected tab sessions; old backup files are not removed. |
 | Permissions match supported features and fail gracefully | **Partial** | Camera, microphone, and location permissions are not declared; the privacy policy now says those web workflows may be unavailable. Media-read permissions remain. `QUERY_ALL_PACKAGES` is removed by the manifest merge directive; actual permission-denial UX still needs device testing. |
 
 ### P2 — Tracking and fingerprinting
@@ -63,7 +67,7 @@ Status definitions: **Implemented** means code is present; it does not imply dev
 | Checklist item | Status | Evidence |
 |---|---|---|
 | Isolated temporary identities with separate cookies/storage/permissions/tab state | **Partial** | Private sessions use Gecko private mode and are excluded from any tab persistence. No separate Gecko runtime/profile or runtime isolation test was established. |
-| Per-site clearing and clear-on-exit controls | **Partial** | Per-site clearing remains; clear-on-exit defaults on and includes cookies. Async completion is propagated through [PetalCacheManager.kt](../app/src/main/java/com/petal/browser/unit/PetalCacheManager.kt) and [PetalBrowserUtils.kt](../app/src/main/java/com/petal/browser/unit/PetalBrowserUtils.kt). Folder sync pauses while clear-on-exit is enabled. |
+| Per-site clearing and clear-on-exit controls | **Partial** | Per-site clearing remains; clear-on-exit defaults on and clears cookies only. Async completion is propagated through [PetalCacheManager.kt](../app/src/main/java/com/petal/browser/unit/PetalCacheManager.kt) and [PetalBrowserUtils.kt](../app/src/main/java/com/petal/browser/unit/PetalBrowserUtils.kt). Folder sync pauses while clear-on-exit is enabled. |
 | Cleanup survives crashes without deleting retained data | **Partial / high risk** | Failed/incomplete cleanup leaves retry markers and the WorkManager worker waits for Gecko completion. A force-stop, crash, or reboot can still interrupt the operation; race testing is still required. |
 | Per-site permissions, temporary grants, per-site JavaScript | **Partial** | Gecko site-permission components and a permission delegate are present. A complete user-facing revoke/temporary-grant workflow and per-site JavaScript control were not verified. |
 
@@ -73,7 +77,7 @@ Status definitions: **Implemented** means code is present; it does not imply dev
 |---|---|---|
 | Privacy dashboard with verified blocked-request metrics | **Partial** | The ad blocker exposes a local blocked counter and settings display it; correctness/persistence are not validated. Live diagnostics are not a privacy dashboard. |
 | Emergency clearing, exceptions, tradeoff explanations | **Partial** | A New Identity/panic clear and local exceptions exist. Clear-on-exit, persistence, and proxy limitations are not yet explained consistently across all settings. |
-| Honest network/storage/retention policy | **Partial** | [PRIVACY_POLICY.md](../PRIVACY_POLICY.md) and [README.md](../README.md) now disclose non-persistence of normal history/session URLs, default clean-exit cookie clearing, manual backup encryption limits, backup exclusions, and SOCKS-route limits. An endpoint-by-endpoint network inventory remains open. |
+| Honest network/storage/retention policy | **Partial** | [PRIVACY_POLICY.md](../PRIVACY_POLICY.md) and [README.md](../README.md) disclose removal of global history and local password storage, default cookie-only clean-exit clearing, manual backup limits, backup exclusions, and SOCKS-route limits. An endpoint-by-endpoint network inventory remains open. |
 | Minimal accessible UI and startup/memory/tab benchmarks | **Unverified** | No accessibility audit or device performance benchmark was run. |
 
 ## B. Prioritized implementation plan
@@ -92,8 +96,9 @@ Status definitions: **Implemented** means code is present; it does not imply dev
 ## C. Changes made in this audit
 
 - Removed writes to the dedicated recent-search preference store and purged legacy search/dismissed-suggestion keys on startup.
-- Disabled normal navigation-history recording and tab-session persistence; purged existing Places history, saved/legacy session URLs, and recently-closed records. Recently closed entries now remain in memory only, and manual backups omit/ignore tab sessions.
-- Enabled clear-on-exit by default and included cookies/auth sessions by default. Exit cleanup waits for asynchronous Gecko/cache completion and preserves dirty/pending markers for retry on failure; folder sync is paused while this setting is active.
+- Removed global history recording, listing, omnibox suggestions, and backup/sync support; purged existing Places history and stored search terms. Per-tab Back/Forward remains available in open tabs; recently closed entries remain in memory only.
+- Enabled cookie-only clear-on-exit by default. Exit cleanup waits for asynchronous Gecko/cache completion and preserves dirty/pending markers for retry on failure; folder sync is paused while this setting is active.
+- Removed the password manager and login Autofill, plus password backup/sync surfaces. Added a one-time migration to delete local saved-password data; device verification remains outstanding.
 - Excluded app data from Android cloud-backup and device-transfer rules; documented that manual JSON backups remain unencrypted.
 - Made live logging opt-in and debug-only, removed wildcard CORS from its loopback server, removed direct URL-bearing logs, and sanitized URLs in diagnostics/crash reports.
 - Validated SOCKS host/port configuration and aborts Gecko startup rather than silently reverting to direct traffic; skips two known out-of-Gecko request paths while the route is selected.
@@ -113,7 +118,7 @@ No commits were created. The worktree already contains extensive unrelated modif
 ### Manual test plan
 
 1. On an upgrade from an existing profile, verify Places history, saved tab sessions, legacy tab state, and recently-closed records are purged; browse and restart to confirm none are written back.
-2. Set a test cookie/login, leave clear-on-exit enabled, then test normal exit, force-stop, crash, and reboot. Confirm a clean exit removes cookies/auth sessions and that interrupted cleanup is retried.
+2. Set a test cookie/login, leave clear-on-exit enabled, then test normal exit, force-stop, crash, and reboot. Confirm a clean exit removes cookies only and that interrupted cleanup is retried.
 3. Use controlled pages to set cookies, LocalStorage, IndexedDB, Cache Storage, and a service worker; clear site data with tabs open and closed, then restart and verify each store.
 4. Compare normal and private sessions for cookies, storage, permissions, history, and tab restoration.
 5. Test third-party cookie partitioning, query stripping, bounce protection, tracker blocking, and false positives with reproducible test pages.

@@ -12,7 +12,7 @@
  * Features:
  * 1. Debounced live autocomplete suggestions (Google / DuckDuckGo / Bing, per
  *    the user's sp_search_engine preference), matching the old dialog's engine support.
- * 2. SQLite local search/browsing history suggestions with a history clock icon
+ * 2. Local bookmarks and open-tab matches, without storing navigation or search history
  *    vs a search magnifying-glass icon.
  * 3. Clickable query rows with diagonal insert arrow buttons (NorthWest) that
  *    copy the suggestion into the field without submitting it, Chrome-style.
@@ -110,7 +110,7 @@ import com.petal.browser.R
 
 // Commands reachable from the address bar by typing "/" as the very first character. The host decides how each one is executed (see the `onCommand` parameter).
 enum class PetalOmniboxCommand {
-    TABS, NEW_TAB, NEW_INCOGNITO_TAB, HISTORY, BOOKMARKS, DOWNLOADS, SETTINGS, READER_MODE
+    TABS, NEW_TAB, NEW_INCOGNITO_TAB, BOOKMARKS, DOWNLOADS, SETTINGS, READER_MODE
 }
 
 private class SlashCommandSpec(
@@ -133,8 +133,6 @@ private fun rememberSlashCommandSpecs(): List<SlashCommandSpec> = listOf(
         stringResource(R.string.ui_slash_new_tab), stringResource(R.string.ui_slash_new_tab_desc), Icons.Rounded.Add, PetalGroupRole.Primary),
     SlashCommandSpec(PetalOmniboxCommand.NEW_INCOGNITO_TAB, "incognito", listOf("private", "newincognito"),
         stringResource(R.string.ui_slash_incognito), stringResource(R.string.ui_slash_incognito_desc), Icons.Rounded.VisibilityOff, PetalGroupRole.Tertiary),
-    SlashCommandSpec(PetalOmniboxCommand.HISTORY, "history", listOf("recent", "visited"),
-        stringResource(R.string.ui_slash_history), stringResource(R.string.ui_slash_history_desc), Icons.Rounded.History, PetalGroupRole.Secondary),
     SlashCommandSpec(PetalOmniboxCommand.BOOKMARKS, "bookmarks", listOf("saved", "favorites", "star"),
         stringResource(R.string.ui_slash_bookmarks), stringResource(R.string.ui_slash_bookmarks_desc), Icons.Rounded.Bookmark, PetalGroupRole.Secondary),
     SlashCommandSpec(PetalOmniboxCommand.DOWNLOADS, "downloads", listOf("files", "download"),
@@ -244,11 +242,10 @@ private fun SlashCommandRow(spec: SlashCommandSpec, onRun: (PetalOmniboxCommand)
     }
 }
 
-enum class SuggestionSource { RECENT_SEARCH, BROWSING_HISTORY, SEARCH_ENGINE, SWITCH_TO_TAB, BOOKMARK }
+enum class SuggestionSource { SEARCH_ENGINE, SWITCH_TO_TAB, BOOKMARK }
 
 data class OmniboxSuggestion(
     val query: String,
-    val isHistory: Boolean,
     val source: SuggestionSource = SuggestionSource.SEARCH_ENGINE,
     val targetUrl: String? = null,
     val tabIndex: Int = -1
@@ -276,12 +273,6 @@ private fun smartEllipsize(text: String, isUrl: Boolean, maxChars: Int = 48): St
         text.take(maxChars) + "\u2026"
     }
 }
-
-private data class LocalHistoryItem(
-    val title: String,
-    val url: String,
-    val time: Long
-)
 
 object PetalOmniboxBridge {
 
@@ -507,33 +498,6 @@ fun PetalOmniboxPage(
         }
     }
 
-    // Fetch local search/browsing history from SQLite database (only when not in Incognito).
-    // Records are sorted by most-recently-visited first (Firefox AwesomeBar convention).
-    val localHistoryList = remember(isIncognito) {
-        if (isIncognito) {
-            emptyList<LocalHistoryItem>()
-        } else {
-            val list = mutableListOf<LocalHistoryItem>()
-            try {
-                val action = HistoryBookmarkRepository(context)
-                action.open(false)
-                val records: List<Record> = action.listHistory(context)
-                action.close()
-                // Sort by time descending so most-recently-visited titles/urls appear first
-                records.sortedByDescending { it.time }.forEach { r ->
-                    val url = r.url?.trim() ?: ""
-                    val title = r.title?.trim() ?: ""
-                    if (url.isNotBlank() || title.isNotBlank()) {
-                        list.add(LocalHistoryItem(title = title, url = url, time = r.time))
-                    }
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-            list.distinctBy { it.url.ifBlank { it.title } }
-        }
-    }
-
     // Fetch local bookmarks for omnibox suggestion matches
     val localBookmarksList = remember(isIncognito) {
         if (isIncognito) {
@@ -554,7 +518,6 @@ fun PetalOmniboxPage(
     // Debounced search query handler with solid long multi-word query support
     LaunchedEffect(queryState.text, removedSuggestions, isIncognito, currentEngineIndexStr) {
         val currentText = queryState.text.trim()
-        val savedQueries = emptyList<String>()
         if (currentText.isEmpty()) {
             com.petal.browser.motion.MotionGate.postAfterTransition {
                 if (queryState.text.trim().isNotEmpty()) return@postAfterTransition
@@ -573,7 +536,6 @@ fun PetalOmniboxPage(
             }.take(2).map { (title, url, index) ->
                 OmniboxSuggestion(
                     query = title.ifBlank { url },
-                    isHistory = false,
                     source = SuggestionSource.SWITCH_TO_TAB,
                     targetUrl = url,
                     tabIndex = index
@@ -590,46 +552,14 @@ fun PetalOmniboxPage(
             }.take(3).map { rec ->
                 OmniboxSuggestion(
                     query = rec.title?.ifBlank { rec.url } ?: rec.url ?: "",
-                    isHistory = false,
                     source = SuggestionSource.BOOKMARK,
                     targetUrl = rec.url
                 )
             }
 
-            val savedMatches = savedQueries
-                .filter { query ->
-                    val lower = query.lowercase()
-                    (lower.contains(lowerCurrent) || queryTokens.all { lower.contains(it) }) && !removedSuggestions.contains(query)
-                }
-                .take(4)
-                .map { OmniboxSuggestion(it, isHistory = true, source = SuggestionSource.RECENT_SEARCH) }
-
-            val localMatches = localHistoryList
-                .filter { rec ->
-                    val titleLower = rec.title.lowercase()
-                    val urlLower = rec.url.lowercase()
-                    val matches = titleLower.contains(lowerCurrent) || urlLower.contains(lowerCurrent) ||
-                            queryTokens.all { titleLower.contains(it) || urlLower.contains(it) }
-                    val notRemoved = !removedSuggestions.contains(rec.title) && !removedSuggestions.contains(rec.url)
-                    val notInSaved = savedMatches.none { it.query.equals(rec.title, ignoreCase = true) || it.query.equals(rec.url, ignoreCase = true) }
-                    matches && notRemoved && notInSaved
-                }
-                .take(4 - savedMatches.size)
-                .map { rec ->
-                    OmniboxSuggestion(
-                        query = rec.title.ifBlank { rec.url },
-                        isHistory = true,
-                        source = SuggestionSource.BROWSING_HISTORY,
-                        targetUrl = rec.url
-                    )
-                }
-
-            val historyMatches = savedMatches + localMatches
-
             val isDirectUrl = com.petal.browser.unit.PetalBrowserUtils.isURL(currentText)
             val directItem = OmniboxSuggestion(
                 query = currentText,
-                isHistory = false,
                 source = SuggestionSource.SEARCH_ENGINE,
                 targetUrl = if (isDirectUrl) {
                     if (currentText.contains("://")) currentText
@@ -646,7 +576,6 @@ fun PetalOmniboxPage(
                 }
                 combined.addAll(matchedTabs)
                 combined.addAll(matchedBookmarks)
-                combined.addAll(historyMatches)
                 suggestions = combined
             }
         }
@@ -1157,8 +1086,6 @@ fun PetalOmniboxPage(
                                                     // Section header
                                                     val headerLabel = when (row.source) {
                                                         SuggestionSource.SWITCH_TO_TAB -> stringResource(R.string.ui_switch_to_tab)
-                                                        SuggestionSource.RECENT_SEARCH -> stringResource(R.string.ui_recent_searches)
-                                                        SuggestionSource.BROWSING_HISTORY -> stringResource(R.string.ui_from_browsing_history)
                                                         SuggestionSource.SEARCH_ENGINE -> stringResource(R.string.ui_search_suggestions)
                                                         SuggestionSource.BOOKMARK -> stringResource(R.string.ui_bookmarks)
                                                     }
@@ -1194,22 +1121,16 @@ fun PetalOmniboxPage(
                                                         isDirectEngineNav -> Icons.Rounded.Language
                                                         payload.source == SuggestionSource.SWITCH_TO_TAB -> Icons.Rounded.Tab
                                                         payload.source == SuggestionSource.BOOKMARK -> Icons.Rounded.Bookmark
-                                                        payload.source == SuggestionSource.RECENT_SEARCH -> Icons.Rounded.History
-                                                        payload.source == SuggestionSource.BROWSING_HISTORY -> Icons.Rounded.History
                                                         else -> Icons.Rounded.Search
                                                     }
                                                     val badgeContainer = when (payload.source) {
                                                         SuggestionSource.SWITCH_TO_TAB -> MaterialTheme.colorScheme.tertiaryContainer
                                                         SuggestionSource.BOOKMARK -> MaterialTheme.colorScheme.primaryContainer
-                                                        SuggestionSource.RECENT_SEARCH -> MaterialTheme.colorScheme.secondaryContainer
-                                                        SuggestionSource.BROWSING_HISTORY -> MaterialTheme.colorScheme.tertiaryContainer
                                                         SuggestionSource.SEARCH_ENGINE -> MaterialTheme.colorScheme.primaryContainer
                                                     }
                                                     val badgeTint = when (payload.source) {
                                                         SuggestionSource.SWITCH_TO_TAB -> MaterialTheme.colorScheme.onTertiaryContainer
                                                         SuggestionSource.BOOKMARK -> MaterialTheme.colorScheme.onPrimaryContainer
-                                                        SuggestionSource.RECENT_SEARCH -> MaterialTheme.colorScheme.onSecondaryContainer
-                                                        SuggestionSource.BROWSING_HISTORY -> MaterialTheme.colorScheme.onTertiaryContainer
                                                         SuggestionSource.SEARCH_ENGINE -> MaterialTheme.colorScheme.onPrimaryContainer
                                                     }
 
@@ -1265,7 +1186,7 @@ fun PetalOmniboxPage(
                                                                     style = PetalText.listItemTitle,
                                                                     color = MaterialTheme.colorScheme.onSurface
                                                                 )
-                                                                if (!payload.targetUrl.isNullOrBlank() && (payload.source == SuggestionSource.SWITCH_TO_TAB || payload.source == SuggestionSource.BOOKMARK || payload.source == SuggestionSource.BROWSING_HISTORY)) {
+                                                                if (!payload.targetUrl.isNullOrBlank() && (payload.source == SuggestionSource.SWITCH_TO_TAB || payload.source == SuggestionSource.BOOKMARK)) {
                                                                     Text(
                                                                         text = smartEllipsize(payload.targetUrl, true, maxChars = 60),
                                                                         style = PetalText.listItemMeta,
@@ -1291,7 +1212,7 @@ fun PetalOmniboxPage(
                                                             }
                                                         },
                                                         trailing = {
-                                                            val insertText = if (!payload.targetUrl.isNullOrBlank() && (payload.source == SuggestionSource.BROWSING_HISTORY || payload.source == SuggestionSource.BOOKMARK || payload.source == SuggestionSource.SWITCH_TO_TAB || isDirectEngineNav)) {
+                                                            val insertText = if (!payload.targetUrl.isNullOrBlank() && (payload.source == SuggestionSource.BOOKMARK || payload.source == SuggestionSource.SWITCH_TO_TAB || isDirectEngineNav)) {
                                                                 payload.targetUrl
                                                             } else {
                                                                 payload.query
@@ -1325,7 +1246,7 @@ fun PetalOmniboxPage(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             icon = {
                 Icon(
-                    imageVector = if (item.isHistory) Icons.Rounded.DeleteSweep else Icons.Rounded.RemoveCircleOutline,
+                    imageVector = Icons.Rounded.RemoveCircleOutline,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(32.dp)
@@ -1340,7 +1261,7 @@ fun PetalOmniboxPage(
             },
             text = {
                 Text(
-                    text = stringResource(R.string.ui_remove_from_search_suggestions, item.query, if (item.isHistory) " This will also delete it from your browsing history." else ""),
+                    text = stringResource(R.string.ui_remove_from_search_suggestions, item.query, ""),
                     style = PetalText.dialogBody,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1357,22 +1278,6 @@ fun PetalOmniboxPage(
                         suggestions = suggestions.filter {
                             !it.query.equals(targetQuery, ignoreCase = true) &&
                                 (targetUrl.isNullOrBlank() || !it.targetUrl.equals(targetUrl, ignoreCase = true))
-                        }
-
-                        if (item.isHistory) {
-                            Thread {
-                                try {
-                                    val action = HistoryBookmarkRepository(context)
-                                    action.open(true)
-                                    if (!targetUrl.isNullOrBlank()) {
-                                        action.deleteURL(targetUrl, com.petal.browser.database.HistoryBookmarkContract.TABLE_HISTORY)
-                                    }
-                                    action.deleteHistoryByTitle(targetQuery)
-                                    action.close()
-                                } catch (e: Exception) {
-                                    e.printStackTrace()
-                                }
-                            }.start()
                         }
 
                         coroutineScope.launch {
