@@ -302,7 +302,7 @@ jobs:
           persist-credentials: false
 
       - name: Download release APKs
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: petal-browser-apks
           path: release_apks
