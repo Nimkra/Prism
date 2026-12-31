@@ -349,26 +349,21 @@ class DownloadEngineV2Test {
         val text = """
             Grab these: https://example.com/a.zip, and (https://example.com/b.mp4).
             again https://EXAMPLE.com/a.zip/ and https://example.com/a.zip#frag
-            magnet:?xt=urn:btih:ABCDEF1234567890ABCDEF1234567890ABCDEF12&dn=My+File
-            same magnet magnet:?xt=urn:btih:abcdef1234567890abcdef1234567890abcdef12
             ftp://nope.example.com/x javascript:alert(1)
         """.trimIndent()
         val links = PetalLinkImport.extract(text)
-        assertEquals(3, links.size)
+        assertEquals(2, links.size)
         assertEquals("https://example.com/a.zip", links[0].url)
         assertEquals(PetalLinkImport.Kind.FILE, links[0].kind)
         assertEquals(PetalLinkImport.Kind.MEDIA, links[1].kind)
-        assertEquals(PetalLinkImport.Kind.MAGNET, links[2].kind)
-        assertEquals("My File", links[2].suggestedName)
     }
 
     @Test
     fun filterAndEmptyInput() {
-        val links = PetalLinkImport.extract("https://a.test/x.zip https://a.test/y.mp3 magnet:?xt=urn:btih:ABCDEF1234567890ABCDEF1234567890ABCDEF12")
+        val links = PetalLinkImport.extract("https://a.test/x.zip https://a.test/y.mp3")
         assertEquals(1, PetalLinkImport.filter(links, PetalLinkImport.Filter.FILES).size)
         assertEquals(1, PetalLinkImport.filter(links, PetalLinkImport.Filter.MEDIA).size)
-        assertEquals(1, PetalLinkImport.filter(links, PetalLinkImport.Filter.MAGNET).size)
-        assertEquals(3, PetalLinkImport.filter(links, PetalLinkImport.Filter.ALL).size)
+        assertEquals(2, PetalLinkImport.filter(links, PetalLinkImport.Filter.ALL).size)
         assertTrue(PetalLinkImport.extract(null).isEmpty())
         assertTrue(PetalLinkImport.extract("no links here").isEmpty())
     }

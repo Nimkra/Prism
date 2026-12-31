@@ -117,7 +117,7 @@ fun PetalAccountScreen(
     // security prefs (live)
     var appLockOn by remember { mutableStateOf(sp.getBoolean("sp_app_lock_enabled", false)) }
     var appLockType by remember { mutableStateOf(sp.getString("sp_app_lock_type", "FINGERPRINT") ?: "FINGERPRINT") }
-    var clearOnExit by remember { mutableStateOf(sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)) }
+    var clearOnExit by remember { mutableStateOf(sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)) }
     var httpsOnly by remember { mutableStateOf(sp.getBoolean("sp_https_only", false)) }
     DisposableEffect(sp) {
         val l = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -127,12 +127,12 @@ fun PetalAccountScreen(
                 "sp_https_only", "profileStandard_httpsOnly" ->
                     httpsOnly = sp.getBoolean("sp_https_only", sp.getBoolean("profileStandard_httpsOnly", false))
                 "sp_clear_quit", "sp_clear_on_exit" ->
-                    clearOnExit = sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)
+                    clearOnExit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
             }
             if (key == null) {
                 appLockType = sp.getString("sp_app_lock_type", "FINGERPRINT") ?: "FINGERPRINT"
                 httpsOnly = sp.getBoolean("sp_https_only", sp.getBoolean("profileStandard_httpsOnly", false))
-                clearOnExit = sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)
+                clearOnExit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
             }
         }
         sp.registerOnSharedPreferenceChangeListener(l)

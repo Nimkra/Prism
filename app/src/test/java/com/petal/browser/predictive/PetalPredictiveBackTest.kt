@@ -192,6 +192,6 @@ class PetalPredictiveBackTest {
             ),
         )
         assertFalse(PetalBackStyle.Aosp.usesSpringCommit)
-        assertTrue(PetalBackStyle.Petal.usesSpringCommit)
+        assertTrue(PetalBackStyle.Prism.usesSpringCommit)
     }
 }

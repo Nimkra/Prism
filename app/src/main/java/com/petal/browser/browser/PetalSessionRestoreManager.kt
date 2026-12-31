@@ -27,11 +27,9 @@ import java.util.UUID
 
 /**
  * PetalSessionRestoreManager
- * Official Mozilla Android Components SessionStorage persistence and restore
- * orchestrator for Prism Browser.
+ * Clears legacy and saved normal-tab state for Prism's no-session-persistence policy.
  *
- * BrowserStore in [PetalEngineStore] is the single source of truth for in-memory tab state.
- * Persistence to disk is handled by SessionStorage write on onStop/onPause.
+ * BrowserStore in [PetalEngineStore] remains the source of truth for in-memory tab state.
  */
 // Pure plan for restoring the saved session into a store that may already hold tabs.
 data class SessionMergePlan(val restoreIds: List<String>, val selectId: String?, val restoreBefore: Boolean)
@@ -136,20 +134,15 @@ object PetalSessionRestoreManager {
         }
     }
 
-    /**
-     * Flushes open tabs state into BrowserStore (including full engineSessionState history stacks
-     * and active indices) and writes the snapshot to disk via SessionStorage asynchronously.
-     * When [isStopping] is true, awaits completion for up to 300ms before returning so the
-     * process can terminate without data loss. When [isStopping] is false (e.g. onPause),
-     * only cheap in-memory updates are dispatched to BrowserStore without disk blocking.
-     */
+    /** Compatibility hook retained for lifecycle callers; normal session persistence is disabled. */
     @JvmStatic
     @JvmOverloads
     @MainThread
     fun saveSession(activity: MainActivity, isStopping: Boolean = false) {
         try {
+            if (PetalEngineStore.blockWritesUntilRestart) return
             val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-            val clearQuit = sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)
+            val clearQuit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
             if (activity.isFinishing && clearQuit) return
             val store = PetalEngineStore.getStore(activity)
             if (!store.state.restoreComplete) return
@@ -337,188 +330,31 @@ object PetalSessionRestoreManager {
         }
     }
 
-    /**
-     * Restores persisted tab session state into [BrowserStore].
-     *
-     * In a live process where [BrowserStore] already holds tabs, disk restoration is skipped
-     * and this returns true immediately.
-     */
+    /** Clears any legacy or saved tab URLs and starts with an empty normal-tab store. */
     @JvmStatic
     fun restoreSession(activity: MainActivity): Boolean {
         val store = PetalEngineStore.getStore(activity)
-
-        // Live process: the saved session was already restored earlier in this process (activity
-        // recreation, rotation, theme change). restoreComplete is only ever set by restoreSession,
-        // so a cold process where a Custom Tab, PWA, share intent or widget created a tab first is
-        // NOT treated as live: its saved session is still restored below and merged with those tabs.
         if (store.state.restoreComplete) {
-            Log.i(TAG, "Process alive (restore already complete) with ${store.state.tabs.size} tabs. Reusing live tabs.")
+            Log.i(TAG, "Session initialization already completed for this process")
             return true
         }
-        val preExistingTabs = store.state.tabs
-        val preExistingSelectedId = store.state.selectedTabId
 
-        // Cold start: perform legacy migration if needed
-        performLegacyMigrationIfNeeded(activity)
-
-        val sp = PreferenceManager.getDefaultSharedPreferences(activity)
-        val restoreTabsPref = sp.getBoolean(PREF_RESTORE_TABS, true)
-        val reloadTabsPref = sp.getBoolean(PREF_RELOAD_TABS, false)
-        val restoreOnRestart = sp.getBoolean(PREF_RESTORE_ON_RESTART, false)
-
-        if (restoreOnRestart) {
-            sp.edit().remove(PREF_RESTORE_ON_RESTART).apply()
-        }
-
-        if (!restoreTabsPref && !reloadTabsPref && !restoreOnRestart) {
-            Log.i(TAG, "Tab restoration disabled by user preference")
-            PetalEngineStore.deleteSessionFiles(activity)
-            try {
-                com.petal.browser.unit.TabThumbnailCache.retainOnly(
-                    preExistingTabs.filter { !it.content.private }.map { it.id }
-                )
-            } catch (t: Throwable) {
-                Log.w(TAG, "Failed to prune tab thumbnails", t)
-            }
-            PetalEngineStore.markRestoreComplete(activity)
-            return false
-        }
-
-        return try {
-            val storage = PetalEngineStore.getSessionStorage(activity)
-            var restoredState = try { storage.restore { !it.state.private } } catch (t: Throwable) { null }
-            if ((restoredState == null || restoredState.tabs.isEmpty()) &&
-                PetalEngineStore.recoverSessionFromBackup(activity)) {
-                restoredState = try { storage.restore { !it.state.private } } catch (t: Throwable) { null }
-            }
-
-            if (restoredState != null && restoredState.tabs.isNotEmpty()) {
-                Log.i(TAG, "Restoring ${restoredState.tabs.size} tabs into empty BrowserStore")
-                com.petal.browser.live.PetalLiveActionBus.postSimple(com.petal.browser.live.LiveEventKind.TAB_RESTORED, "tabs_restored", "${restoredState.tabs.size} tabs restored", "Picked up where you left off")
-                // Merge, never overwrite: skip any saved tab already present in the store, place the
-                // saved tabs before the tabs created by the intent, and keep the intent's tab selected.
-                val plan = SessionMerge.plan(
-                    existingIds = preExistingTabs.map { it.id },
-                    existingSelectedId = preExistingSelectedId,
-                    savedIds = restoredState.tabs.map { it.state.id },
-                    savedSelectedId = restoredState.selectedTabId
-                )
-                val toRestore = restoredState.tabs.filter {
-                    it.state.id in plan.restoreIds && !PetalEngineStore.isEphemeralTabId(it.state.id)
-                }
-                toRestore.forEach { PetalEngineStore.noteDiskState(it.state.id, it.engineSessionState) }
-                if (toRestore.isNotEmpty()) {
-                    val selectId = plan.selectId
-                    val location = if (plan.restoreBefore)
-                        TabListAction.RestoreAction.RestoreLocation.BEGINNING
-                    else TabListAction.RestoreAction.RestoreLocation.END
-                    store.dispatch(TabListAction.RestoreAction(toRestore, selectId, location))
-                    if (preExistingTabs.isNotEmpty() && preExistingSelectedId != null) {
-                        store.dispatch(TabListAction.SelectTabAction(preExistingSelectedId))
-                    }
-                }
-                PetalEngineStore.markRestoreComplete(activity)
-                // Thumbnails live exactly as long as their tab: drop files of tabs that no longer
-                // exist (closed while the process was dead, crashes). Safe here: no tab has produced
-                // a new thumbnail yet, and the keep-list is the restored tab list.
-                try {
-                    val retainIds = (preExistingTabs.filter { !it.content.private }.map { it.id } +
-                        toRestore.filter { !it.state.private }.map { it.state.id }).distinct()
-                    com.petal.browser.unit.TabThumbnailCache.retainOnly(retainIds)
-                } catch (t: Throwable) {
-                    Log.w(TAG, "Failed to retain restored tab thumbnails", t)
-                }
-                true
-            } else {
-                Log.i(TAG, "No recoverable tabs found in SessionStorage")
-                PetalEngineStore.markRestoreComplete(activity)
-                false
-            }
-        } catch (t: Throwable) {
-            Log.w(TAG, "Failed to restore session from SessionStorage: ${t.message}", t)
-            PetalEngineStore.markRestoreComplete(activity)
-            false
-        }
+        clearSession(activity)
+        PetalEngineStore.markRestoreComplete(activity)
+        Log.i(TAG, "Normal tab session restoration is disabled; cleared persisted tab URLs")
+        return false
     }
 
-    // Exports session data and sidecar metadata for JSON backups.
+    // Normal tab URLs and session state are excluded from backups.
     @JvmStatic
-    fun exportSessionForBackup(context: Context): String? {
-        return try {
-            val sessionFile = File(context.filesDir, "mozilla_components_session_storage_gecko.json")
-            val acJson = if (sessionFile.exists() && sessionFile.length() > 0L) {
-                sessionFile.readText(Charsets.UTF_8)
-            } else {
-                null
-            }
-            val metaJson = PetalTabMetadataStore.exportJson(context)
-            val root = org.json.JSONObject()
-            if (acJson != null) root.put("ac_session", acJson)
-            root.put("metadata", metaJson)
-            root.toString()
-        } catch (t: Throwable) {
-            Log.w(TAG, "Failed to export session for backup: ${t.message}", t)
-            null
-        }
-    }
+    fun exportSessionForBackup(context: Context): String? = null
 
-    // Imports session data and sidecar metadata from JSON backups.
+    // Imported tab URLs are deliberately ignored because normal session persistence is disabled.
     @JvmStatic
-    fun importSessionFromBackup(context: Context, payload: String?) {
-        if (payload.isNullOrBlank()) return
-        try {
-            val trimmed = payload.trim()
-            if (trimmed.startsWith("{") && trimmed.contains("\"ac_session\"")) {
-                val root = org.json.JSONObject(trimmed)
-                val acSession = root.optString("ac_session", null)
-                val metadata = root.optString("metadata", null)
-                if (!acSession.isNullOrBlank()) {
-                    PetalEngineStore.replaceSessionFile(context, acSession)
-                }
-                if (!metadata.isNullOrBlank()) {
-                    PetalTabMetadataStore.importJson(context, metadata)
-                }
-            } else if (trimmed.startsWith("{") && trimmed.contains("\"tabs\"")) {
-                PetalEngineStore.replaceSessionFile(context, trimmed)
-            } else if (trimmed.startsWith("[")) {
-                val listType = object : TypeToken<List<LegacyTabRecord>>() {}.type
-                val parsed: List<LegacyTabRecord>? = gson.fromJson(trimmed, listType)
-                if (!parsed.isNullOrEmpty()) {
-                    val tabs = mutableListOf<TabSessionState>()
-                    var activeId: String? = null
-                    for (rec in parsed.filter { !it.isIncognito }) {
-                        val id = if (rec.persistentTabId.isNotBlank()) {
-                            rec.persistentTabId
-                        } else {
-                            "tab_migrated_${System.currentTimeMillis()}_${UUID.randomUUID().toString().substring(0, 8)}"
-                        }
-                        if (rec.isActive && activeId == null) activeId = id
-                        if (!rec.tabGroupId.isNullOrBlank()) {
-                            PetalTabMetadataStore.setGroup(context, id, rec.tabGroupId, rec.tabGroupTitle, rec.tabGroupColorHex)
-                        }
-                        tabs.add(
-                            TabSessionState(
-                                id = id,
-                                content = ContentState(
-                                    url = if (rec.url.isBlank() || isHomeUrl(rec.url)) "about:blank" else rec.url,
-                                    title = if (rec.title.isBlank() || isHomeUrl(rec.url)) "Prism" else rec.title,
-                                    private = false
-                                )
-                            )
-                        )
-                    }
-                    val migratedState = BrowserState(tabs = tabs, selectedTabId = activeId ?: tabs.firstOrNull()?.id)
-                    PetalEngineStore.getSessionStorage(context).save(migratedState)
-                }
-            }
-
-            PetalEngineStore.blockWritesUntilRestart = true
-            PreferenceManager.getDefaultSharedPreferences(context).edit()
-                .putBoolean(PREF_RESTORE_ON_RESTART, true)
-                .apply()
-        } catch (t: Throwable) {
-            Log.w(TAG, "Failed to import session from backup: ${t.message}", t)
-        }
+    fun importSessionFromBackup(context: Context, payload: String?): Boolean {
+        if (payload.isNullOrBlank()) return false
+        Log.i(TAG, "Ignoring imported tab sessions because normal tab persistence is disabled")
+        return false
     }
 
     // Clears persisted tab session storage and sidecar metadata.
@@ -529,6 +365,10 @@ object PetalSessionRestoreManager {
             PetalEngineStore.blockWritesUntilRestart = true
             PetalTabMetadataStore.clear(context)
             PetalEngineStore.deleteSessionFiles(context)
+            cleanLegacyData(context)
+            PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .remove(PREF_RESTORE_ON_RESTART)
+                .apply()
             // Closed-tab titles/URLs and page screenshots are history too: a cleared session must not
             // leave them behind in the Recently Closed vault or the thumbnail cache.
             try {

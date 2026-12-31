@@ -69,8 +69,6 @@ class DownloadStageFParityTest {
         // 5. DownloadSource Classification
         assertEquals(DownloadSource.HTTP_MOZILLA, DownloadSource.fromIdentifier("mozilla"))
         assertEquals(DownloadSource.YTDLP, DownloadSource.fromIdentifier("ytdlp"))
-        assertEquals(DownloadSource.TORRENT, DownloadSource.fromIdentifier("torrent"))
-        assertEquals(DownloadSource.EXTERNAL, DownloadSource.fromIdentifier("external"))
 
         // Cleanup
         PetalDownloadHeaderRegistry.remove(testUrl, downloadUuid)

@@ -60,15 +60,6 @@ class PrivacySettingsViewModel @Inject constructor(
     val blockPopups: StateFlow<Boolean> = settingsRepository.blockPopups
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
-    val privateDnsMode: StateFlow<String> = settingsRepository.privateDnsMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "OFF")
-
-    val customDohUrl: StateFlow<String> = settingsRepository.customDohUrl
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
-
-    val nextDnsProfileId: StateFlow<String> = settingsRepository.nextDnsProfileId
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
-
     val privacyProfile: StateFlow<String> = settingsRepository.privacyProfile
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "STANDARD")
 
@@ -85,9 +76,6 @@ class PrivacySettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     val loginAutofillEnabled: StateFlow<Boolean> = settingsRepository.loginAutofillEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    val fetchShortcutFavicons: StateFlow<Boolean> = settingsRepository.fetchShortcutFavicons
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     val clearOnExit: StateFlow<Boolean> = settingsRepository.clearOnExit
@@ -153,18 +141,6 @@ class PrivacySettingsViewModel @Inject constructor(
         settingsRepository.setBlockPopups(enabled)
     }
 
-    fun setPrivateDnsMode(mode: String) = viewModelScope.launch {
-        settingsRepository.setPrivateDnsMode(mode)
-    }
-
-    fun setCustomDohUrl(url: String) = viewModelScope.launch {
-        settingsRepository.setCustomDohUrl(url)
-    }
-
-    fun setNextDnsProfileId(id: String) = viewModelScope.launch {
-        settingsRepository.setNextDnsProfileId(id)
-    }
-
     fun setPrivacyProfile(profile: String) = viewModelScope.launch {
         settingsRepository.setPrivacyProfile(profile)
     }
@@ -187,10 +163,6 @@ class PrivacySettingsViewModel @Inject constructor(
 
     fun setLoginAutofillEnabled(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setLoginAutofillEnabled(enabled)
-    }
-
-    fun setFetchShortcutFavicons(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setFetchShortcutFavicons(enabled)
     }
 
     fun setClearOnExit(enabled: Boolean) = viewModelScope.launch {

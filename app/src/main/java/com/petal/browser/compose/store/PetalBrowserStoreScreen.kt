@@ -73,7 +73,6 @@ import kotlinx.coroutines.launch
  *   PetalGroupListRow, PetalConnectedButtonGroup, PetalGroupIconBadge).
  * - Tab 0: Add-ons (Curated Firefox WebExtensions from AMO with 1-tap install)
  * - Tab 1: Prism Scripts (Verified Userscripts with SHA-256 integrity verification)
- * - Tab 2: Filter Lists (AdBlock & Tracker Shield blocklist subscriptions)
  */
 object PetalBrowserStoreBridge {
     @JvmStatic
@@ -144,7 +143,6 @@ fun PetalBrowserStoreScreen(
     var selectedCategory by remember { mutableStateOf(PetalStoreCatalog.AddonCategory.ALL) }
 
     var installedScriptIds by remember { mutableStateOf<Set<String>>(PetalStoreCatalog.getInstalledScriptIds(context)) }
-    var subscribedFilterIds by remember { mutableStateOf<Set<String>>(PetalStoreCatalog.getSubscribedFilterListIds(context)) }
 
     LaunchedEffect(Unit) {
         PetalExtensionManager.attach(context)
@@ -154,8 +152,7 @@ fun PetalBrowserStoreScreen(
     val tabItems = remember {
         listOf(
             com.petal.browser.ui.components.PetalButtonGroupItem(0, "Add-ons", icon = Icons.Rounded.Extension),
-            com.petal.browser.ui.components.PetalButtonGroupItem(1, "Scripts", icon = Icons.Rounded.Code),
-            com.petal.browser.ui.components.PetalButtonGroupItem(2, "Filters", icon = Icons.Rounded.Shield)
+            com.petal.browser.ui.components.PetalButtonGroupItem(1, "Scripts", icon = Icons.Rounded.Code)
         )
     }
 
@@ -289,24 +286,6 @@ fun PetalBrowserStoreScreen(
                                             coroutineScope.launch {
                                                 snackbarHostState.showSnackbar(
                                                     if (install) "Enabled \"${script.name}\"" else "Disabled \"${script.name}\""
-                                                )
-                                            }
-                                        }
-                                    )
-                                    2 -> StoreFilterListsPage(
-                                        searchQuery = searchQuery,
-                                        subscribedFilterIds = subscribedFilterIds,
-                                        onToggleFilterList = { filter, subscribe ->
-                                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
-                                            coroutineScope.launch {
-                                                val result = PetalStoreCatalog.setFilterListSubscribed(context, filter.id, subscribe)
-                                                subscribedFilterIds = PetalStoreCatalog.getSubscribedFilterListIds(context)
-                                                snackbarHostState.showSnackbar(
-                                                    when {
-                                                        !subscribe -> "Unsubscribed from ${filter.name}"
-                                                        result.isSuccess -> "Subscribed to ${filter.name} (${result.getOrDefault(0)} rules)"
-                                                        else -> "Subscribed, but ${result.exceptionOrNull()?.message ?: "the list couldn't be downloaded"}"
-                                                    }
                                                 )
                                             }
                                         }

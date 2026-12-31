@@ -32,11 +32,24 @@ on:
         type: boolean
 
 jobs:
+  dependency-review:
+    name: Review dependency changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Review vulnerable dependencies
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: moderate
+
   build:
     name: Build Android APK
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      actions: read
+      contents: read
     env:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx6144m -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC -XX:+ParallelRefProcEnabled -Dfile.encoding=UTF-8 -Dorg.gradle.workers.max=4"
 
@@ -72,6 +85,9 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
+      - name: Run privacy audit unit tests
+        run: ./gradlew :app:testDebugUnitTest --tests 'com.petal.browser.privacy.PrivacySecurityAndFeatureAuditTest' --tests 'com.petal.browser.unit.TabSessionAndCacheAuditTest' --tests 'com.petal.browser.browser.WebsiteStabilityWiringTest' --stacktrace --build-cache --parallel
+
       - name: Setup Signing Keystore
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
@@ -79,50 +95,48 @@ jobs:
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -n "$SIGNING_KEY" ]; then
-            echo "✅ Using SIGNING_KEY secret — decoding keystore..."
-            echo "$SIGNING_KEY" | base64 -d > /tmp/signing.keystore
+          set -euo pipefail
+          publish_release=false
+          if [ "$GITHUB_EVENT_NAME" = "push" ] &&
+            { [ "$GITHUB_REF" = "refs/heads/main" ] || [[ "$GITHUB_REF" == refs/tags/v* ]]; }; then
+            publish_release=true
+          fi
+
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            use_debug_key=true
+          else
+            use_debug_key=false
+          fi
+
+          if [ "$use_debug_key" = false ] && [ -n "$SIGNING_KEY" ]; then
+            test -n "$KEY_STORE_PASSWORD"
+            test -n "$KEY_PASSWORD"
+            test -n "$ALIAS"
+            printf '%s' "$SIGNING_KEY" | base64 --decode > /tmp/signing.keystore
+            KEYSTORE_PATH=/tmp/signing.keystore
             STORE_PASS="$KEY_STORE_PASSWORD"
             KEY_PASS="$KEY_PASSWORD"
             ALIAS_NAME="$ALIAS"
-            echo "🔑 Secret keystore alias: $ALIAS_NAME"
-            keytool -list -keystore /tmp/signing.keystore -storepass "$STORE_PASS" 2>&1 | head -6
-          else
-            echo "⚠️  SIGNING_KEY secret not set — using app/release.keystore from repo"
-            if [ ! -f app/release.keystore ]; then
-              echo "❌ No release.keystore found in repo either! Generating temporary key (NOT for production)..."
-              keytool -genkey -v -keystore /tmp/signing.keystore -storepass android \
-                -alias releasekey -keypass android -keyalg RSA -keysize 2048 \
-                -validity 10000 -dname "CN=Android Release, O=Android, C=US"
-            else
-              cp app/release.keystore /tmp/signing.keystore
-            fi
-            STORE_PASS="android"
-            KEY_PASS="android"
-            ALIAS_NAME="releasekey"
-            echo "🔑 Repo keystore alias: $ALIAS_NAME"
-            keytool -list -keystore /tmp/signing.keystore -storepass "$STORE_PASS" 2>&1 | head -6
-          fi
-
-          DETECTED_ALIAS=$(keytool -list -keystore /tmp/signing.keystore -storepass "$STORE_PASS" 2>/dev/null | grep 'PrivateKeyEntry' | head -n 1 | awk -F ',' '{print $1}' | xargs)
-          if keytool -list \
-              -keystore /tmp/signing.keystore \
-              -storepass "$STORE_PASS" \
-              -alias "$ALIAS_NAME" >/dev/null 2>&1; then
-            echo "✅ Specified alias '$ALIAS_NAME' verified."
-          elif [ -n "$DETECTED_ALIAS" ]; then
-            echo "⚠️ Specified alias '$ALIAS_NAME' not matched, but detected PrivateKeyEntry alias '$DETECTED_ALIAS' in keystore. Using '$DETECTED_ALIAS'."
-            ALIAS_NAME="$DETECTED_ALIAS"
-          else
-            echo "❌ ERROR: No valid signing alias found in keystore! Aborting."
-            keytool -list -keystore /tmp/signing.keystore -storepass "$STORE_PASS" 2>&1
+            keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASS" -alias "$ALIAS_NAME" >/dev/null
+          elif [ "$publish_release" = true ]; then
+            echo "::error::Release publication requires the configured signing secrets; refusing to publish an unsigned or ephemeral-key build."
             exit 1
+          else
+            test -f app/debug.keystore
+            KEYSTORE_PATH="$GITHUB_WORKSPACE/app/debug.keystore"
+            STORE_PASS=android
+            KEY_PASS=android
+            ALIAS_NAME=androiddebugkey
+            publish_release=false
           fi
 
-          echo "KEYSTORE_PATH=/tmp/signing.keystore" >> $GITHUB_ENV
-          echo "KEYSTORE_STORE_PASS=$STORE_PASS" >> $GITHUB_ENV
-          echo "KEYSTORE_KEY_PASS=$KEY_PASS" >> $GITHUB_ENV
-          echo "KEYSTORE_ALIAS=$ALIAS_NAME" >> $GITHUB_ENV
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASS" -alias "$ALIAS_NAME" >/dev/null
+          {
+            echo "KEYSTORE_PATH=$KEYSTORE_PATH"
+            echo "KEYSTORE_STORE_PASS=$STORE_PASS"
+            echo "KEYSTORE_KEY_PASS=$KEY_PASS"
+            echo "KEYSTORE_ALIAS=$ALIAS_NAME"
+          } >> "$GITHUB_ENV"
 
       - name: Cache adblock-rust WASM output
         id: wasm
@@ -264,16 +278,41 @@ jobs:
           done
 
 
-      - name: Upload Debug APK Artifact
+      - name: Upload CI APK Artifact
         uses: actions/upload-artifact@v6
-        continue-on-error: true
         with:
-          name: petal-browser-debug-apks
+          name: petal-browser-apks
           path: raw_apks/*.apk
           retention-days: 3
 
-      - name: Publish Debug APKs to GitHub Release
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+  publish:
+    name: Attest and publish release APKs
+    needs: build
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Download release APKs
+        uses: actions/download-artifact@v6
+        with:
+          name: petal-browser-apks
+          path: release_apks
+
+      - name: Attest APK build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release_apks/*.apk
+
+      - name: Publish signed APKs to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -285,7 +324,7 @@ jobs:
           if ! gh release view "$TAG_NAME" > /dev/null 2>&1; then
             gh release create "$TAG_NAME" --title "Petal $TAG_NAME" --notes "Fixed known bugs and crashes, fixed black bar issues, and increased stability."
           fi
-          for asset in raw_apks/*.apk; do
+          for asset in release_apks/*.apk; do
             [ -f "$asset" ] && gh release upload "$TAG_NAME" "$asset" --clobber
           done
 

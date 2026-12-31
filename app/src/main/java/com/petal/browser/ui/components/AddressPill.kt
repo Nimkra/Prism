@@ -126,7 +126,9 @@ fun AddressPill(
     val searchHint = stringResource(R.string.bar_search_or_type_url)
     val urlDisplayMode = settings.urlDisplayMode
     val colors = MaterialTheme.colorScheme
-    val formattedUrl: AnnotatedString = buildPillUrlText(urlParts, urlDisplayMode, colors, searchHint, isPunycode)
+    val searchTerms = remember(url) { UrlDisplay.duckDuckGoSearchTerms(url) }
+    val formattedUrl: AnnotatedString = searchTerms?.let(::AnnotatedString)
+        ?: buildPillUrlText(urlParts, urlDisplayMode, colors, searchHint, isPunycode)
 
     // Gesture lambdas are read through updated state so pointerInput never captures a stale one.
     val currentSwipePrev by rememberUpdatedState(onSwipePrevTab)

@@ -163,8 +163,7 @@ fun PetalAboutDeveloperScreen(
     modifier: Modifier = Modifier,
     // False when hosted inside Settings, whose container owns the single predictive-back surface.
     wrapPredictive: Boolean = true,
-    targetHighlightItemId: String? = null,
-    onNavigateToUpdater: (() -> Unit)? = null
+    targetHighlightItemId: String? = null
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -384,28 +383,6 @@ fun PetalAboutDeveloperScreen(
                                     versionName = verName,
                                     versionCode = verCode,
                                     onCopyVersion = { copyToClipboard("Version", "$verName ($verCode)") },
-                                    onCheckUpdates = {
-                                        if (onNavigateToUpdater != null) {
-                                            onNavigateToUpdater()
-                                        } else {
-                                            try {
-                                                val act = context as? ComponentActivity
-                                                if (act != null) {
-                                                    com.petal.browser.compose.settings.PetalSettingsBridge.createSettingsView(
-                                                        activity = act,
-                                                        initialCategory = com.petal.browser.compose.settings.SettingsCategory.UPDATER,
-                                                        onBackPress = {}
-                                                    ).let { cv ->
-                                                        act.findViewById<ViewGroup>(android.R.id.content)?.addView(cv)
-                                                    }
-                                                } else {
-                                                    openUrl("https://github.com/shreyagarwal72/petal/releases")
-                                                }
-                                            } catch (_: Exception) {
-                                                openUrl("https://github.com/shreyagarwal72/petal/releases")
-                                            }
-                                        }
-                                    },
                                     onBuildInfoClick = { showBuildInfoDialog = true },
                                     onEngineClick = {
                                         copyToClipboard("Rendering Engine", "Mozilla GeckoView 161.0 Beta Quantum")
@@ -738,19 +715,18 @@ fun DeveloperProfileGroup(
     }
 }
 
-// Application & Engine metadata containment group with version, build info, and update actions.
+// Application & Engine metadata containment group with version and build info.
 @Composable
 fun AppInfoGroup(
     versionName: String = "4.5",
     versionCode: Int = 450,
     onCopyVersion: () -> Unit,
-    onCheckUpdates: () -> Unit = {},
     onBuildInfoClick: () -> Unit = {},
     onEngineClick: () -> Unit = {},
     onUiStackClick: () -> Unit = {},
     onPrivacyClick: () -> Unit = {}
 ) {
-    PetalGroup(rowCount = 6, modifier = Modifier.fillMaxWidth()) { index, position ->
+    PetalGroup(rowCount = 5, modifier = Modifier.fillMaxWidth()) { index, position ->
         when (index) {
             0 -> {
                 PetalGroupListRow(
@@ -792,38 +768,6 @@ fun AppInfoGroup(
             1 -> {
                 PetalGroupListRow(
                     position = position,
-                    onClick = onCheckUpdates,
-                    leading = {
-                        PetalGroupIconBadge(
-                            icon = Icons.Rounded.Update,
-                            variant = PetalBadgeVariant.TERTIARY
-                        )
-                    },
-                    content = {
-                        Text(
-                            text = stringResource(R.string.about_check_updates),
-                            style = PetalText.rowTitle,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.about_check_updates_desc),
-                            style = PetalText.rowSubtitle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    },
-                    trailing = {
-                        Icon(
-                            Icons.Rounded.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                )
-            }
-            2 -> {
-                PetalGroupListRow(
-                    position = position,
                     onClick = onBuildInfoClick,
                     leading = {
                         PetalGroupIconBadge(
@@ -853,7 +797,7 @@ fun AppInfoGroup(
                     }
                 )
             }
-            3 -> {
+            2 -> {
                 PetalGroupListRow(
                     position = position,
                     onClick = onEngineClick,
@@ -885,7 +829,7 @@ fun AppInfoGroup(
                     }
                 )
             }
-            4 -> {
+            3 -> {
                 PetalGroupListRow(
                     position = position,
                     onClick = onUiStackClick,
@@ -917,7 +861,7 @@ fun AppInfoGroup(
                     }
                 )
             }
-            5 -> {
+            4 -> {
                 PetalGroupListRow(
                     position = position,
                     onClick = onPrivacyClick,

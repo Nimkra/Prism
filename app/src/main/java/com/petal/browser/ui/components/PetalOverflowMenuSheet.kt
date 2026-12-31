@@ -584,7 +584,7 @@ internal fun PetalOverflowMenuShell(
     }
 
     val scale by animateFloatAsState(
-        targetValue = if (isVisible) 1f else 0.12f,
+        targetValue = if (isVisible) 1f else 0.96f,
         animationSpec = if (isVisible) {
             PetalSpring.quick()
         } else {
@@ -594,7 +594,7 @@ internal fun PetalOverflowMenuShell(
     )
 
     val translationY by animateFloatAsState(
-        targetValue = if (isVisible) 0f else 32f,
+        targetValue = if (isVisible) 0f else 12f,
         animationSpec = if (isVisible) {
             PetalSpring.quick()
         } else {
@@ -604,7 +604,7 @@ internal fun PetalOverflowMenuShell(
     )
 
     val translationX by animateFloatAsState(
-        targetValue = if (isVisible) 0f else 8f,
+        targetValue = 0f,
         animationSpec = if (isVisible) {
             PetalSpring.quick()
         } else {

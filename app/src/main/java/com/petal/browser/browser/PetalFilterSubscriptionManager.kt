@@ -1,7 +1,6 @@
 /*
  * PetalFilterSubscriptionManager.kt
- * Filter List Subscription & Custom Choice Manager for Prism Browser (Cromite-style).
- * Manages curated lists (EasyList, EasyPrivacy, Fanboy, uBlock, Peter Lowe) and user custom URLs.
+ * Local filter-list cache and custom rule manager for Prism Browser.
  */
 
 package com.petal.browser.browser
@@ -11,12 +10,7 @@ import androidx.preference.PreferenceManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicBoolean
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 data class PetalFilterSubscription(
     val id: String,
@@ -36,7 +30,6 @@ object PetalFilterSubscriptionManager {
     private const val PREF_KEY_CUSTOM_RULES = "sp_adblock_custom_user_rules"
     private const val RULES_DIR_NAME = "adblock_rules"
 
-    private val isUpdating = AtomicBoolean(false)
     private val compiledRulesCache = ConcurrentHashMap.newKeySet<String>()
 
     val DEFAULT_SUBSCRIPTIONS = listOf(
@@ -306,44 +299,6 @@ object PetalFilterSubscriptionManager {
         }
     }
 
-    fun addCustomSubscription(context: Context, name: String, url: String): Result<PetalFilterSubscription> {
-        val trimmedUrl = url.trim()
-        if (!trimmedUrl.startsWith("http://", ignoreCase = true) && !trimmedUrl.startsWith("https://", ignoreCase = true)) {
-            return Result.failure(IllegalArgumentException("URL must start with http:// or https://"))
-        }
-
-        val current = getSubscriptions(context).toMutableList()
-        if (current.any { it.url.equals(trimmedUrl, ignoreCase = true) }) {
-            return Result.failure(IllegalArgumentException("Subscription URL already exists"))
-        }
-
-        val customSub = PetalFilterSubscription(
-            id = "custom_" + System.currentTimeMillis(),
-            name = name.ifBlank { "Custom Filter List" },
-            description = "User-added custom filter subscription: $trimmedUrl",
-            url = trimmedUrl,
-            isEnabled = true,
-            isCustom = true,
-            lastUpdatedMs = 0L
-        )
-
-        current.add(customSub)
-        saveSubscriptions(context, current)
-        return Result.success(customSub)
-    }
-
-    fun removeCustomSubscription(context: Context, id: String) {
-        val current = getSubscriptions(context).toMutableList()
-        current.removeAll { it.id == id && it.isCustom }
-        saveSubscriptions(context, current)
-
-        // Delete cache file
-        val rulesDir = getRulesDir(context)
-        File(rulesDir, "$id.txt").delete()
-        File(rulesDir, "$id.txt.includes").delete()
-        reloadActiveRules(context)
-    }
-
     fun getCustomUserRules(context: Context): String {
         val sp = PreferenceManager.getDefaultSharedPreferences(context.applicationContext ?: context)
         return sp.getString(PREF_KEY_CUSTOM_RULES, "") ?: ""
@@ -360,67 +315,6 @@ object PetalFilterSubscriptionManager {
         if (!dir.exists()) dir.mkdirs()
         return dir
     }
-
-    suspend fun updateAllSubscriptions(
-        context: Context,
-        force: Boolean = false,
-        onProgress: ((completed: Int, total: Int, currentName: String) -> Unit)? = null
-    ): Int = withContext(Dispatchers.IO) {
-        if (!isUpdating.compareAndSet(false, true)) return@withContext 0
-
-        val current = getSubscriptions(context).toMutableList()
-        val rulesDir = getRulesDir(context)
-        var updatedCount = 0
-        var anyListChanged = false
-
-        try {
-            for ((index, sub) in current.withIndex()) {
-                onProgress?.invoke(index, current.size, sub.name)
-                if (!sub.isEnabled && !force) continue
-
-                val cachedFile = File(rulesDir, "${sub.id}.txt")
-                val fetched = fetchAndCacheList(sub.url, cachedFile, if (force) null else sub.etag)
-
-                if (fetched.ruleCount > 0) {
-                    current[index] = sub.copy(
-                        rulesCount = fetched.ruleCount,
-                        lastUpdatedMs = System.currentTimeMillis(),
-                        etag = fetched.etag ?: sub.etag
-                    )
-                    updatedCount++
-                    if (fetched.changed) anyListChanged = true
-                } else if (cachedFile.exists()) {
-                    current[index] = sub.copy(
-                        rulesCount = countRulesInFile(cachedFile),
-                        lastUpdatedMs = System.currentTimeMillis()
-                    )
-                }
-            }
-            saveSubscriptions(context, current)
-            // Rebuilding the engine is expensive, so only do it when a list really changed.
-            if (anyListChanged) reloadActiveRules(context)
-        } finally {
-            isUpdating.set(false)
-            onProgress?.invoke(current.size, current.size, "Done")
-        }
-
-        updatedCount
-    }
-
-    /** True when at least one enabled list has never been downloaded (fresh install or new default). */
-    fun hasMissingDownloads(context: Context): Boolean {
-        val rulesDir = getRulesDir(context)
-        return getSubscriptions(context).any { it.isEnabled && !File(rulesDir, "${it.id}.txt").exists() }
-    }
-
-    internal data class FetchResult(val etag: String?, val ruleCount: Int, val changed: Boolean)
-
-    private enum class StreamStatus { OK, NOT_MODIFIED, FAILED }
-
-    private class StreamResult(val status: StreamStatus, val etag: String? = null)
-
-    private const val MAX_INCLUDE_DEPTH = 2
-    private const val MAX_INCLUDES_PER_LIST = 24
 
     /**
      * True for lines the engine must see. Comments are dropped. Cosmetic and scriptlet rules that
@@ -442,143 +336,6 @@ object PetalFilterSubscriptionManager {
         if (!trimmed.startsWith("!#include")) return null
         val target = trimmed.removePrefix("!#include").trim()
         return target.ifEmpty { null }
-    }
-
-    private fun streamList(
-        urlString: String,
-        conditionalEtag: String?,
-        onLine: (String) -> Unit,
-        onInclude: (String) -> Unit
-    ): StreamResult {
-        val connection = URI(urlString).toURL().openConnection() as HttpURLConnection
-        try {
-            connection.connectTimeout = 15_000
-            connection.readTimeout = 30_000
-            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; Mobile; PetalBrowser/1.0)")
-            conditionalEtag?.let { connection.setRequestProperty("If-None-Match", it) }
-            connection.connect()
-            val code = connection.responseCode
-            if (code == HttpURLConnection.HTTP_NOT_MODIFIED) return StreamResult(StreamStatus.NOT_MODIFIED, conditionalEtag)
-            if (code != HttpURLConnection.HTTP_OK) return StreamResult(StreamStatus.FAILED)
-            val newEtag = connection.getHeaderField("ETag")
-            connection.inputStream.bufferedReader().use { reader ->
-                reader.forEachLine { line ->
-                    val trimmed = line.trim()
-                    val include = parseIncludeTarget(trimmed)
-                    if (include != null) {
-                        onInclude(include)
-                    } else if (shouldKeepListLine(trimmed)) {
-                        onLine(trimmed)
-                    }
-                }
-            }
-            return StreamResult(StreamStatus.OK, newEtag)
-        } finally {
-            connection.disconnect()
-        }
-    }
-
-    private fun sameContent(a: File, b: File): Boolean {
-        if (!a.exists() || !b.exists() || a.length() != b.length()) return false
-        return try {
-            fun digest(f: File): ByteArray {
-                val md = java.security.MessageDigest.getInstance("SHA-256")
-                f.inputStream().use { input ->
-                    val buf = ByteArray(64 * 1024)
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        md.update(buf, 0, n)
-                    }
-                }
-                return md.digest()
-            }
-            digest(a).contentEquals(digest(b))
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    /**
-     * Downloads one list into [outputFile], resolving `!#include` lines the way uBlock Origin's
-     * own lists use them (filters.txt is mostly a set of includes). If any part fails, the old
-     * cached copy is kept untouched.
-     */
-    private fun fetchAndCacheList(urlString: String, outputFile: File, etag: String?): FetchResult {
-        val includesMarker = File(outputFile.parentFile, outputFile.name + ".includes")
-        val tempFile = File(outputFile.parentFile, "${outputFile.name}.tmp")
-        return try {
-            // A list with includes cannot use a conditional request: an included file can change
-            // while the main file's ETag stays the same.
-            val conditionalEtag = if (includesMarker.exists()) null else etag
-            var lines = 0
-            var includeCount = 0
-            var includeFailed = false
-            val visited = HashSet<String>()
-            visited.add(urlString)
-            var mainResult: StreamResult? = null
-
-            tempFile.bufferedWriter().use { writer ->
-                val onLine: (String) -> Unit = { line ->
-                    writer.write(line)
-                    writer.newLine()
-                    lines++
-                }
-                fun fetchOne(url: String, conditional: String?, depth: Int): StreamResult {
-                    val pending = ArrayList<String>()
-                    val result = streamList(url, conditional, onLine) { pending.add(it) }
-                    if (result.status != StreamStatus.OK) return result
-                    for (target in pending) {
-                        if (depth >= MAX_INCLUDE_DEPTH || includeCount >= MAX_INCLUDES_PER_LIST) continue
-                        val resolved = runCatching { URI(url).resolve(target).toString() }.getOrNull() ?: continue
-                        if (!resolved.startsWith("http", ignoreCase = true) || !visited.add(resolved)) continue
-                        includeCount++
-                        val included = fetchOne(resolved, null, depth + 1)
-                        if (included.status != StreamStatus.OK) {
-                            includeFailed = true
-                            return result
-                        }
-                    }
-                    return result
-                }
-                mainResult = fetchOne(urlString, conditionalEtag, 0)
-            }
-
-            val main = mainResult
-            if (main == null || main.status == StreamStatus.NOT_MODIFIED) {
-                tempFile.delete()
-                return FetchResult(etag, countRulesInFile(outputFile), false)
-            }
-            if (main.status != StreamStatus.OK || includeFailed || lines == 0 || tempFile.length() == 0L) {
-                tempFile.delete()
-                return FetchResult(null, 0, false)
-            }
-            if (sameContent(tempFile, outputFile)) {
-                tempFile.delete()
-                return FetchResult(main.etag, lines, false)
-            }
-            if (outputFile.exists()) outputFile.delete()
-            if (!tempFile.renameTo(outputFile)) {
-                tempFile.delete()
-                return FetchResult(null, 0, false)
-            }
-            if (includeCount > 0) includesMarker.writeText("1") else includesMarker.delete()
-            FetchResult(main.etag, lines, true)
-        } catch (_: Exception) {
-            tempFile.delete()
-            FetchResult(null, 0, false)
-        }
-    }
-
-    private fun countRulesInFile(file: File): Int {
-        if (!file.exists()) return 0
-        var count = 0
-        try {
-            file.forEachLine { line ->
-                if (line.isNotBlank()) count++
-            }
-        } catch (_: Exception) {}
-        return count
     }
 
     /**
@@ -778,71 +535,6 @@ object PetalFilterSubscriptionManager {
         rule = rule.removeSuffix("^").removeSuffix(".")
         val candidate = rule.lowercase()
         return if (DOMAIN_REGEX.matches(candidate)) candidate else null
-    }
-
-    // True when [url] refers to the same list as an existing subscription.
-    private fun sameListUrl(a: String, b: String): Boolean =
-        a.trim().trimEnd('/').equals(b.trim().trimEnd('/'), ignoreCase = true)
-
-    fun findSubscriptionByUrl(context: Context, url: String): PetalFilterSubscription? =
-        getSubscriptions(context).firstOrNull { sameListUrl(it.url, url) }
-
-    /**
-     * Returns the subscription for [url], adding it (enabled) when it is not there yet.
-     * Lets other catalogs (the Browser Store) share this manager as the single source of
-     * truth instead of keeping a parallel, unread preference.
-     */
-    fun ensureSubscription(
-        context: Context,
-        id: String,
-        name: String,
-        description: String,
-        url: String
-    ): PetalFilterSubscription {
-        findSubscriptionByUrl(context, url)?.let { return it }
-        val current = getSubscriptions(context).toMutableList()
-        val sub = PetalFilterSubscription(
-            id = id,
-            name = name,
-            description = description,
-            url = url,
-            isEnabled = false,
-            isCustom = false
-        )
-        current.add(sub)
-        saveSubscriptions(context, current)
-        return sub
-    }
-
-    /**
-     * Downloads a single list (the one the user just enabled) and reloads the active rule set.
-     * Returns the number of rules cached, or -1 if another update is already running.
-     */
-    suspend fun updateSubscription(context: Context, id: String): Int = withContext(Dispatchers.IO) {
-        if (!isUpdating.compareAndSet(false, true)) return@withContext -1
-        try {
-            val current = getSubscriptions(context).toMutableList()
-            val index = current.indexOfFirst { it.id == id }
-            if (index == -1) return@withContext 0
-            val sub = current[index]
-            val cachedFile = File(getRulesDir(context), "${sub.id}.txt")
-            // A missing cache file must not be satisfied by a 304 from a stale ETag.
-            val etag = if (cachedFile.exists()) sub.etag else null
-            val (newEtag, ruleCount) = fetchAndCacheList(sub.url, cachedFile, etag)
-            val total = if (ruleCount > 0) ruleCount else countRulesInFile(cachedFile)
-            if (total > 0) {
-                current[index] = sub.copy(
-                    rulesCount = total,
-                    lastUpdatedMs = System.currentTimeMillis(),
-                    etag = newEtag ?: sub.etag
-                )
-                saveSubscriptions(context, current)
-            }
-            reloadActiveRules(context)
-            total
-        } finally {
-            isUpdating.set(false)
-        }
     }
 
     fun isDomainInActiveSubscriptions(domain: String): Boolean {

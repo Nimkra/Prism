@@ -92,7 +92,7 @@ object PetalAppLinksBridge {
         // Scripted background redirects, iframe navigations, and automated calls without user input are blocked from opening apps.
         if (!hasUserGesture && !isDirectNavigation) {
             if (!isHttpOrHttps) {
-                Log.w(TAG, "Blocked unsolicited external launch without user gesture: $uri")
+                Log.w(TAG, "Blocked unsolicited external launch without user gesture")
                 return true
             }
             return false
@@ -189,7 +189,7 @@ object PetalAppLinksBridge {
                 return true
             }
         } catch (t: Throwable) {
-            Log.w(TAG, "Error resolving custom scheme $uri: ${t.message}")
+            Log.w(TAG, "Error resolving custom scheme (${t.javaClass.simpleName})")
         }
 
         return true

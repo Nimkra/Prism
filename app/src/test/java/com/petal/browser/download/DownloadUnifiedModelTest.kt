@@ -152,8 +152,6 @@ class DownloadUnifiedModelTest {
         assertTrue(DownloadSource.UPDATE.isMozillaOwned)
         assertFalse(DownloadSource.YTDLP.isMozillaOwned)
         assertFalse(DownloadSource.BLOB.isMozillaOwned)
-        assertFalse(DownloadSource.TORRENT.isMozillaOwned)
-        assertFalse(DownloadSource.EXTERNAL.isMozillaOwned)
     }
 
     @Test

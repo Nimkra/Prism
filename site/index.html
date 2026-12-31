@@ -126,9 +126,6 @@
     })();
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=161.0.0">
 </head>
 <body>
@@ -380,7 +377,7 @@
           <article class="card card--b" data-reveal style="--i:1">
             <div class="shape-badge" data-shape="softburst" aria-hidden="true"><svg viewBox="0 0 100 100"><path d=""/></svg></div>
             <h3 class="h3">Blocking that runs first</h3>
-            <p>A bundled WebExtension cancels ad and tracker requests before they leave the device, using EasyList, uBlock uAssets and Hagezi lists. Strict tracking protection is on from the first launch, and there is no Firebase or analytics SDK.</p>
+            <p>Built-in tracking protection and cookie controls work locally. Remote filter-list updates, advertising SDKs and analytics are not included.</p>
             <ul class="chips"><li>petal_network_blocker</li><li>Strict ETP</li><li>HTTPS-only option</li></ul>
           </article>
 
@@ -406,12 +403,12 @@
         <ul class="feature-list" data-reveal>
           <li class="feature"><span class="feature-ico"><svg class="i"><use href="#i-tabs"/></svg></span><div><h3>Workspaces, folders and pinned tabs</h3><p>Group tabs into workspaces, collapse them into folders, pin essentials, and peek at a link in a Glance sheet without leaving the page.</p></div></li>
           <li class="feature"><span class="feature-ico"><svg class="i"><use href="#i-engine"/></svg></span><div><h3>A proper add-on manager</h3><p>Installed, Explore and Tweaks tabs, a permissions inspector, per-add-on private-window control, and .xpi import. Ten small built-in add-ons ship with the app.</p></div></li>
-          <li class="feature"><span class="feature-ico"><svg class="i"><use href="#i-shield"/></svg></span><div><h3>One Privacy &amp; Security page</h3><p>Ad and tracker blocking, tracking protection, fingerprinting, connection security (HTTPS-only, DNS-over-HTTPS, WebRTC leak shield), site permissions, private browsing and passwords.</p></div></li>
+          <li class="feature"><span class="feature-ico"><svg class="i"><use href="#i-shield"/></svg></span><div><h3>One Privacy &amp; Security page</h3><p>Ad and tracker blocking, tracking protection, fingerprinting, connection security (HTTPS-only, device DNS, WebRTC leak shield), site permissions, private browsing and passwords.</p></div></li>
           <li class="feature"><span class="feature-ico"><svg class="i"><use href="#i-download"/></svg></span><div><h3>Downloads on Mozilla's service</h3><p>Browser downloads go through Mozilla's download service, so cookies, logins and private mode carry over. Files you delete are removed from storage.</p></div></li>
           <li class="feature"><span class="feature-ico"><svg class="i"><use href="#i-lock"/></svg></span><div><h3>Sync through your own storage</h3><p>Pick a folder you own, such as Drive, Nextcloud or Syncthing, to sync bookmarks, history, passwords and open tabs, and to send a tab to any of your devices. It is encrypted with your passphrase, with no account.</p></div></li>
           <li class="feature"><span class="feature-ico"><svg class="i"><use href="#i-film"/></svg></span><div><h3>Media, reader and AI</h3><p>Video and audio player with picture-in-picture, a reader mode with read-aloud, and an optional AI assistant that uses your own API key.</p></div></li>
         </ul>
-        <p class="feature-note" data-reveal>Petal is translated into 28 languages. The GitHub and Google Play builds include one opt-in rewarded ad to support development; the F-Droid build has no ad code.</p>
+        <p class="feature-note" data-reveal>Petal is translated into 28 languages. No build includes advertising or analytics SDKs.</p>
       </div>
     </section>
 
@@ -613,7 +610,7 @@ implementation 'org.mozilla.components:browser-state:161.0b5'</code></pre>
           <li class="spec"><h3>Android versions</h3><div class="v">Android 8.0 (API 26) to API 36</div><div class="b">Compile and target SDK 36.</div></li>
           <li class="spec"><h3>CPU architectures</h3><div class="v"><code class="inline">arm64-v8a</code> <code class="inline">armeabi-v7a</code> <code class="inline">x86</code> <code class="inline">x86_64</code></div><div class="b">A universal APK plus per-ABI builds.</div></li>
           <li class="spec"><h3>Ad &amp; tracker blocking</h3><div class="v">Bundled WebExtension + Gecko ETP</div><div class="b">EasyList, uBlock uAssets and Hagezi lists. Licences are in <a class="link" href="/licenses">open-source licences</a>.</div></li>
-          <li class="spec"><h3>Builds</h3><div class="v">GitHub, Google Play, F-Droid</div><div class="b">GitHub has an in-app updater. Play uses Google's update API. F-Droid has no ad or Google code.</div></li>
+          <li class="spec"><h3>Builds</h3><div class="v">GitHub, Google Play, F-Droid</div><div class="b">Install updates from the distribution source you chose; the app has no separate update service.</div></li>
           <li class="spec"><h3>Languages</h3><div class="v">28 translations</div><div class="b">From Arabic and Chinese to Ukrainian and Vietnamese.</div></li>
           <li class="spec"><h3>Licence</h3><div class="v">GNU GPL v3.0</div><div class="b">Source on <a class="link" href="https://github.com/shreyagarwal72/petal" target="_blank" rel="noopener noreferrer">GitHub</a>.</div></li>
         </ul>
@@ -681,7 +678,7 @@ implementation 'org.mozilla.components:browser-state:161.0b5'</code></pre>
             <ul class="footer-links">
               <li><a href="/faq">FAQ</a></li>
               <li><a href="/support">Support &amp; contact</a></li>
-              <li><a href="/reviews">Ratings &amp; reviews</a></li>
+
               <li><a href="/collab">Collaborations</a></li>
               <li><a href="/changelog">Changelog</a></li>
               <li><a href="https://github.com/shreyagarwal72/petal/issues" target="_blank" rel="noopener noreferrer">Issue tracker</a></li>

@@ -1,6 +1,9 @@
 package com.petal.browser.ui.components
 
 import android.net.Uri
+import java.net.URI
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 
 /**
  * Splits a URL into the pieces the address pill draws.
@@ -22,6 +25,26 @@ data class UrlDisplayParts(
 )
 
 object UrlDisplay {
+
+    @JvmStatic
+    fun duckDuckGoSearchTerms(url: String): String? {
+        val uri = runCatching { URI(url) }.getOrNull() ?: return null
+        if (!uri.host.equals("duckduckgo.com", ignoreCase = true) &&
+            !uri.host.equals("www.duckduckgo.com", ignoreCase = true)
+        ) return null
+
+        return uri.rawQuery
+            ?.split('&')
+            ?.firstNotNullOfOrNull { parameter ->
+                val keyValue = parameter.split('=', limit = 2)
+                val key = URLDecoder.decode(keyValue[0], StandardCharsets.UTF_8.name())
+                if (key.equals("q", ignoreCase = true) && keyValue.size == 2) {
+                    URLDecoder.decode(keyValue[1], StandardCharsets.UTF_8.name()).takeIf(String::isNotBlank)
+                } else {
+                    null
+                }
+            }
+    }
 
     @JvmStatic
     fun isPunycodeHost(host: String?): Boolean =

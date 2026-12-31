@@ -75,8 +75,7 @@ object PetalAdBlockEngine {
             Thread({
                 // Keep the cached engine: it already matches the lists on disk.
                 PetalFilterSubscriptionManager.reloadActiveRules(appContext, invalidateEngineBlob = false)
-                // Brave refreshes its lists automatically; do the same instead of waiting for a manual tap.
-                runCatching { PetalFilterUpdateWorker.schedule(appContext) }
+                PetalFilterUpdateWorker.cancelScheduled(appContext)
             }, "petal-adblock-rules")
                 .apply { isDaemon = true; priority = Thread.MIN_PRIORITY }
                 .start()

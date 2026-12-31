@@ -1,3 +1,11 @@
+### Unreleased — Privacy, Tab Switching & Address Bar
+
+- **Privacy and retention**: Disabled persistent browsing-history recording and tab-session restoration, purged existing browsing history at startup, and made recently closed tabs memory-only. Clean-exit cleanup is enabled by default and clears cookies and authenticated sessions, which may sign users out; folder sync pauses while that cleanup is enabled.
+- **Privacy and security hardening**: Updated backup handling, logging, proxy-failure behavior, and CI checks; refreshed the privacy policy and security audit documentation.
+- **Tab switching**: Replaced the glitch-prone multi-stage tab-selection zoom with a subtle grid fade and slight downward drift after the selected page is ready. New tabs are appended before being selected so the previous tab remains available.
+- **Overflow menu**: Reduced the menu’s entrance scale and movement to avoid the abrupt, glitchy transition.
+- **Address bar**: Removed the Frequently Visited shortcut row. DuckDuckGo search result URLs now display the search terms instead of the search-engine host.
+
 ### v4.9
 
 - Fixed known bugs and crashes

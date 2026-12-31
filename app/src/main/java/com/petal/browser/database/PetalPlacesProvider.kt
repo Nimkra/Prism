@@ -10,7 +10,6 @@ import mozilla.components.browser.storage.sync.PlacesHistoryStorage
 import mozilla.components.concept.storage.BookmarkInfo
 import mozilla.components.concept.storage.BookmarkNode
 import mozilla.components.concept.storage.BookmarkNodeType
-import mozilla.components.concept.storage.PageObservation
 import mozilla.components.concept.storage.PageVisit
 import mozilla.components.concept.storage.VisitType
 
@@ -313,26 +312,11 @@ object PetalPlacesProvider {
     }
 
     fun recordVisit(context: Context, url: String, title: String) {
-        if (url.isBlank() || url.startsWith("about:") || url.startsWith("moz-extension://")) return
-        val hs = getHistoryStorage(context)
-        runBlocking(Dispatchers.IO) {
-            try {
-                hs.recordVisit(url.trim(), PageVisit(VisitType.LINK))
-                if (title.isNotBlank() && !title.equals("about:blank", ignoreCase = true)) {
-                    hs.recordObservation(url.trim(), PageObservation(title = title.trim()))
-                }
-            } catch (_: Throwable) {}
-        }
+        // Normal browsing history is intentionally not persisted.
     }
 
     fun recordTitleObservation(context: Context, url: String, title: String) {
-        if (url.isBlank() || title.isBlank() || url.startsWith("about:") || url.startsWith("moz-extension://") || title.equals("about:blank", ignoreCase = true)) return
-        val hs = getHistoryStorage(context)
-        runBlocking(Dispatchers.IO) {
-            try {
-                hs.recordObservation(url.trim(), PageObservation(title = title.trim()))
-            } catch (_: Throwable) {}
-        }
+        // Page titles are not retained independently of navigation history.
     }
 
     fun hasVisited(context: Context, url: String): Boolean {
@@ -379,12 +363,16 @@ object PetalPlacesProvider {
         }
     }
 
-    fun clearHistory(context: Context) {
-        val hs = getHistoryStorage(context)
-        runBlocking(Dispatchers.IO) {
-            try {
+    fun clearHistory(context: Context): Boolean {
+        return try {
+            val hs = getHistoryStorage(context)
+            runBlocking(Dispatchers.IO) {
                 hs.deleteEverything()
-            } catch (_: Throwable) {}
+            }
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to clear Places history", e)
+            false
         }
     }
 

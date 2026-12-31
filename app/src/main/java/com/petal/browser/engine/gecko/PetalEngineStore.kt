@@ -42,7 +42,7 @@ import mozilla.components.feature.webnotifications.WebNotificationFeature
  * Audited against app/build.gradle (feature-* / support-*) and a repo-wide grep for instantiation.
  *
  *  WIRED
- *   feature-session ...... SessionUseCases / TabsUseCases / HistoryDelegate (PetalBrowserViewModel, PetalTabViewController)
+ *   feature-session ...... SessionUseCases / TabsUseCases; no HistoryDelegate (navigation history is not persisted)
  *   feature-prompts ...... PromptFeature (PetalBrowserFeatures) + PromptMiddleware; file picker via PetalFileUploadMiddleware
  *   feature-downloads .... DownloadMiddleware + AbstractFetchDownloadService (PetalMozillaDownloadService), the only downloader
  *   feature-recentlyclosed  intentionally NOT used: PetalRecentlyClosedManager is the single recently-closed store
@@ -168,11 +168,7 @@ object PetalEngineStore {
 
         val defaultSettings = DefaultSettings(
             useContentBlockingDatabase = true,
-            // Official Firefox history tracking: types visits (link/reload/redirect), skips error
-            // pages and non-top-level loads, and records page titles, all into Places.
-            historyTrackingDelegate = mozilla.components.feature.session.HistoryDelegate(
-                lazy { com.petal.browser.database.PetalPlacesProvider.getHistoryStorage(appContext) }
-            ),
+            historyTrackingDelegate = null,
             requestInterceptor = object : RequestInterceptor {
                 override fun onLoadRequest(
                     engineSession: EngineSession,
@@ -510,11 +506,7 @@ object PetalEngineStore {
         return saver
     }
 
-    /**
-     * Starts the same three save triggers Fenix uses: every 30 s while in the foreground, when the
-     * app goes to the background, and when tabs / the selected tab / a page load change.
-     * Safe to call more than once.
-     */
+    /** Starts session save triggers; writes remain blocked by the privacy retention policy. */
     @JvmStatic
     @Synchronized
     fun startAutoSave(context: Context) {
@@ -582,7 +574,7 @@ object PetalEngineStore {
     fun isEphemeralTabId(id: String): Boolean = PetalSessionRules.isEphemeralTabId(id)
 
     @Volatile private var lastPersistedSelectedId: String? = null
-    @Volatile var blockWritesUntilRestart: Boolean = false
+    @Volatile var blockWritesUntilRestart: Boolean = true
 
     private const val SESSION_FILE = "mozilla_components_session_storage_gecko.json"
     private const val SESSION_BACKUP_FILE = "mozilla_components_session_storage_gecko.json.bak"
@@ -685,7 +677,7 @@ object PetalEngineStore {
         return storage
     }
 
-    // The single DefaultAddonUpdater (periodic WorkManager update checks, one job per extension). PetalExtensionManager registers every installed extension with it.
+    // The shared updater supports explicit user-requested extension updates.
     @JvmStatic
     @Synchronized
     fun getAddonUpdater(context: Context): mozilla.components.feature.addons.update.DefaultAddonUpdater {

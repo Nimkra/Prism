@@ -37,9 +37,7 @@ import org.mozilla.geckoview.WebExtension
  * PetalExtensionManager
  * Thin, app-facing adapter over Mozilla Android Components' add-on stack.
  *
- *  - Install / uninstall / enable / disable / private-browsing / update all go through
- *    [PetalEngineStore.getAddonManager] (`AddonManager` + `AMOAddonsProvider` on
- *    `PetalOkHttpFetchClient` + `DefaultAddonUpdater`).
+ *  - Install / uninstall / enable / disable / update all go through [PetalEngineStore.getAddonManager].
  *  - Gecko's runtime delegates (install and update permission prompts, tabs, browser/page
  *    actions, popups) are owned by `WebExtensionSupport` (see [PetalEngineStore.getStore]) and
  *    reach Prism through [PetalWebExtensionDelegate]; this object no longer installs any raw
@@ -518,8 +516,8 @@ object PetalExtensionManager {
     // Tracks pending installs explicitly started with 1-tap autoConfirm = true.
     private val autoConfirmInstallUris = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
 
-    // Extension ids already registered with DefaultAddonUpdater's periodic work.
-    private val updateRegistered = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
+    // Cancel periodic update work left by older versions; updates remain user-initiated.
+    private val updateSchedulesCancelled = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
 
     // Popup lifecycle helpers
     private val popupLock = Any()
@@ -800,10 +798,9 @@ object PetalExtensionManager {
             }
             _extensions.value = items
 
-            // Periodic update checks: DefaultAddonUpdater schedules one WorkManager job per extension.
             val updater = PetalEngineStore.getAddonUpdater(ctx)
-            items.forEach { if (updateRegistered.add(it.id)) runCatching { updater.registerForFutureUpdates(it.id) } }
-            updateRegistered.retainAll(items.map { it.id }.toSet())
+            items.forEach { if (updateSchedulesCancelled.add(it.id)) updater.unregisterForFutureUpdates(it.id) }
+            updateSchedulesCancelled.retainAll(items.map { it.id }.toSet())
 
             // Icons arrive asynchronously (best-effort, 96px) and are patched in once ready.
             natives.forEach { ext ->

@@ -102,7 +102,6 @@ import com.petal.browser.database.Record
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import com.petal.browser.ui.theme.*
-import com.petal.browser.unit.SearchSuggestionsManager
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import java.net.URI
@@ -278,12 +277,6 @@ private fun smartEllipsize(text: String, isUrl: Boolean, maxChars: Int = 48): St
     }
 }
 
-private data class TopSiteShortcut(
-    val title: String,
-    val url: String,
-    val icon: ImageVector
-)
-
 private data class LocalHistoryItem(
     val title: String,
     val url: String,
@@ -398,56 +391,9 @@ fun PetalOmniboxPage(
     val isGlass = com.petal.browser.ui.containment.isLiquidGlassEnabled("sp_liquid_glass_containments")
     val sheen = if (isGlass) sp.getFloat("sp_liquid_glass_sheen", 0.60f).coerceIn(0f, 1f) else 0.60f
 
-    fun getSavedSearchHistory(): List<String> {
-        if (isIncognito) return emptyList()
-        val listKey = "sp_search_history_list"
-        val legacyKey = "sp_search_history_queries"
-        val raw = sp.getString(listKey, null)
-        if (!raw.isNullOrBlank()) {
-            return try {
-                val json = JSONArray(raw)
-                val result = mutableListOf<String>()
-                for (i in 0 until json.length()) {
-                    val s = json.optString(i)
-                    if (!s.isNullOrBlank()) result.add(s)
-                }
-                result
-            } catch (e: Exception) {
-                emptyList()
-            }
-        }
-        // Fallback and migrate from legacy StringSet if available
-        val legacy = sp.getStringSet(legacyKey, null)
-        if (!legacy.isNullOrEmpty()) {
-            val list = legacy.toList()
-            val jsonStr = JSONArray(list).toString()
-            sp.edit().putString(listKey, jsonStr).remove(legacyKey).apply()
-            return list
-        }
-        return emptyList()
-    }
-
-    fun submitSearch(query: String, saveToHistory: Boolean = true) {
+    fun submitSearch(query: String) {
         val normalized = query.trim()
         if (normalized.isBlank()) return
-        val isUrl = com.petal.browser.unit.PetalBrowserUtils.isURL(normalized)
-        val shouldSave = saveToHistory && !isUrl && !isIncognito
-        if (shouldSave) {
-            val listKey = "sp_search_history_list"
-            val legacyKey = "sp_search_history_queries"
-            val limit = 40
-            val currentList = getSavedSearchHistory().toMutableList()
-            // Remove any existing entry with the same query (case-insensitive) so it moves to top
-            currentList.removeAll { it.equals(normalized, ignoreCase = true) }
-            // Add latest search at index 0 (top rank)
-            currentList.add(0, normalized)
-            val trimmedList = currentList.take(limit)
-            val jsonStr = JSONArray(trimmedList).toString()
-            sp.edit()
-                .putString(listKey, jsonStr)
-                .remove(legacyKey)
-                .apply()
-        }
         try {
             keyboardController?.hide()
             val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
@@ -477,11 +423,7 @@ fun PetalOmniboxPage(
     }
     var suggestions by remember { mutableStateOf<List<OmniboxSuggestion>>(emptyList()) }
     var suggestionToRemove by remember { mutableStateOf<OmniboxSuggestion?>(null) }
-    var removedSuggestions by remember {
-        mutableStateOf<Set<String>>(
-            sp.getStringSet("sp_removed_suggestions", null)?.toSet() ?: emptySet()
-        )
-    }
+    var removedSuggestions by remember { mutableStateOf<Set<String>>(emptySet()) }
     val focusRequester = remember { FocusRequester() }
 
     // Slash commands: only a leading "/" (index 0) can trigger this; "a.com/x", "https://x/y" never do.
@@ -563,17 +505,6 @@ fun PetalOmniboxPage(
         } catch (e: Exception) {
             ""
         }
-    }
-
-    val siteShortcuts = remember {
-        listOf(
-            TopSiteShortcut("Google", "https://www.google.com", Icons.Rounded.Search),
-            TopSiteShortcut("YouTube", "https://www.youtube.com", Icons.Rounded.PlayCircle),
-            TopSiteShortcut("Wikipedia", "https://www.wikipedia.org", Icons.Rounded.MenuBook),
-            TopSiteShortcut("GitHub", "https://github.com", Icons.Rounded.Code),
-            TopSiteShortcut("Reddit", "https://www.reddit.com", Icons.Rounded.Forum),
-            TopSiteShortcut("News", "https://news.google.com", Icons.Rounded.RssFeed)
-        )
     }
 
     // Fetch local search/browsing history from SQLite database (only when not in Incognito).
@@ -707,43 +638,16 @@ fun PetalOmniboxPage(
                 } else null
             )
 
-            val liveSuggestionsEnabled = sp.getBoolean("sp_enable_live_suggestions", false)
-            val privateSuggestionsEnabled = sp.getBoolean("sp_search_suggestions_private", false)
-            val shouldFetchRemote = liveSuggestionsEnabled && (!isIncognito || privateSuggestionsEnabled) && !isDirectUrl
-
-            if (shouldFetchRemote) {
-                delay(180)
-                SearchSuggestionsManager.fetchSuggestionsForEngine(context, currentEngineIndexStr, currentText) { engineResults ->
-                    com.petal.browser.motion.MotionGate.postAfterTransition {
-                        if (queryState.text.trim() != currentText) return@postAfterTransition
-                        val combined = mutableListOf<OmniboxSuggestion>()
-                        if (currentText.isNotBlank() && !removedSuggestions.contains(currentText)) {
-                            combined.add(directItem)
-                        }
-                        combined.addAll(matchedTabs)
-                        combined.addAll(matchedBookmarks)
-                        combined.addAll(historyMatches)
-                        engineResults.forEach { res ->
-                            val trimmedRes = res.trim()
-                            if (trimmedRes.isNotEmpty() && !removedSuggestions.contains(trimmedRes) && combined.none { it.query.equals(trimmedRes, ignoreCase = true) }) {
-                                combined.add(OmniboxSuggestion(trimmedRes, isHistory = false, source = SuggestionSource.SEARCH_ENGINE))
-                            }
-                        }
-                        suggestions = combined
-                    }
+            com.petal.browser.motion.MotionGate.postAfterTransition {
+                if (queryState.text.trim() != currentText) return@postAfterTransition
+                val combined = mutableListOf<OmniboxSuggestion>()
+                if (currentText.isNotBlank() && !removedSuggestions.contains(currentText)) {
+                    combined.add(directItem)
                 }
-            } else {
-                com.petal.browser.motion.MotionGate.postAfterTransition {
-                    if (queryState.text.trim() != currentText) return@postAfterTransition
-                    val combined = mutableListOf<OmniboxSuggestion>()
-                    if (currentText.isNotBlank() && !removedSuggestions.contains(currentText)) {
-                        combined.add(directItem)
-                    }
-                    combined.addAll(matchedTabs)
-                    combined.addAll(matchedBookmarks)
-                    combined.addAll(historyMatches)
-                    suggestions = combined
-                }
+                combined.addAll(matchedTabs)
+                combined.addAll(matchedBookmarks)
+                combined.addAll(historyMatches)
+                suggestions = combined
             }
         }
     }
@@ -933,7 +837,7 @@ fun PetalOmniboxPage(
                                     if (queryState.text.startsWith("/") && slashWord.isNotEmpty() && slashMatches.isNotEmpty()) {
                                         runSlashCommand(slashMatches.first().command)
                                     } else if (queryState.text.isNotBlank()) {
-                                        submitSearch(queryState.text.trim(), saveToHistory = true)
+                                        submitSearch(queryState.text.trim())
                                     }
                                 }),
                                 shape = RoundedCornerShape(50),
@@ -1108,7 +1012,7 @@ fun PetalOmniboxPage(
                                     onClick = {
                                         try {
                                         } catch (_: Throwable) {}
-                                        submitSearch(clip, saveToHistory = !isClipboardUrl)
+                                        submitSearch(clip)
                                     },
                                     shape = pasteShape,
                                     color = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -1187,94 +1091,6 @@ fun PetalOmniboxPage(
                                 }
                             }
                         }
-
-
-                        // Frequently Visited Site Shortcuts Row (Only show when query hasn't been edited)
-                        if (cleanPageUrl.isNotBlank() && queryState.text.trim() == cleanPageUrl) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.ui_frequently_visited),
-                                    style = PetalText.sectionHeader,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
-                                )
-
-                                LazyRow(
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    itemsIndexed(siteShortcuts, key = { index, shortcut -> "${index}_${shortcut.url.ifEmpty { shortcut.title }}" }) { _, shortcut ->
-                                        val faviconUrl = remember(shortcut.url) {
-                                            com.petal.browser.database.FaviconHelper.getGoogleFaviconUrl(shortcut.url)
-                                        }
-
-                                        val shortcutShape = RoundedCornerShape(16.dp)
-                                        Surface(
-                                            onClick = { submitSearch(shortcut.url) },
-                                            shape = shortcutShape,
-                                            color = if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainer,
-                                            tonalElevation = if (isGlass) 0.dp else 1.dp,
-                                            modifier = Modifier
-                                                .width(92.dp)
-                                                .liquidGlassChrome(shape = shortcutShape, enabled = isGlass, sheenIntensity = sheen, pressFx = true)
-                                        ) {
-                                            Column(
-                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
-                                                horizontalAlignment = Alignment.CenterHorizontally
-                                            ) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(36.dp)
-                                                        .clip(ExpressiveButtonShape)
-                                                        .background(MaterialTheme.colorScheme.primaryContainer),
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    coil.compose.SubcomposeAsyncImage(
-                                                        model = faviconUrl,
-                                                        contentDescription = shortcut.title,
-                                                        modifier = Modifier
-                                                            .size(24.dp)
-                                                            .clip(ExpressiveButtonShape),
-                                                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                                                        loading = {
-                                                            Icon(
-                                                                imageVector = shortcut.icon,
-                                                                contentDescription = shortcut.title,
-                                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                                modifier = Modifier.size(18.dp)
-                                                            )
-                                                        },
-                                                        error = {
-                                                            Icon(
-                                                                imageVector = shortcut.icon,
-                                                                contentDescription = shortcut.title,
-                                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                                modifier = Modifier.size(18.dp)
-                                                            )
-                                                        }
-                                                    )
-                                                }
-
-                                                Spacer(Modifier.height(4.dp))
-
-                                                Text(
-                                                    text = shortcut.title,
-                                                    style = PetalText.caption,
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
                         // Slash commands sit above the suggestions and only appear for a leading "/".
                         AnimatedVisibility(
                             visible = slashMatches.isNotEmpty(),
@@ -1411,13 +1227,13 @@ fun PetalOmniboxPage(
                                                                     onBackPress()
                                                                 } catch (_: Exception) {
                                                                     val trimmed = payload.targetUrl?.trim() ?: payload.query.trim()
-                                                                    if (trimmed.isNotEmpty()) submitSearch(trimmed, saveToHistory = false)
+                                                                    if (trimmed.isNotEmpty()) submitSearch(trimmed)
                                                                 }
                                                             } else if (!payload.targetUrl.isNullOrBlank()) {
-                                                                submitSearch(payload.targetUrl.trim(), saveToHistory = false)
+                                                                submitSearch(payload.targetUrl.trim())
                                                             } else {
                                                                 val trimmed = payload.query.trim()
-                                                                if (trimmed.isNotEmpty()) submitSearch(trimmed, saveToHistory = true)
+                                                                if (trimmed.isNotEmpty()) submitSearch(trimmed)
                                                             }
                                                         },
                                                         onLongClick = {
@@ -1537,14 +1353,6 @@ fun PetalOmniboxPage(
                         suggestionToRemove = null
                         val newSet = (removedSuggestions + targetQuery + (targetUrl ?: "")).filter { it.isNotBlank() }.toSet()
                         removedSuggestions = newSet
-                        sp.edit().putStringSet("sp_removed_suggestions", newSet).apply()
-
-                        // Remove from persistent search history list as well
-                        if (!isIncognito && (item.source == SuggestionSource.RECENT_SEARCH || item.targetUrl == null)) {
-                            val listKey = "sp_search_history_list"
-                            val updatedList = getSavedSearchHistory().filterNot { it.equals(targetQuery, ignoreCase = true) }
-                            sp.edit().putString(listKey, JSONArray(updatedList).toString()).apply()
-                        }
 
                         suggestions = suggestions.filter {
                             !it.query.equals(targetQuery, ignoreCase = true) &&
@@ -1576,14 +1384,6 @@ fun PetalOmniboxPage(
                             if (result == SnackbarResult.ActionPerformed) {
                                 val restoredSet = (removedSuggestions - targetQuery - (targetUrl ?: "")).toSet()
                                 removedSuggestions = restoredSet
-                                sp.edit().putStringSet("sp_removed_suggestions", restoredSet).apply()
-                                if (item.source == SuggestionSource.RECENT_SEARCH && !isIncognito) {
-                                    val currentHistory = getSavedSearchHistory().toMutableList()
-                                    if (currentHistory.none { it.equals(targetQuery, ignoreCase = true) }) {
-                                        currentHistory.add(0, targetQuery)
-                                        sp.edit().putString("sp_search_history_list", JSONArray(currentHistory).toString()).apply()
-                                    }
-                                }
                             }
                         }
                     },

@@ -6,7 +6,7 @@
  *   2. Clear Protection Modes: Standard (Recommended) vs Aggressive.
  *   3. 4 Everyday Protection Toggles (Ads, Cookie Banners, Annoyances, URL Tracking).
  *   4. Clean Site Exceptions (Whitelisted Domains) management.
- *   5. Streamlined Advanced Tools (1-tap Filter Updates & Custom Rules).
+ *   5. Local custom rules.
  */
 
 package com.petal.browser.compose.settings.screens
@@ -62,7 +62,6 @@ fun PetalAdBlockSettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
     val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
 
     // Core States
@@ -78,9 +77,6 @@ fun PetalAdBlockSettingsScreen(
     var stripTrackingParams by remember {
         mutableStateOf(sp.getBoolean("sp_strip_tracking_parameters", true))
     }
-    var isUpdatingLists by remember { mutableStateOf(false) }
-    var updateStatusMessage by remember { mutableStateOf<String?>(null) }
-    var showAdvancedLists by remember { mutableStateOf(false) }
 
     // Whitelist State
     var showWhitelistDialog by remember { mutableStateOf(false) }
@@ -90,10 +86,6 @@ fun PetalAdBlockSettingsScreen(
     // Custom Rules & Lists Dialogs
     var showCustomRulesDialog by remember { mutableStateOf(false) }
     var customRulesText by remember { mutableStateOf(PetalFilterSubscriptionManager.getCustomUserRules(context)) }
-    var showAddCustomListDialog by remember { mutableStateOf(false) }
-    var customListNameInput by remember { mutableStateOf("") }
-    var customListUrlInput by remember { mutableStateOf("") }
-    var customListError by remember { mutableStateOf<String?>(null) }
 
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
     val heroTitleColor = if (isGlass) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimaryContainer
@@ -231,79 +223,6 @@ fun PetalAdBlockSettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showCustomRulesDialog = false }) {
-                    Text("Cancel")
-                }
-            }
-        )
-    }
-
-
-    // Dialog: Add Custom Filter Subscription URL
-
-    if (showAddCustomListDialog) {
-        PetalMaterialAlertDialog(
-            onDismissRequest = {
-                showAddCustomListDialog = false
-                customListError = null
-            },
-            title = { Text("Add Filter Subscription") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        "Enter the URL of an EasyList, uBlock, or hosts format filter list.",
-                        style = PetalText.dialogBody,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1, modifier = Modifier.basicMarquee()
-                    )
-                    TextField(
-                        value = customListNameInput,
-                        onValueChange = { customListNameInput = it },
-                        label = { Text("List Name") },
-                        placeholder = { Text("My Custom List") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                    TextField(
-                        value = customListUrlInput,
-                        onValueChange = {
-                            customListUrlInput = it
-                            customListError = null
-                        },
-                        label = { Text("List URL", maxLines = 1, modifier = Modifier.basicMarquee()) },
-                        placeholder = { Text("https://example.com/filters.txt") },
-                        singleLine = true,
-                        isError = customListError != null,
-                        supportingText = customListError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val result = PetalFilterSubscriptionManager.addCustomSubscription(
-                            context = context,
-                            name = customListNameInput.trim(),
-                            url = customListUrlInput.trim()
-                        )
-                        result.onSuccess {
-                            subscriptions = PetalFilterSubscriptionManager.getSubscriptions(context)
-                            showAddCustomListDialog = false
-                            customListNameInput = ""
-                            customListUrlInput = ""
-                            customListError = null
-                        }.onFailure {
-                            customListError = it.message ?: "Invalid URL or duplicate subscription"
-                        }
-                    }
-                ) {
-                    Text("Add List")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showAddCustomListDialog = false }) {
                     Text("Cancel")
                 }
             }
@@ -530,153 +449,18 @@ fun PetalAdBlockSettingsScreen(
                     )
                 }
 
-                // 6. Advanced Tools & Filter Lists (Cleanly Collapsed)
+                // 6. Local Custom Rules
                 PetalSettingsSection(
-                    title = "Filter Management",
-                    icon = Icons.Rounded.Layers
+                    title = "Custom Rules",
+                    icon = Icons.Rounded.EditNote
                 ) {
-                    val runUpdate: () -> Unit = {
-                        if (!isUpdatingLists) {
-                            isUpdatingLists = true
-                            updateStatusMessage = "Checking for list updates..."
-                            coroutineScope.launch {
-                                val count = PetalFilterSubscriptionManager.updateAllSubscriptions(
-                                    context = context,
-                                    force = true,
-                                    onProgress = { done, total, name ->
-                                        updateStatusMessage = "Updating ($done/$total): $name"
-                                    }
-                                )
-                                subscriptions = PetalFilterSubscriptionManager.getSubscriptions(context)
-                                isUpdatingLists = false
-                                updateStatusMessage = if (count > 0) "Updated $count filter lists" else "All filter lists up to date"
-                            }
-                        }
-                    }
-
-                    // 1-Tap Rule Updater Row
-                    PetalGroupListRow(
-                        position = PetalGroupPosition.TOP,
-                        onClick = runUpdate,
-                        leading = { PetalGroupIconBadge(Icons.Rounded.Sync) },
-                        content = {
-                            Text(
-                                text = "Update Built-in Rules",
-                                style = PetalText.rowTitle
-                            )
-                            val lastUpdate = PetalFilterSubscriptionManager.getLastUpdatedVersion(context)
-                            val dateStr = if (lastUpdate > 0) {
-                                SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(Date(lastUpdate))
-                            } else "Bundled"
-                            Text(
-                                text = updateStatusMessage ?: "EasyList, EasyPrivacy & uBlock · Last updated: $dateStr",
-                                style = PetalText.rowSubtitle,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        },
-                        trailing = {
-                            Button(
-                                onClick = runUpdate,
-                                enabled = !isUpdatingLists,
-                                shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-                            ) {
-                                if (isUpdatingLists) {
-                                    com.petal.browser.compose.composable.PetalContainedLoadingIndicator(size = 18.dp)
-                                } else {
-                                    Text("Update")
-                                }
-                            }
-                        }
-                    )
-
-                    // Custom User Rules Row
                     PetalGroupNavigationRow(
                         title = "Custom User Rules",
                         subtitle = "Add custom URL blocking or exception rules",
-                        position = PetalGroupPosition.MIDDLE,
+                        position = PetalGroupPosition.SINGLE,
                         onClick = { showCustomRulesDialog = true },
                         leadingIcon = { Icon(Icons.Rounded.EditNote, contentDescription = null) }
                     )
-
-                    // Expand / Collapse Full Filter Subscriptions
-                    PetalGroupListRow(
-                        position = PetalGroupPosition.BOTTOM,
-                        onClick = { showAdvancedLists = !showAdvancedLists },
-                        leading = {
-                            PetalGroupIconBadge(if (showAdvancedLists) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore)
-                        },
-                        content = {
-                            Text(
-                                text = if (showAdvancedLists) "Hide Detailed Filter Lists" else "Show All Filter Lists (${subscriptions.size})",
-                                style = PetalText.rowTitle,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    )
-                }
-
-                // Expanded Detailed Subscriptions (Only visible when user toggles it open)
-                AnimatedVisibility(
-                    visible = showAdvancedLists,
-                    enter = fadeIn(animationSpec = PetalSpring.calm()) + expandVertically(animationSpec = PetalSpring.calm()),
-                    exit = fadeOut(animationSpec = PetalSpring.calm()) + shrinkVertically(animationSpec = PetalSpring.calm())
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        subscriptions.forEachIndexed { index, sub ->
-                            val toggle: (Boolean) -> Unit = { enabled ->
-                                PetalFilterSubscriptionManager.toggleSubscription(context, sub.id, enabled)
-                                subscriptions = PetalFilterSubscriptionManager.getSubscriptions(context)
-                                if (sub.id == "brave_social") {
-                                    PetalFilterSubscriptionManager.reloadActiveRules(context)
-                                }
-                            }
-                            PetalGroupListRow(
-                                position = petalGroupPositionFor(index, subscriptions.size + 1),
-                                onClick = { toggle(!sub.isEnabled) },
-                                leading = {
-                                    PetalGroupIconBadge(
-                                        icon = Icons.Rounded.FilterList,
-                                        variant = if (sub.isCustom) PetalBadgeVariant.TERTIARY else PetalBadgeVariant.PRIMARY
-                                    )
-                                },
-                                content = {
-                                    Text(
-                                        text = sub.name,
-                                        style = PetalText.rowTitle,
-                                        maxLines = 2,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = sub.description,
-                                        style = PetalText.rowSubtitle,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                },
-                                trailing = {
-                                    IconSwitch(
-                                        checked = sub.isEnabled,
-                                        icon = Icons.Rounded.Check,
-                                        onCheckedChange = toggle
-                                    )
-                                }
-                            )
-                        }
-
-                        // Add Custom Subscription URL Button
-                        PetalGroupListRow(
-                            position = PetalGroupPosition.SINGLE,
-                            onClick = { showAddCustomListDialog = true },
-                            leading = { PetalGroupIconBadge(Icons.Rounded.AddCircleOutline) },
-                            content = {
-                                Text(
-                                    text = "Add Custom Filter Subscription URL",
-                                    style = PetalText.rowTitle,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        )
-                    }
                 }
 
                 Spacer(Modifier.navigationBarsPadding().height(16.dp))

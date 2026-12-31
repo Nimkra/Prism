@@ -194,12 +194,25 @@ object PetalCacheManager {
         flags: Long = Flags.ALL_CACHES,
         onCompleted: Runnable? = null
     ) {
+        clearCacheWithResult(context, flags) {
+            onCompleted?.run()
+        }
+    }
+
+    @JvmStatic
+    fun clearCacheWithResult(
+        context: Context,
+        flags: Long,
+        onCompleted: (Boolean) -> Unit
+    ) {
         val appContext = context.applicationContext
 
-        val pendingTasks = java.util.concurrent.atomic.AtomicInteger(1)
-        val finishOne = {
-            if (pendingTasks.decrementAndGet() == 0 && onCompleted != null) {
-                mainHandler.post(onCompleted)
+        val pendingTasks = java.util.concurrent.atomic.AtomicInteger(2)
+        val succeeded = java.util.concurrent.atomic.AtomicBoolean(true)
+        val finishOne: (Boolean) -> Unit = { success ->
+            if (!success) succeeded.set(false)
+            if (pendingTasks.decrementAndGet() == 0) {
+                mainHandler.post { onCompleted(succeeded.get()) }
             }
         }
 
@@ -230,12 +243,13 @@ object PetalCacheManager {
             }
             if (geckoFlags != 0L) {
                 pendingTasks.incrementAndGet()
-                PetalGeckoRuntime.clearDataAsync(appContext, geckoFlags) {
-                    finishOne()
+                PetalGeckoRuntime.clearDataAsync(appContext, geckoFlags) { success ->
+                    finishOne(success)
                 }
             }
         } catch (e: Exception) {
             Log.w(TAG, "Error clearing GeckoView storage", e)
+            finishOne(false)
         }
 
         // 2. Tab Thumbnail Cache (memory and disk) - only when THUMBNAILS_CACHE explicitly requested
@@ -245,23 +259,34 @@ object PetalCacheManager {
                 TabThumbnailCache.clear()
             } catch (e: Exception) {
                 Log.w(TAG, "Error clearing tab thumbnail cache", e)
+                succeeded.set(false)
             }
         }
 
         // 3. Cookies cleanup
         if ((flags and Flags.COOKIES) != 0L) {
-            com.petal.browser.download.PetalGeckoCookieBridge.clearAllCookies()
+            try {
+                com.petal.browser.download.PetalGeckoCookieBridge.clearAllCookies()
+            } catch (e: Exception) {
+                Log.w(TAG, "Error clearing Gecko cookies", e)
+                succeeded.set(false)
+            }
         }
 
         // 4. Legacy HTTP response cache: only when the network cache was requested
         if ((flags and Flags.NETWORK_CACHE) != 0L) {
             try {
                 HttpResponseCache.getInstalled()?.delete()
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                Log.w(TAG, "Error clearing HTTP response cache", e)
+                succeeded.set(false)
+            }
         }
 
         // 5. File system temporary directories on background worker
-        diskExecutor.execute {
+        try {
+            diskExecutor.execute {
+                var diskSucceeded = true
             try {
                 if ((flags and Flags.APP_TEMP_CACHE) != 0L) {
                     val cacheDir = appContext.cacheDir
@@ -282,10 +307,16 @@ object PetalCacheManager {
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Error deleting cache directory contents", e)
+                diskSucceeded = false
             } finally {
-                finishOne()
+                finishOne(diskSucceeded)
             }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to schedule cache directory cleanup", e)
+            finishOne(false)
         }
+        finishOne(true)
     }
 
     @Deprecated("Legacy WebView parameter no longer used in GeckoView architecture")

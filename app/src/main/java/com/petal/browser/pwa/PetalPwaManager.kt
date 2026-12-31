@@ -20,6 +20,7 @@ import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
 import android.webkit.JavascriptInterface
+import androidx.preference.PreferenceManager
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
@@ -152,11 +153,15 @@ class PetalPwaManager(
                         runCatching { response.body.close() }
                     }
                 } catch (e: Exception) {
-                    Log.d(TAG, "Gecko PWA fetch note ($urlStr): ${e.message}")
+                    Log.d(TAG, "Gecko PWA fetch failed (${e.javaClass.simpleName})")
                     null
                 }
             }
-            if (isPrivate) return null
+            val appContext = com.petal.browser.PetalApplication.instance?.applicationContext
+            val torRouteEnabled = appContext?.let {
+                PreferenceManager.getDefaultSharedPreferences(it).getBoolean("sp_tor_proxy_enabled", false)
+            } ?: false
+            if (isPrivate || torRouteEnabled) return null
             var conn: HttpURLConnection? = null
             return try {
                 conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
@@ -705,9 +710,6 @@ class PetalPwaManager(
                     iconCandidates.add("$origin/apple-touch-icon.png")
                     iconCandidates.add("$origin/apple-touch-icon-precomposed.png")
                     iconCandidates.add("$origin/favicon.ico")
-                    if (!isPrivateSession) {
-                        iconCandidates.add("https://www.google.com/s2/favicons?domain=$host&sz=256")
-                    }
                 }
 
                 var rawTitle: String? = null

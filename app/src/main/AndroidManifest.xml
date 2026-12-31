@@ -33,8 +33,6 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Direct APK self-updater permission for petal (FOSS / GitHub Release Variant) -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:node="remove" />
@@ -91,7 +89,7 @@
 
     <application
         android:name=".PetalApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:largeHeap="true"
         android:fullBackupContent="@xml/petal_backup_rules"
         android:dataExtractionRules="@xml/petal_data_extraction_rules"

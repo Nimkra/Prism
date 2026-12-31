@@ -74,11 +74,9 @@ class Stage2DownloadCoreTest {
     }
 
     @Test
-    fun testDownloadSourcePluginsContract() {
+    fun testDownloadSourceIdentifiersContract() {
         assertEquals(DownloadSource.HTTP_MOZILLA, DownloadSource.fromIdentifier("mozilla"))
         assertEquals(DownloadSource.YTDLP, DownloadSource.fromIdentifier("ytdlp"))
-        assertEquals(DownloadSource.TORRENT, DownloadSource.fromIdentifier("torrent"))
-        assertEquals(DownloadSource.EXTERNAL, DownloadSource.fromIdentifier("external"))
         // Unknown source falls back to primary core
         assertEquals(DownloadSource.HTTP_MOZILLA, DownloadSource.fromIdentifier("unknown_engine"))
     }

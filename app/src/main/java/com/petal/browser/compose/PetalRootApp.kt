@@ -255,6 +255,9 @@ fun PetalRootApp(
     }
     var switcherMounted by remember { mutableStateOf(false) }
     val switcherAlpha = remember { androidx.compose.animation.core.Animatable(1f) }
+    val switcherExitOffset = with(androidx.compose.ui.platform.LocalDensity.current) {
+        8.dp.toPx() * (1f - switcherAlpha.value)
+    }
     LaunchedEffect(isTabSwitcherOpen) {
         if (isTabSwitcherOpen) {
             switcherMounted = true
@@ -274,7 +277,7 @@ fun PetalRootApp(
                     }
                 }.first { it }
             }
-            switcherAlpha.animateTo(0f, tween(durationMillis = 140, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)))
+            switcherAlpha.animateTo(0f, tween(durationMillis = 180, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)))
             switcherMounted = false
             switcherHold.snapshot = null
             switcherHold.pendingSnapshot = null
@@ -1312,7 +1315,10 @@ fun PetalRootApp(
                     modifier = Modifier
                         .fillMaxSize()
                         .zIndex(9f)
-                        .graphicsLayer { alpha = switcherAlpha.value }
+                        .graphicsLayer {
+                            alpha = switcherAlpha.value
+                            translationY = switcherExitOffset
+                        }
                         .then(
                             if (!isTabSwitcherOpen) {
                                 // Closing: swallow touches so the fading layer can't be tapped.

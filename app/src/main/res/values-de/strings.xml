@@ -1000,9 +1000,7 @@
     <string name="ui_navigation_safeguards">Navigationsschutz</string>
     <string name="ui_double_back_to_exit">Doppelt zurück zum Ausgang</string>
     <string name="ui_press_back_twice_quickly_to">Drücken Sie zweimal schnell zurück, um den Browser zu verlassen</string>
-    <string name="ui_apple_duo_beta">Apple Duo (BETA)</string>
     <string name="ui_real_time_frosted_glass_fold">Echtzeit-Animation zum Falten von Milchglas und perspektivischer Neigung des 3D-Geräts, angepasst an die Duo-Animation von Atomicx7.</string>
-    <string name="ui_enable_apple_duo_fold_effect">Aktivieren Sie den Apple Duo Fold-Effekt</string>
     <string name="ui_apply_dynamic_frosted_glass_fold">Wenden Sie eine dynamische Faltanimation aus Milchglas an, die auf die Neigung des Geräts reagiert</string>
     <string name="ui_show_in_websites">Auf Websites anzeigen</string>
     <string name="ui_keep_the_3d_frosted_fold">Lassen Sie die 3D-Mattfalte aktiv, wenn Sie Webseiten und Websites ansehen</string>
@@ -1432,8 +1430,6 @@
     <string name="petal_setup_ext_translate_reason">Übersetzen Sie Website-Texte mit Prism-Tools.</string>
     <string name="petal_setup_ext_search_fixer">Google Search Fixer</string>
     <string name="petal_setup_ext_search_fixer_reason">Verbessern Sie das mobile Google-Sucherlebnis.</string>
-    <string name="petal_setup_ext_media">Prism Media Grabber</string>
-    <string name="petal_setup_ext_media_reason">Finden Sie herunterladbare Medien, die auf einer Seite abgespielt werden.</string>
     <string name="petal_setup_ext_password">Prism Password Manager und Autofill</string>
     <string name="petal_setup_ext_password_reason">Verbinden Sie Anmeldeformulare mit Ihrem lokalen Passwort-Tresor.</string>
     <string name="petal_setup_you_body">Wählen Sie Ihre bevorzugte Suchmaschine und richten Sie optionale Funktionen wie Prism AI ein.</string>
@@ -1642,10 +1638,6 @@
     <string name="badge_regular_hint">Use Prism on 7 different days</string>
     <string name="badge_loyal_title">Loyal</string>
     <string name="badge_loyal_hint">Use Prism on 30 different days</string>
-    <string name="badge_supporter_title">Supporter</string>
-    <string name="badge_supporter_hint">Watch 3 supportive ads</string>
-    <string name="badge_patron_title">Patron</string>
-    <string name="badge_patron_hint">Watch 25 supportive ads</string>
     <string name="badge_gardener_title">Gardener</string>
     <string name="badge_gardener_hint">Reach level 5</string>
     <string name="badge_bloom_master_title">Bloom Master</string>
@@ -1858,7 +1850,6 @@
     <string name="bar_lookalike_warning">Possible lookalike address</string>
     <string name="bar_expand_toolbar">Expand toolbar</string>
     <string name="bar_site_icon">Site icon</string>
-    <string name="bar_media_found">Media Grabber, %1$d found</string>
     <string name="bar_petal_ai">Prism AI</string>
     <string name="bar_quick_actions_title">Address bar quick actions</string>
     <string name="bar_shield_hud">Shield HUD &amp; Whitelist</string>

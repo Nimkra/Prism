@@ -10,6 +10,8 @@ import androidx.preference.PreferenceManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.petal.browser.logger.PetalAppLogger
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * PetalExitWorkWorker
@@ -29,21 +31,31 @@ class PetalExitWorkWorker(
                 // Exit cleanup already completed by the primary executor or a new live session is active
                 return Result.success()
             }
-            try {
-                val clearQuit = sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)
-                if (clearQuit) {
-                    PetalBrowserUtils.performClearOnExitInternal(applicationContext)
+            val clearQuit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
+            val backupQuit = sp.getBoolean("sp_backup_quit", false)
+            if (clearQuit) {
+                val completion = CountDownLatch(1)
+                var cleanupSucceeded = false
+                PetalBrowserUtils.performClearOnExitInternal(
+                    applicationContext,
+                    clearPendingOnSuccess = !backupQuit,
+                    onCompleted = {
+                        cleanupSucceeded = it
+                        completion.countDown()
+                    }
+                )
+                if (!completion.await(120, TimeUnit.SECONDS) || !cleanupSucceeded) {
+                    return Result.retry()
                 }
-                if (sp.getBoolean("sp_backup_quit", false)) {
-                    PetalBackupManager.backupData(applicationContext, 0)
-                }
-            } finally {
+            }
+            if (backupQuit) PetalBackupManager.backupData(applicationContext, 0)
+            if (!clearQuit || backupQuit) {
                 sp.edit().putBoolean(PetalBrowserUtils.PREF_PENDING_EXIT_CLEANUP, false).commit()
             }
             Result.success()
         } catch (t: Throwable) {
             PetalAppLogger.w(TAG, "Error in PetalExitWorkWorker", t)
-            Result.failure()
+            Result.retry()
         }
     }
 

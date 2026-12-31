@@ -59,14 +59,14 @@ object DownloadFileNameResolver {
         url: String,
         fallbackMimeType: String? = null,
         isPrivate: Boolean = false,
+        isProxyEnabled: Boolean = false,
         onResolved: (fileName: String, mimeType: String?) -> Unit
     ) {
         val fallbackName = com.petal.browser.unit.PetalAndroidUtils.resolveFileName(url, null, fallbackMimeType)
-        // Private tabs: no out-of-Gecko request at all. A plain OkHttp HEAD would bypass the
-        // private session's proxy/DoH and leak the URL, so use the URL-only guess.
-        if (isPrivate ||
+        // Avoid out-of-Gecko requests for private tabs and configured proxy routes.
+        if (isPrivate || isProxyEnabled ||
             (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true))) {
-            // data:/blob:/file: URIs etc. - no network request possible, use the guess as-is.
+            // Use the URL-only guess when an out-of-engine request is not appropriate.
             onResolved(fallbackName, fallbackMimeType)
             return
         }
@@ -82,7 +82,7 @@ object DownloadFileNameResolver {
                         name to contentType
                     }
                 } catch (e: Exception) {
-                    Log.d(TAG, "HEAD request failed for $url, falling back to URL-only guess: ${e.message}")
+                    Log.d(TAG, "HEAD request failed; using URL-only filename guess (${e.javaClass.simpleName})")
                     null
                 }
             }

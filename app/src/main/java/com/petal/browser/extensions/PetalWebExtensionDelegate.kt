@@ -86,7 +86,7 @@ class PetalWebExtensionDelegate(private val context: Context) : WebExtensionDele
         if (url.startsWith("moz-extension://") && extension != null &&
             !PetalExtensionManager.isUserInitiatedOpen(extension.id)
         ) {
-            Log.i(TAG, "Suppressed non-user tab open (${url.take(60)}) from ${extension.id}")
+            Log.i(TAG, "Suppressed non-user tab open from extension ${extension.id}")
             try { engineSession.close() } catch (_: Throwable) {}
             return ""
         }

@@ -33,12 +33,6 @@ class SearchHomeSettingsViewModel @Inject constructor(
     val forceDarkMode: StateFlow<Boolean> = settingsRepository.forceDarkMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    val enableLiveSuggestions: StateFlow<Boolean> = settingsRepository.enableLiveSuggestions
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    val searchSuggestionsPrivate: StateFlow<Boolean> = settingsRepository.searchSuggestionsPrivate
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
     val showSearchEngineSelectorInOmnibox: StateFlow<Boolean> = settingsRepository.showSearchEngineSelectorInOmnibox
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
@@ -64,14 +58,6 @@ class SearchHomeSettingsViewModel @Inject constructor(
 
     fun setForceDarkMode(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setForceDarkMode(enabled)
-    }
-
-    fun setEnableLiveSuggestions(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setEnableLiveSuggestions(enabled)
-    }
-
-    fun setSearchSuggestionsPrivate(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setSearchSuggestionsPrivate(enabled)
     }
 
     fun setShowSearchEngineSelectorInOmnibox(enabled: Boolean) = viewModelScope.launch {

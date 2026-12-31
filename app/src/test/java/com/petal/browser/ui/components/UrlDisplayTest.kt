@@ -25,4 +25,16 @@ class UrlDisplayTest {
         val p = UrlDisplay.split("http://example.com:8080/x", "example.com")
         assertTrue(p.isHttp); assertFalse(p.isHttps); assertEquals(":8080/x", p.rest)
     }
+
+    @Test fun duckDuckGoSearchUrlDisplaysDecodedTerms() {
+        assertEquals(
+            "hello world",
+            UrlDisplay.duckDuckGoSearchTerms("https://duckduckgo.com/?q=hello+world&ia=web")
+        )
+    }
+
+    @Test fun nonSearchUrlDoesNotProduceSearchTerms() {
+        assertEquals(null, UrlDisplay.duckDuckGoSearchTerms("https://duckduckgo.com/about"))
+        assertEquals(null, UrlDisplay.duckDuckGoSearchTerms("https://example.com/?q=hello"))
+    }
 }

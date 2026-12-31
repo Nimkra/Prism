@@ -10,8 +10,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.os.PersistableBundle
 import android.provider.Settings
 import android.view.autofill.AutofillManager
@@ -73,7 +71,6 @@ import com.petal.browser.ui.containment.*
 import com.petal.browser.ui.glass.*
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import com.petal.browser.ui.theme.PetalMaterialShapes
-import com.petal.browser.unit.PasswordBreachAuditManager
 import com.petal.browser.view.PetalToast
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -87,7 +84,7 @@ import java.util.UUID
  * 2. Accurate eTLD+1 domain grouping with app-friendly display names.
  * 3. Sorting, instant search, and real-time fast scroll with accurate glyph indexing.
  * 4. Alphabetically sorted Never-Save list with swipe/button removal and Undo action.
- * 5. Full vault-wide security audit (reused, weak, old, breached passwords).
+ * 5. Local vault-wide security audit (reused, weak, and old passwords).
  * 6. High-entropy configurable generator (Balanced, High Security, Numeric PIN, Custom).
  * 7. Biometric re-authentication required to reveal or copy credentials.
  * 8. Sensitive clipboard copying with auto-clear timeout.
@@ -623,8 +620,7 @@ fun PetalPasswordsScreen(
                                             // --- TAB 2: AUDIT & GENERATOR ---
                                             item {
                                                 VaultSecurityAuditSection(
-                                                    credentials = credentials,
-                                                    onAuditComplete = { reloadData() }
+                                                    credentials = credentials
                                                 )
                                             }
 
@@ -718,13 +714,8 @@ fun PetalPasswordsScreen(
 // Material 3 Expressive Vault-Wide Security Audit Section
 @Composable
 private fun VaultSecurityAuditSection(
-    credentials: List<PetalCredential>,
-    onAuditComplete: () -> Unit
+    credentials: List<PetalCredential>
 ) {
-    val context = LocalContext.current
-    val haptic = remember { PetalHapticEngine.getInstance(context) }
-    var isAuditing by remember { mutableStateOf(false) }
-
     val reusedCount = remember(credentials) {
         val groups = credentials.groupBy { it.password }.filter { it.key.isNotBlank() && it.value.size > 1 }
         groups.values.sumOf { it.size }
@@ -739,10 +730,6 @@ private fun VaultSecurityAuditSection(
     val oldCutoff = remember { System.currentTimeMillis() - (180L * 24 * 60 * 60 * 1000) }
     val oldCount = remember(credentials) {
         credentials.count { it.updatedAt > 0 && it.updatedAt < oldCutoff }
-    }
-
-    val compromisedCount = remember(credentials) {
-        credentials.count { it.isCompromised }
     }
 
     PetalSettingsSection(
@@ -772,7 +759,7 @@ private fun VaultSecurityAuditSection(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         val health = if (credentials.isEmpty()) 100 else {
-                            val issues = (compromisedCount * 3) + (reusedCount * 2) + weakCount
+                            val issues = (reusedCount * 2) + weakCount
                             (100 - (issues * 10)).coerceIn(0, 100)
                         }
                         Text(
@@ -783,56 +770,13 @@ private fun VaultSecurityAuditSection(
                         )
                     }
 
-                    FilledTonalButton(
-                        onClick = {
-                            isAuditing = true
-                            var checked = 0
-                            val total = credentials.size
-                            if (total == 0) {
-                                isAuditing = false
-                                return@FilledTonalButton
-                            }
-                            credentials.forEach { cred ->
-                                PasswordBreachAuditManager.checkPassword(cred.password) { isPwned, _ ->
-                                    if (isPwned) {
-                                        PetalCredentialVault.setCompromised(cred.id, true)
-                                    }
-                                    checked++
-                                    if (checked >= total) {
-                                        isAuditing = false
-                                        onAuditComplete()
-                                        PetalToast.show(context, "Audit complete")
-                                    }
-                                }
-                            }
-                        },
-                        shape = RoundedCornerShape(50.dp),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        enabled = !isAuditing && credentials.isNotEmpty()
-                    ) {
-                        if (isAuditing) {
-                            PetalContainedLoadingIndicator(size = 16.dp)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Auditing", maxLines = 1, softWrap = false)
-                        } else {
-                            Icon(Icons.Rounded.SecurityUpdateGood, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Audit", maxLines = 1, softWrap = false)
-                        }
-                    }
                 }
 
-                // 4-Pillar Metric Grid
+                // Local vault health metrics
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    AuditMetricCard(
-                        modifier = Modifier.weight(1f),
-                        count = compromisedCount,
-                        label = "Breached",
-                        isAlert = compromisedCount > 0
-                    )
                     AuditMetricCard(
                         modifier = Modifier.weight(1f),
                         count = reusedCount,
@@ -1087,14 +1031,6 @@ private fun DomainCredentialGroup(
     }
 }
 
-sealed class BreachState {
-    object Idle : BreachState()
-    object Checking : BreachState()
-    data class Breached(val count: Int) : BreachState()
-    object Safe : BreachState()
-    data class Error(val message: String) : BreachState()
-}
-
 // PasswordDetailsSheet Details sheet with biometric re-authentication for revealing and copying passwords.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1111,7 +1047,6 @@ private fun PasswordDetailsSheet(
     val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
 
     var isPasswordVisible by remember { mutableStateOf(false) }
-    var breachState by remember { mutableStateOf<BreachState>(BreachState.Idle) }
 
     fun requestAuth(actionName: String, onAuthenticated: () -> Unit) {
         val km = activity.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
@@ -1325,84 +1260,6 @@ private fun PasswordDetailsSheet(
                         Text(credential.notes, style = PetalText.cardBody)
                     }
                 }
-            }
-
-            // Breach audit check
-            val checkBtnShape = RoundedCornerShape(50.dp)
-            FilledTonalButton(
-                onClick = {
-                    breachState = BreachState.Checking
-                    PasswordBreachAuditManager.checkPassword(credential.password) { isPwned, count ->
-                        Handler(Looper.getMainLooper()).post {
-                            breachState = if (isPwned) BreachState.Breached(count) else BreachState.Safe
-                        }
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .then(if (isGlass) Modifier.liquidGlassChrome(checkBtnShape, enabled = true, sheenIntensity = 0.4f) else Modifier),
-                shape = checkBtnShape,
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                ), glass = false
-            ) {
-                if (breachState is BreachState.Checking) {
-                    PetalContainedLoadingIndicator(size = 16.dp)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Checking HIBP...")
-                } else {
-                    Icon(Icons.Rounded.Security, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Check for Breaches")
-                }
-            }
-
-            when (val state = breachState) {
-                is BreachState.Breached -> {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Rounded.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = "Found in ${state.count} public data breaches! Recommended to update.",
-                                style = PetalText.cardBody,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
-                is BreachState.Safe -> {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = "Safe! Not found in known public breaches.",
-                                style = PetalText.cardBody,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
-                else -> {}
             }
 
             // Actions row

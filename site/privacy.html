@@ -41,9 +41,6 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css?v=161.0.0">
   <link rel="stylesheet" href="/pages.css?v=161.0.0">
 </head>
@@ -128,7 +125,7 @@
         <span class="brand"><span>Petal</span></span>
         <button class="icon-btn" id="menu-close" type="button" aria-label="Close menu" data-ripple><svg class="i"><use href="#i-close"/></svg></button>
       </div>
-      <ul class="menu-list" id="menu-list"><li style="--i:0"><a href="/#differentiators">Why Petal <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:1"><a href="/download">Download <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:2"><a href="/faq">FAQ <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:3"><a href="/changelog">Changelog <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:4"><a href="/support">Support <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:4"><a href="/collab">Collab <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:4"><a href="/reviews">Ratings &amp; reviews <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:5"><a href="/privacy" class="active">Privacy <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:6"><a href="/terms">Terms of Use <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:7"><a href="/licenses">Licenses <svg class="i"><use href="#i-arrow"/></svg></a></li></ul>
+      <ul class="menu-list" id="menu-list"><li style="--i:0"><a href="/#differentiators">Why Petal <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:1"><a href="/download">Download <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:2"><a href="/faq">FAQ <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:3"><a href="/changelog">Changelog <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:4"><a href="/support">Support <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:4"><a href="/collab">Collab <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:5"><a href="/privacy" class="active">Privacy <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:6"><a href="/terms">Terms of Use <svg class="i"><use href="#i-arrow"/></svg></a></li><li style="--i:7"><a href="/licenses">Licenses <svg class="i"><use href="#i-arrow"/></svg></a></li></ul>
       <div class="menu-foot">
         <a href="https://github.com/shreyagarwal72/petal/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn--filled btn--lg btn--block" data-ripple>
           <svg class="i"><use href="#i-download"/></svg><span>Download signed APK</span>
@@ -147,84 +144,69 @@
         <p class="eyebrow">Legal</p>
         <h1 class="page-title">Privacy Policy</h1>
         <p class="lead">How Petal handles your data: on your device, under your control.</p>
-        <p class="page-meta">Last updated October 17, 2026</p>
+        <p class="page-meta">Last updated December 31, 2026</p>
       </header>
       <div class="page-grid">
-        <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#summary">Summary</a></li><li><a href="#collect">What we collect</a></li><li><a href="#local">Data stored on your device</a></li><li><a href="#permissions">Permissions</a></li><li><a href="#third-party">Optional features that contact other services</a></li><li><a href="#ads">Advertising</a></li><li><a href="#accounts">Sync and sign-in</a></li><li><a href="#engine">Web engine and cookies</a></li><li><a href="#security">Security</a></li><li><a href="#delete-data">Your choices and deleting data</a></li><li><a href="#children">Children</a></li><li><a href="#changes">Changes</a></li><li><a href="#contact">Contact</a></li></ol></aside>
+        <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#summary">Summary</a></li><li><a href="#collect">What we collect</a></li><li><a href="#local">Data stored on your device</a></li><li><a href="#permissions">Permissions</a></li><li><a href="#third-party">Network requests and third-party services</a></li><li><a href="#accounts">Sync and sign-in</a></li><li><a href="#engine">Web engine and cookies</a></li><li><a href="#security">Security</a></li><li><a href="#delete-data">Your choices and deleting data</a></li><li><a href="#children">Children</a></li><li><a href="#changes">Changes</a></li><li><a href="#contact">Contact</a></li></ol></aside>
         <div class="prose">
 
 <section id="summary"><h2>Summary</h2>
-<p>Petal Browser does not run servers that collect your browsing data. We do not have user accounts, we do not sell data, and Petal does not send your history, bookmarks, passwords or searches to us. Your browsing data stays on your device unless <em>you</em> turn on a feature that talks to a third-party service, and this page lists those features.</p>
-<div class="callout tip"><strong>Short version:</strong> no first-party tracking, no analytics of your browsing, everything stored locally. Optional features and some distribution builds involve third parties, described below.</div>
+<p>Petal Browser does not run servers that collect your browsing data. We do not have user accounts, and the app does not send your history, bookmarks, passwords or searches to its developers. Browsing and search requests go directly to the sites and search provider you choose.</p>
+<div class="callout tip"><strong>Short version:</strong> no first-party tracking, advertising SDK or analytics SDK. Local browser data stays on your device; services used by optional features are described below.</div>
 </section>
 
 <section id="collect"><h2>What we collect</h2>
 <p>The developers of Petal do not collect, store, transmit, sell or rent your personal data to any server we operate. In particular:</p>
 <ul>
-<li><strong>Browsing history, tabs and bookmarks</strong> are stored only on your device.</li>
+<li><strong>Bookmarks</strong> are stored on your device. Normal browsing history and open-tab URLs are not saved to disk; recently closed tabs are available only while the app process is running.</li>
 <li><strong>Search queries</strong> go directly from your device to the search engine you choose (for example Google, DuckDuckGo, Brave Search, Bing, Startpage or Ecosia). We do not see or record them.</li>
 <li><strong>Downloads</strong> are saved to your device&rsquo;s storage.</li>
 <li><strong>Saved passwords and credentials</strong> are handled by Android&rsquo;s credential facilities or stored in the app&rsquo;s private storage on your device.</li>
 </ul></section>
 
 <section id="local"><h2>Data stored on your device</h2>
-<p>Settings, history, bookmarks, tabs, cookies, site permissions, downloads and saved logins live in Petal&rsquo;s private app storage (<code>/data/data/com.petal.browser/</code>), which other apps cannot read on a non-rooted device. Backups you create from Settings are files you control and store where you choose.</p></section>
+<p>Bookmarks, cookies, site permissions, downloads and saved logins live in Petal&rsquo;s private app storage (<code>/data/data/com.petal.browser/</code>), which other apps cannot read on a non-rooted device. Normal history, open-tab sessions and recently closed tabs are not persisted. Android cloud/device backup excludes app data. New manual backups omit history and tab sessions but are not encrypted; previously exported files are not erased.</p></section>
 
 <section id="permissions"><h2>Permissions</h2>
-<p>Petal asks Android for the permissions below. Sensitive ones (camera, microphone, location) are used only for a feature you start, or for a website you explicitly allow.</p>
+<p>Petal does not currently request camera, microphone or location permissions, so web workflows requiring them may be unavailable. Other permissions support these app features:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Permission</th><th>Why Petal needs it</th></tr></thead>
 <tbody>
 <tr><td>Internet, network and Wi-Fi state</td><td>Load websites and adapt to connectivity changes.</td></tr>
-<tr><td>Camera</td><td>QR/barcode scanning and camera access for web pages you allow.</td></tr>
-<tr><td>Microphone</td><td>Voice search and microphone access for web pages you allow. Audio is not recorded or stored by Petal.</td></tr>
-<tr><td>Location (coarse and fine)</td><td>Only when a website asks for your location and you approve.</td></tr>
 <tr><td>Storage and media access</td><td>Save downloads and let you pick files, photos or videos to upload.</td></tr>
 <tr><td>Notifications, foreground services</td><td>Download progress and background media playback controls.</td></tr>
 <tr><td>Biometrics</td><td>Unlock Petal with App Lock. Authentication is performed by Android; Petal never receives your biometric data.</td></tr>
 <tr><td>Bluetooth and NFC</td><td>Audio devices and web features that request them.</td></tr>
 <tr><td>Run at startup, wake lock, vibrate</td><td>Restore background tasks, keep downloads and playback running, and haptic feedback.</td></tr>
-<tr><td>Install packages</td><td>Used by the in-app updater in builds distributed outside an app store, to install an update you approve.</td></tr>
 </tbody></table></div></section>
 
-<section id="third-party"><h2>Optional features that contact other services</h2>
-<p>Some features need to contact a third-party service to work. Petal contacts these only when the feature is enabled or when you use it, and the service receives the data shown. Each service&rsquo;s own privacy policy applies to what it does with that data.</p>
+<section id="third-party"><h2>Network requests and third-party services</h2>
+<p>The app does not include advertising or analytics SDKs, Firebase, automatic search suggestions, remote filter-list or favicon updates, password-breach checks, or an app-update service. It still connects to websites and services when you browse or explicitly use an optional feature:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Feature</th><th>Service</th><th>What is sent</th></tr></thead>
 <tbody>
-<tr><td>Search and address-bar suggestions</td><td>Your chosen search engine; Google Suggest for suggestions</td><td>The text you type</td></tr>
-<tr><td>Extensions</td><td>Mozilla Add-ons (addons.mozilla.org)</td><td>Add-on browsing and download requests</td></tr>
-<tr><td>Ad and tracker filter lists</td><td>EasyList, uBlock Origin uAssets, HaGeZi (hosted on GitHub and easylist.to)</td><td>A download request; no personal data, but your IP address is visible to the host</td></tr>
-<tr><td>Ratings &amp; reviews (only if you post one; not in F-Droid builds)</td><td>Google Firebase (Cloud Firestore and Firebase Authentication)</td><td>Your star rating, the optional name and review text you type, where you posted from and the app version. Firebase creates an anonymous ID for your install or browser so you can edit or delete your review; it is not linked to your name, email or Google account. Reviews are public.</td></tr>
-<tr><td>App update check (non-store builds)</td><td>GitHub</td><td>A request for the latest release information</td></tr>
-<tr><td>Folder sync</td><td>Storage you choose</td><td>One file encrypted on your device with your passphrase</td></tr>
-<tr><td>DNS-over-HTTPS</td><td>The provider you pick (for example Cloudflare, Google, Quad9, NextDNS or OpenDNS)</td><td>The domain names you visit</td></tr>
-<tr><td>Translate and visual search</td><td>Google Translate, Google Lens</td><td>The page text or image you choose to translate or search</td></tr>
-<tr><td>Link tools</td><td>URL unshortener, urlscan.io security check, QR code generator, HTML-to-Markdown converter, favicon fetcher</td><td>The URL, domain or content you run the tool on</td></tr>
-<tr><td>Home screen extras</td><td>wttr.in (weather), Hacker News (feed), Unsplash (wallpapers)</td><td>A request from your device, which can include an approximate location for weather</td></tr>
-<tr><td>AI research</td><td>The AI provider you configure, using your own API key</td><td>The prompts and page content you submit</td></tr>
+<tr><td>Websites and search</td><td>The website and search provider you choose</td><td>Requests needed to load the page or perform the search, including your IP address</td></tr>
+<tr><td>Extensions and translation</td><td>Mozilla services</td><td>Only when you browse, install or explicitly update an extension, or request page translation; the service receives the request and your IP address</td></tr>
+<tr><td>Folder sync</td><td>Storage you choose</td><td>One file encrypted on your device with your passphrase; sync is paused while clear-on-exit is enabled</td></tr>
+<tr><td>Bug reports</td><td>The issue tracker you choose</td><td>Information you include when you submit a report</td></tr>
 </tbody></table></div>
-<p>Websites you visit can of course collect data under their own policies. Petal&rsquo;s tracking protection, content blocker and cookie controls reduce this but cannot control what a site does with information you give it.</p></section>
-
-<section id="ads"><h2>Advertising</h2>
-<p>Some distribution builds of Petal, such as the Google Play build, can show optional, non-intrusive supportive ads using the Google Mobile Ads SDK (AdMob). Where ads are present, Google may process pseudonymous identifiers (such as the advertising ID), device information, IP address and ad-interaction data to serve ads and prevent fraud, under <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google&rsquo;s advertising policies</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p>
-<p>You can reset your advertising ID or opt out of personalized ads in Android&rsquo;s settings (<strong>Settings &gt; Google &gt; Ads</strong>). Petal does not share your browsing history, bookmarks or search queries with advertisers.</p></section>
+<p>Each service&rsquo;s own privacy policy applies. The browser does not send browsing history, bookmarks or saved passwords to its developers.</p></section>
 
 <section id="accounts"><h2>Sync and sign-in</h2>
 <p>Sync is optional. If you turn it on, Petal writes one file, encrypted on your device with a passphrase only you know, to a folder you pick. That folder&rsquo;s provider (for example your cloud storage) only sees the encrypted file under its own terms and privacy policy. Petal does not operate a sync server and cannot read your synced data.</p></section>
 
 <section id="engine"><h2>Web engine and cookies</h2>
-<p>Petal is built on Mozilla&rsquo;s GeckoView engine, not the Android system WebView. Enhanced Tracking Protection and Total Cookie Protection keep cookies separated per site, and you can manage cookies, clear browsing data and use private browsing at any time from the Privacy settings.</p></section>
+<p>Petal is built on Mozilla&rsquo;s GeckoView engine, not the Android system WebView. Enhanced Tracking Protection and Total Cookie Protection keep cookies separated per site. Clear-on-exit is enabled by default and includes cookies, which may sign you out. A force-stop, crash or power loss can interrupt cleanup.</p></section>
 
 <section id="security"><h2>Security</h2>
-<p>Browser data is kept in the app&rsquo;s private storage. Petal supports HTTPS-first browsing, DNS-over-HTTPS, per-site permissions and App Lock. No system is perfectly secure, so keep Petal and Android up to date.</p></section>
+<p>Bookmarks and preferences are kept in the app&rsquo;s private storage. Android cloud/device backups are disabled; manual exports are not encrypted. The saved-password vault uses Android Keystore-backed encryption. Petal supports HTTPS-first browsing, per-site permissions and App Lock. DNS resolution uses the device&rsquo;s configured resolver. No system is perfectly secure, so keep Petal and Android up to date.</p></section>
 
 <section id="delete-data"><h2>Your choices and deleting data</h2>
 <p>Because Petal keeps your data on your device, you are in control of it:</p>
 <ul>
-<li><strong>Clear browsing data</strong> (history, cookies, cache, site data) from the Privacy and Delete settings.</li>
+<li><strong>Clear browsing data</strong> (cookies, cache and site data) from the Privacy and Delete settings. Normal navigation history and tab sessions are not saved.</li>
 <li><strong>Delete everything</strong> by clearing the app&rsquo;s storage in Android settings or uninstalling Petal.</li>
-<li><strong>Sync data</strong>: manage or delete it through your Mozilla or Google account.</li>
+<li><strong>Sync data</strong>: delete the encrypted backup file from the storage location you selected.</li>
 </ul>
 <p>We hold no personal data about you on our servers, so there is nothing for us to delete, access or export. If you believe we are wrong about that, contact us and we will investigate. Depending on where you live you may have rights under laws such as the GDPR or CCPA, and we will respect them.</p></section>
 
@@ -268,7 +250,7 @@
             <ul class="footer-links">
               <li><a href="/faq">FAQ</a></li>
               <li><a href="/support">Support &amp; contact</a></li>
-              <li><a href="/reviews">Ratings &amp; reviews</a></li>
+
               <li><a href="/collab">Collaborations</a></li>
               <li><a href="/changelog">Changelog</a></li>
               <li><a href="https://github.com/shreyagarwal72/petal/issues" target="_blank" rel="noopener noreferrer">Issue tracker</a></li>

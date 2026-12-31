@@ -63,21 +63,6 @@ open class FaviconHelper(context: Context?) : SQLiteOpenHelper(context, DATABASE
             }
         }
 
-        // Constructs a high-resolution 64x64 favicon URL using Google Favicon API for any domain. Endpoint: https://www.google.com/s2/favicons?domain={domain}&sz=64
-        @JvmStatic
-        fun getGoogleFaviconUrl(domain: String?): String {
-            if (domain.isNullOrBlank()) return ""
-            val cleanDomain = domain.replace("https://", "").replace("http://", "").split("/")[0]
-            return "https://www.google.com/s2/favicons?domain=$cleanDomain&sz=64"
-        }
-
-        // Constructs high-resolution PNG favicon URL using IconHorse API as a secondary fallback. Endpoint: https://icon.horse/icon/{domain}
-        @JvmStatic
-        fun getIconHorseFaviconUrl(domain: String?): String {
-            if (domain.isNullOrBlank()) return ""
-            val cleanDomain = domain.replace("https://", "").replace("http://", "").split("/")[0]
-            return "https://icon.horse/icon/$cleanDomain"
-        }
     }
 
     override fun onCreate(db: SQLiteDatabase) {

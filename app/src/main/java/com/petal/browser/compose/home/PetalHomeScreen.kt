@@ -77,11 +77,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.painterResource
-import coil.compose.AsyncImage
 import com.petal.browser.account.PetalUserProfileManager
 import com.petal.browser.account.PetalUserProfile
 import com.petal.browser.profile.PetalProfileAvatar
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
@@ -122,8 +120,6 @@ import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
 // 1. Data model & Persistence
-
-const val PREF_FETCH_SHORTCUT_FAVICONS = "sp_fetch_shortcut_favicons"
 
 @Immutable
 data class PetalShortcut(
@@ -169,24 +165,6 @@ fun validateShortcutUrl(rawUrl: String): ShortcutUrlValidation {
     } else {
         ShortcutUrlValidation(isValid = false, errorRes = R.string.ui_shortcut_url_invalid)
     }
-}
-
-@Composable
-fun rememberFetchShortcutFaviconsEnabled(): Boolean {
-    val context = LocalContext.current
-    val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    var enabled by remember(sp) { mutableStateOf(sp.getBoolean(PREF_FETCH_SHORTCUT_FAVICONS, true)) }
-    DisposableEffect(sp) {
-        enabled = sp.getBoolean(PREF_FETCH_SHORTCUT_FAVICONS, true)
-        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
-            if (key == null || key == PREF_FETCH_SHORTCUT_FAVICONS) {
-                enabled = prefs.getBoolean(PREF_FETCH_SHORTCUT_FAVICONS, true)
-            }
-        }
-        sp.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-    return enabled
 }
 
 private fun stableLegacyShortcutId(index: Int, label: String, url: String): String {
@@ -1030,19 +1008,6 @@ private fun PetalShortcutGrid(
     }
 }
 
-fun getFaviconUrl(url: String): String? {
-    if (url.isBlank()) return null
-    val cleanUrl = if (!url.startsWith("http://") && !url.startsWith("https://")) "https://$url" else url
-    return try {
-        val host = Uri.parse(cleanUrl).host
-        if (!host.isNullOrBlank()) {
-            "https://www.google.com/s2/favicons?domain=$host&sz=128"
-        } else null
-    } catch (_: Throwable) {
-        null
-    }
-}
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ShortcutTile(
@@ -1059,12 +1024,6 @@ private fun ShortcutTile(
         animationSpec = PetalSpring.quick(),
         label = "shortcut_press_scale"
     )
-
-    val fetchFaviconsEnabled = rememberFetchShortcutFaviconsEnabled()
-    val faviconUrl = remember(shortcut.url, fetchFaviconsEnabled) {
-        if (fetchFaviconsEnabled) getFaviconUrl(shortcut.url) else null
-    }
-    var isImageError by remember(shortcut.url, fetchFaviconsEnabled) { mutableStateOf(false) }
 
     val defaultShape = homeShortcutShape(index, shortcut.id.ifBlank { shortcut.url.ifBlank { shortcut.label } })
     val tileShape = remember(shortcut.shapeName, index, shortcut.id) {
@@ -1096,31 +1055,18 @@ private fun ShortcutTile(
                 .clip(tileShape)
                 .background(if (isGlass) petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest)
         ) {
-            if (!faviconUrl.isNullOrEmpty() && !isImageError) {
-                // 0-padding full-bleed clipping to the expressive shape
-                AsyncImage(
-                    model = faviconUrl,
-                    contentDescription = shortcut.label,
-                    contentScale = ContentScale.Crop,
-                    onError = { isImageError = true },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(tileShape)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(tileShape)
+                    .background(shortcut.containerColor.copy(alpha = 0.22f))
+            ) {
+                SiteBrandIconTinted(
+                    siteId = shortcut.siteId,
+                    label = shortcut.label,
+                    tint = shortcut.containerColor
                 )
-            } else {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(tileShape)
-                        .background(shortcut.containerColor.copy(alpha = 0.22f))
-                ) {
-                    SiteBrandIconTinted(
-                        siteId = shortcut.siteId,
-                        label = shortcut.label,
-                        tint = shortcut.containerColor
-                    )
-                }
             }
         }
         Spacer(Modifier.height(5.dp))
@@ -1525,24 +1471,6 @@ private fun EditShortcutDialog(
     val urlValidation = remember(urlText) { validateShortcutUrl(urlText) }
     val showUrlError = !urlValidation.isValid && (urlTouched || urlText.isNotBlank())
 
-    val fetchFaviconsEnabled = rememberFetchShortcutFaviconsEnabled()
-    var debouncedUrl by remember(initialUrl) { mutableStateOf(initialUrl) }
-    LaunchedEffect(urlText, fetchFaviconsEnabled) {
-        if (!fetchFaviconsEnabled) {
-            debouncedUrl = ""
-        } else {
-            kotlinx.coroutines.delay(400L)
-            debouncedUrl = urlText
-        }
-    }
-    val currentFaviconUrl = remember(debouncedUrl, fetchFaviconsEnabled) {
-        val debouncedValidation = validateShortcutUrl(debouncedUrl)
-        if (fetchFaviconsEnabled && debouncedValidation.isValid && debouncedValidation.normalizedUrl != null) {
-            getFaviconUrl(debouncedValidation.normalizedUrl)
-        } else null
-    }
-    var isImageError by remember(currentFaviconUrl) { mutableStateOf(false) }
-
     val selectedShapeHolder = remember(selectedShapeName) {
         PetalMaterialShapes.resolveByName(selectedShapeName) ?: PetalMaterialShapes.Flower
     }
@@ -1833,30 +1761,18 @@ private fun EditShortcutDialog(
                                 .clip(previewTileShape)
                                 .background(if (isGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest)
                         ) {
-                            if (!currentFaviconUrl.isNullOrEmpty() && !isImageError) {
-                                AsyncImage(
-                                    model = currentFaviconUrl,
-                                    contentDescription = previewDerivedTitle,
-                                    contentScale = ContentScale.Crop,
-                                    onError = { isImageError = true },
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(previewTileShape)
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(previewTileShape)
+                                    .background(selectedColor.copy(alpha = 0.22f))
+                            ) {
+                                SiteBrandIconTinted(
+                                    siteId = previewSiteId,
+                                    label = previewDerivedTitle,
+                                    tint = selectedColor
                                 )
-                            } else {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(previewTileShape)
-                                        .background(selectedColor.copy(alpha = 0.22f))
-                                ) {
-                                    SiteBrandIconTinted(
-                                        siteId = previewSiteId,
-                                        label = previewDerivedTitle,
-                                        tint = selectedColor
-                                    )
-                                }
                             }
                         }
                         Spacer(Modifier.height(5.dp))

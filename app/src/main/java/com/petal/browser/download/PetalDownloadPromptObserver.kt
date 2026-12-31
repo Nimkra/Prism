@@ -128,7 +128,7 @@ object PetalDownloadPromptObserver {
                     )
                 }
             } catch (t: Throwable) {
-                android.util.Log.e("PetalDownloadPrompt", "Failed to handle download for $url", t)
+                android.util.Log.e("PetalDownloadPrompt", "Failed to handle download (${t.javaClass.simpleName})")
                 PetalFetchDownloadBridge.notifyFailure(appContext, com.petal.browser.compose.downloads.DownloadFailure.START_FAILED)
             }
         }

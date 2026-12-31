@@ -36,6 +36,7 @@ import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.regex.Pattern
@@ -61,6 +62,8 @@ object PetalBrowserUtils {
 
     @Volatile
     private var exitWorkFuture: Future<*>? = null
+    @Volatile
+    private var exitCleanupLatch: CountDownLatch? = null
 
     private val DOMAIN_OR_IP_PATTERN = Pattern.compile(
         "^(?:(?:[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})|(?:\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3})|(?:localhost))(?::\\d+)?(?:/.*)?$",
@@ -261,19 +264,25 @@ object PetalBrowserUtils {
     }
 
     @JvmStatic
+    fun clearStoredSearchTerms(context: Context) {
+        clearStoredSearchTerms(PreferenceManager.getDefaultSharedPreferences(context))
+    }
+
+    internal fun clearStoredSearchTerms(sp: android.content.SharedPreferences) {
+        sp.edit()
+            .remove("sp_search_history_list")
+            .remove("sp_search_history_queries")
+            .remove("sp_removed_suggestions")
+            .apply()
+    }
+
+    @JvmStatic
     fun clearHistory(context: Context) {
         val action = HistoryBookmarkRepository(context)
         action.open(true)
         action.clearTable(HistoryBookmarkContract.TABLE_HISTORY)
         action.close()
-        try {
-            val sp = PreferenceManager.getDefaultSharedPreferences(context)
-            sp.edit()
-                .remove("sp_search_history_list")
-                .remove("sp_search_history_queries")
-                .remove("sp_removed_suggestions")
-                .apply()
-        } catch (_: Exception) {}
+        clearStoredSearchTerms(context)
         // Firefox parity: clearing browsing history also purges recently closed tabs history.
         try {
             PetalRecentlyClosedManager.init(context)
@@ -293,10 +302,12 @@ object PetalBrowserUtils {
     fun resetClearOnExitState() {
         hasClearedOnExit.set(false)
         exitWorkFuture = null
+        exitCleanupLatch = null
     }
 
     @JvmStatic
     fun waitForExitCleanupCompletion(timeoutMs: Long) {
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return
         val future = exitWorkFuture
         if (future != null && !future.isDone) {
             try {
@@ -305,6 +316,12 @@ object PetalBrowserUtils {
                 PetalAppLogger.w("PetalBrowserUtils", "Wait for exit cleanup interrupted/failed", e)
             }
         }
+        try {
+            exitCleanupLatch?.await(minOf(timeoutMs, 300L), TimeUnit.MILLISECONDS)
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            PetalAppLogger.w("PetalBrowserUtils", "Wait for exit cleanup interrupted", e)
+        }
     }
 
     @JvmOverloads
@@ -312,7 +329,7 @@ object PetalBrowserUtils {
     fun clearOnExit(context: Context?, waitForCompletion: Boolean = false) {
         if (context == null) return
         val sp = PreferenceManager.getDefaultSharedPreferences(context)
-        val clearQuit = sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)
+        val clearQuit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
         val backupQuit = sp.getBoolean("sp_backup_quit", false)
         if (!clearQuit && !backupQuit) return
 
@@ -329,6 +346,8 @@ object PetalBrowserUtils {
 
         val appContext = context.applicationContext
         sp.edit().putBoolean(PREF_PENDING_EXIT_CLEANUP, true).commit()
+        val completionLatch = CountDownLatch(1)
+        exitCleanupLatch = completionLatch
 
         try {
             val workRequest = OneTimeWorkRequest.Builder(PetalExitWorkWorker::class.java).build()
@@ -343,16 +362,37 @@ object PetalBrowserUtils {
 
         val task = Runnable {
             try {
-                if (clearQuit) {
-                    performClearOnExitInternal(appContext)
-                }
-                if (backupQuit) {
+                if (!clearQuit && backupQuit) {
                     PetalBackupManager.backupData(appContext, 0)
+                    sp.edit().putBoolean(PREF_PENDING_EXIT_CLEANUP, false).commit()
+                    completionLatch.countDown()
+                } else if (clearQuit) {
+                    performClearOnExitInternal(
+                        appContext,
+                        clearPendingOnSuccess = !backupQuit
+                    ) { success ->
+                        if (!success) {
+                            PetalAppLogger.e("PetalBrowserUtils", "Exit cleanup did not complete successfully")
+                            completionLatch.countDown()
+                        } else if (backupQuit) {
+                            EXIT_EXECUTOR.execute {
+                                try {
+                                    PetalBackupManager.backupData(appContext, 0)
+                                    sp.edit().putBoolean(PREF_PENDING_EXIT_CLEANUP, false).commit()
+                                } catch (t: Throwable) {
+                                    PetalAppLogger.e("PetalBrowserUtils", "Exit backup failed", t)
+                                } finally {
+                                    completionLatch.countDown()
+                                }
+                            }
+                        } else {
+                            completionLatch.countDown()
+                        }
+                    }
                 }
             } catch (t: Throwable) {
                 PetalAppLogger.w("PetalBrowserUtils", "Error during clearOnExit background task", t)
-            } finally {
-                sp.edit().putBoolean(PREF_PENDING_EXIT_CLEANUP, false).commit()
+                completionLatch.countDown()
             }
         }
 
@@ -360,6 +400,9 @@ object PetalBrowserUtils {
             exitWorkFuture = EXIT_EXECUTOR.submit(task)
             if (waitForCompletion) {
                 exitWorkFuture?.get(300, TimeUnit.MILLISECONDS)
+                if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+                    completionLatch.await(300, TimeUnit.MILLISECONDS)
+                }
             }
         } catch (e: Exception) {
             PetalAppLogger.w("PetalBrowserUtils", "Exit executor rejected task, running inline", e)
@@ -372,7 +415,7 @@ object PetalBrowserUtils {
     fun clearCacheFlagsForPrefs(sp: SharedPreferences): Long {
         var flags = 0L
         if (sp.getBoolean("sp_clear_cache", false)) flags = flags or PetalCacheManager.Flags.ALL_CACHES
-        if (sp.getBoolean("sp_clear_cookie", false)) flags = flags or PetalCacheManager.Flags.COOKIES
+        if (sp.getBoolean("sp_clear_cookie", true)) flags = flags or PetalCacheManager.Flags.COOKIES
         if (sp.getBoolean("sp_clearIndexedDB", false)) {
             flags = flags or PetalCacheManager.Flags.DOM_WEB_STORAGE or PetalCacheManager.Flags.SITE_SETTINGS
         }
@@ -382,16 +425,28 @@ object PetalBrowserUtils {
     }
 
     @JvmStatic
-    fun performClearOnExitInternal(context: Context?) {
-        if (context == null) return
+    fun performClearOnExitInternal(
+        context: Context?,
+        clearPendingOnSuccess: Boolean = true,
+        onCompleted: ((Boolean) -> Unit)? = null
+    ) {
+        if (context == null) {
+            onCompleted?.invoke(false)
+            return
+        }
         if (!isPerformingClear.compareAndSet(false, true)) {
+            onCompleted?.invoke(false)
             return
         }
         try {
             val appContext = context.applicationContext ?: context
             val sp = PreferenceManager.getDefaultSharedPreferences(appContext)
-            val clearQuit = sp.getBoolean("sp_clear_quit", false) || sp.getBoolean("sp_clear_on_exit", false)
-            if (!clearQuit) return
+            val clearQuit = sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
+            if (!clearQuit) {
+                isPerformingClear.set(false)
+                onCompleted?.invoke(true)
+                return
+            }
 
             val clearHistoryPref = sp.getBoolean("sp_clear_history", false)
             val clearTabsPref = sp.getBoolean(PREF_CLEAR_TABS_ON_EXIT, false)
@@ -408,23 +463,35 @@ object PetalBrowserUtils {
             }
 
             val flags = clearCacheFlagsForPrefs(sp)
-            if (flags != 0L) {
-                try {
-                    PetalCacheManager.clearCache(appContext, flags, null)
-                } catch (exception: Exception) {
-                    PetalAppLogger.w("browser", "Error clearing data on exit", exception)
-                }
-            }
-
+            var synchronousCleanupSucceeded = true
             try {
                 PetalStorageManager.cleanEphemeralStorage(appContext)
                 PetalStorageManager.optimizeDatabases(appContext)
             } catch (e: Exception) {
                 PetalAppLogger.w("PetalBrowserUtils", "Error optimizing databases or cleaning storage", e)
+                synchronousCleanupSucceeded = false
             }
-            sp.edit().putBoolean(PREF_CLEAR_EXIT_DIRTY, false).commit()
-        } finally {
+
+            PetalCacheManager.clearCacheWithResult(appContext, flags) { cacheCleanupSucceeded ->
+                var success = synchronousCleanupSucceeded && cacheCleanupSucceeded
+                if (success) {
+                    val editor = sp.edit().putBoolean(PREF_CLEAR_EXIT_DIRTY, false)
+                    if (clearPendingOnSuccess) editor.putBoolean(PREF_PENDING_EXIT_CLEANUP, false)
+                    if (!editor.commit()) {
+                        PetalAppLogger.e("PetalBrowserUtils", "Could not persist successful exit-cleanup state")
+                        success = false
+                    }
+                }
+                if (!success) {
+                    PetalAppLogger.e("PetalBrowserUtils", "Exit cleanup failed; it will be retried on next launch")
+                }
+                isPerformingClear.set(false)
+                onCompleted?.invoke(success)
+            }
+        } catch (e: Exception) {
             isPerformingClear.set(false)
+            PetalAppLogger.e("PetalBrowserUtils", "Error during clear-on-exit data cleanup", e)
+            onCompleted?.invoke(false)
         }
     }
 
