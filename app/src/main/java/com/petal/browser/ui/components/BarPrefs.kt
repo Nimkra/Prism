@@ -45,7 +45,7 @@ object BarPrefs {
 
     @JvmStatic
     fun isMergeStyle(sp: SharedPreferences): Boolean =
-        STYLE_MERGE.equals(sp.getString(KEY_ADDRESS_BAR_STYLE, STYLE_CLASSIC), ignoreCase = true)
+        STYLE_MERGE.equals(sp.getString(KEY_ADDRESS_BAR_STYLE, STYLE_MERGE), ignoreCase = true)
 
     @JvmStatic
     fun isStackedLayout(sp: SharedPreferences): Boolean =

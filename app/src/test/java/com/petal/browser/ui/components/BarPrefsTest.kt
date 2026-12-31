@@ -112,6 +112,16 @@ class BarPrefsTest {
     }
 
     @Test
+    fun mergeStyleDefaultsToMergedAndKeepsExplicitClassicChoice() {
+        assertTrue(BarPrefs.isMergeStyle(createFakeSharedPreferences(emptyMap())))
+        assertFalse(
+            BarPrefs.isMergeStyle(
+                createFakeSharedPreferences(mapOf(BarPrefs.KEY_ADDRESS_BAR_STYLE to BarPrefs.STYLE_CLASSIC))
+            )
+        )
+    }
+
+    @Test
     fun testBarPrefsCaseInsensitiveIds() {
         val actions = BarAction.parseActionList("tabs,new_tab,menu")
         assertEquals(listOf(BarAction.TABS, BarAction.NEW_TAB, BarAction.MENU), actions)

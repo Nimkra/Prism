@@ -127,10 +127,7 @@ enum class PetalGroupPosition { SINGLE, TOP, MIDDLE, BOTTOM }
 val LocalPetalSectionHighlighted = compositionLocalOf { false }
 
 // Direct non-composable check for Liquid Glass UI enabled status. Safe to use from Android Dialog windows, callbacks, and non-Compose contexts.
-fun isLiquidGlassMaster(sp: android.content.SharedPreferences): Boolean {
-    return sp.getBoolean("sp_liquid_glass_enabled", false) ||
-        sp.getString("sp_ui_experience", null) == com.petal.browser.ui.theme.layout.UiExperience.LIQUID_GLASS.key
-}
+fun isLiquidGlassMaster(@Suppress("UNUSED_PARAMETER") sp: android.content.SharedPreferences): Boolean = false
 
 internal fun defaultGlassComponentValue(context: android.content.Context, componentKey: String): Boolean =
     if (componentKey == "sp_liquid_glass_address_bar" || componentKey == "sp_liquid_glass_bottom_nav") {

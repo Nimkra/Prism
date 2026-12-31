@@ -109,7 +109,6 @@ fun PetalAccountScreen(
     var shortcutsOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_SHORTCUTS)) }
     var rulesOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_RULES)) }
     var tabsOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_TABS)) }
-    var passwordsOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_PASSWORDS)) }
     var deviceName by remember { mutableStateOf(PetalFolderSync.deviceName(context)) }
     var autoOn by remember { mutableStateOf(PetalFolderSync.isOn(context, PetalFolderSync.KEY_AUTO)) }
     var syncExpanded by remember { mutableStateOf(false) }
@@ -384,10 +383,10 @@ fun PetalAccountScreen(
                                         onClick = { pickedFolder = null; showSetup = true }
                                     )
                                 } else {
-                                    val onCount = listOf(bookmarksOn, historyOn, passwordsOn, tabsOn, shortcutsOn, rulesOn).count { it }
+                                    val onCount = listOf(bookmarksOn, historyOn, tabsOn, shortcutsOn, rulesOn).count { it }
                                     PetalGroupNavigationRow(
                                         title = "Sync settings",
-                                        subtitle = "${folderName ?: "Folder selected"} · $onCount of 6 on · ${otherDevices.size} other device${if (otherDevices.size == 1) "" else "s"}",
+                                        subtitle = "${folderName ?: "Folder selected"} · $onCount of 5 on · ${otherDevices.size} other device${if (otherDevices.size == 1) "" else "s"}",
                                         position = petalGroupPositionFor(0, 1),
                                         leadingIcon = { Icon(Icons.Rounded.Sync, null) },
                                         trailingIcon = { Icon(if (syncExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null) },
@@ -404,37 +403,29 @@ fun PetalAccountScreen(
                                                     title = "Bookmarks", subtitle = "Including your reading list",
                                                     checked = bookmarksOn,
                                                     onCheckedChange = { bookmarksOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_BOOKMARKS, it) },
-                                                    position = petalGroupPositionFor(0, 7),
+                                                    position = petalGroupPositionFor(0, 6),
                                                     leadingIcon = { Icon(Icons.Rounded.Bookmark, null) }
                                                 )
                                                 PetalGroupControlRow(
                                                     title = "History", subtitle = "Pages you have visited",
                                                     checked = historyOn,
                                                     onCheckedChange = { historyOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_HISTORY, it) },
-                                                    position = petalGroupPositionFor(1, 7),
+                                                    position = petalGroupPositionFor(1, 6),
                                                     variant = PetalBadgeVariant.SECONDARY,
                                                     leadingIcon = { Icon(Icons.Rounded.History, null) }
-                                                )
-                                                PetalGroupControlRow(
-                                                    title = "Passwords", subtitle = "Saved logins, encrypted with your passphrase",
-                                                    checked = passwordsOn,
-                                                    onCheckedChange = { passwordsOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_PASSWORDS, it) },
-                                                    position = petalGroupPositionFor(2, 7),
-                                                    variant = PetalBadgeVariant.TERTIARY,
-                                                    leadingIcon = { Icon(Icons.Rounded.Key, null) }
                                                 )
                                                 PetalGroupControlRow(
                                                     title = "Open tabs", subtitle = "See and send tabs between your devices",
                                                     checked = tabsOn,
                                                     onCheckedChange = { tabsOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_TABS, it) },
-                                                    position = petalGroupPositionFor(3, 7),
+                                                    position = petalGroupPositionFor(2, 6),
                                                     leadingIcon = { Icon(Icons.Rounded.Devices, null) }
                                                 )
                                                 PetalGroupControlRow(
                                                     title = "Home shortcuts", subtitle = "Your start page sites",
                                                     checked = shortcutsOn,
                                                     onCheckedChange = { shortcutsOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_SHORTCUTS, it) },
-                                                    position = petalGroupPositionFor(4, 7),
+                                                    position = petalGroupPositionFor(3, 6),
                                                     variant = PetalBadgeVariant.SECONDARY,
                                                     leadingIcon = { Icon(Icons.Rounded.Description, null) }
                                                 )
@@ -442,7 +433,7 @@ fun PetalAccountScreen(
                                                     title = "Site rules", subtitle = "Saved, trusted and protected sites",
                                                     checked = rulesOn,
                                                     onCheckedChange = { rulesOn = it; PetalFolderSync.setOn(context, PetalFolderSync.KEY_RULES, it) },
-                                                    position = petalGroupPositionFor(5, 7),
+                                                    position = petalGroupPositionFor(4, 6),
                                                     variant = PetalBadgeVariant.TERTIARY,
                                                     leadingIcon = { Icon(Icons.Rounded.Https, null) }
                                                 )
@@ -454,7 +445,7 @@ fun PetalAccountScreen(
                                                         PetalFolderSync.setOn(context, PetalFolderSync.KEY_AUTO, it)
                                                         PetalFolderSync.onAutoChanged(context)
                                                     },
-                                                    position = petalGroupPositionFor(6, 7),
+                                                    position = petalGroupPositionFor(5, 6),
                                                     leadingIcon = { Icon(Icons.Rounded.Refresh, null) }
                                                 )
                                             }
@@ -882,10 +873,10 @@ fun PetalAccountScreen(
     if (showClearData) {
         com.petal.browser.ui.components.PetalClearBrowsingDataDialog(
             onDismiss = { showClearData = false },
-            onPerformClear = { cache, cookies, storage, autofill, permissions ->
+            onPerformClear = { cache, cookies, storage, permissions ->
                 showClearData = false
                 com.petal.browser.unit.BrowsingDataManager.clearBrowsingDataAsync(
-                    context, cache, cookies, storage, autofill, permissions
+                    context, cache, cookies, storage, permissions
                 ) {
                     cacheRefresh++
                     say("Selected browsing data cleared")

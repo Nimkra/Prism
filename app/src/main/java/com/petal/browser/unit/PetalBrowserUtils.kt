@@ -99,7 +99,9 @@ object PetalBrowserUtils {
     }
 
     @JvmStatic
-    fun queryWrapper(context: Context, query: String?): String {
+    fun queryWrapper(context: Context, query: String?): String = queryWrapper(query)
+
+    internal fun queryWrapper(query: String?): String {
         if (query.isNullOrBlank()) {
             return ""
         }
@@ -156,93 +158,16 @@ object PetalBrowserUtils {
 
             if (prefix.isNotEmpty()) {
                 when (prefix) {
-                    "@g", "@google" -> return "https://www.google.com/search?client=firefox-b-m&q=$encodedQuery"
                     "@yt", "@youtube" -> return "https://m.youtube.com/results?search_query=$encodedQuery"
                     "@wiki", "@wikipedia" -> return "https://en.m.wikipedia.org/w/index.php?search=$encodedQuery"
                     "@gh", "@github" -> return "https://github.com/search?q=$encodedQuery"
                     "@reddit" -> return "https://www.reddit.com/search/?q=$encodedQuery"
                     "@ddg", "@duckduckgo" -> return "https://duckduckgo.com/?q=$encodedQuery"
-                    "@b", "@bing" -> return "https://www.bing.com/search?q=$encodedQuery"
-                    "@brave" -> return "https://search.brave.com/search?q=$encodedQuery"
-                    "@ecosia" -> return "https://www.ecosia.org/search?q=$encodedQuery"
-                    "@qwant" -> return "https://www.qwant.com/?q=$encodedQuery"
-                    "@searx", "@searxng" -> return "https://searx.space/search?q=$encodedQuery"
-                    "@sp", "@startpage" -> return "https://www.startpage.com/sp/search?query=$encodedQuery"
                 }
             }
 
-            val sp = PreferenceManager.getDefaultSharedPreferences(context)
-            val customSearchEngine = sp.getString("sp_search_engine_custom", "") ?: ""
-            val customSearches = sp.getString("sp_search_customSearches", "") ?: ""
-
-            return if (customSearches.isNotEmpty()) {
-                customSearches + encodedQuery
-            } else if (sp.getBoolean("searchEngineSwitch", false) && customSearchEngine.isNotEmpty()) {
-                customSearchEngine + encodedQuery
-            } else {
-                val selectedEngine = sp.getString("sp_search_engine", "1") ?: "1"
-                var i = 0
-                try {
-                    i = selectedEngine.toInt()
-                } catch (e: Exception) {
-                    PetalAppLogger.w("PetalBrowserUtils", "Failed to parse search engine index: $selectedEngine", e)
-                }
-
-                if (i >= 1000) {
-                    val customJson = sp.getString("sp_custom_search_engines", "[]") ?: "[]"
-                    try {
-                        val engines = JSONArray(customJson)
-                        for (n in 0 until engines.length()) {
-                            val engine = engines.optJSONObject(n)
-                            if (engine != null && engine.optInt("id", -1) == i) {
-                                val template = engine.optString("url", "")
-                                if (template.isNotEmpty()) {
-                                    return template.replace("{searchTerms}", encodedQuery).replace("%s", encodedQuery)
-                                }
-                            }
-                        }
-                    } catch (e: Exception) {
-                        PetalAppLogger.w("PetalBrowserUtils", "Failed to parse custom search engines JSON", e)
-                    }
-                }
-
-                when (i) {
-                    0 -> "https://www.google.com/search?client=firefox-b-m&q=$encodedQuery"
-                    1 -> "https://duckduckgo.com/?q=$encodedQuery"
-                    2 -> "https://www.startpage.com/sp/search?query=$encodedQuery"
-                    3 -> "https://search.brave.com/search?q=$encodedQuery"
-                    4 -> "https://www.bing.com/search?q=$encodedQuery"
-                    5 -> "https://searx.space/search?q=$encodedQuery"
-                    6 -> "https://www.qwant.com/?q=$encodedQuery"
-                    7 -> "https://www.ecosia.org/search?q=$encodedQuery"
-                    8 -> "https://torrays.vercel.app/?q=$encodedQuery"
-                    else -> "https://www.google.com/search?client=firefox-b-m&q=$encodedQuery"
-                }
-            }
+            return "https://duckduckgo.com/?q=$encodedQuery"
         }
-    }
-
-    @JvmStatic
-    fun isGoogleSearchQuery(context: Context, query: String?): Boolean {
-        if (query.isNullOrBlank()) {
-            return false
-        }
-        val trimmed = query.trim()
-        if (isURL(trimmed)) {
-            val lower = trimmed.lowercase(Locale.US)
-            return lower.contains("google.com/search") || lower.contains("google.co.") || lower.contains("/search?")
-        }
-        if (trimmed.startsWith("@")) {
-            return false
-        }
-        val sp = PreferenceManager.getDefaultSharedPreferences(context)
-        val customSearchEngine = sp.getString("sp_search_engine_custom", "") ?: ""
-        val customSearches = sp.getString("sp_search_customSearches", "") ?: ""
-        if (customSearches.isNotEmpty() || (sp.getBoolean("searchEngineSwitch", false) && customSearchEngine.isNotEmpty())) {
-            return customSearches.contains("google.") || customSearchEngine.contains("google.")
-        }
-        val selectedEngine = sp.getString("sp_search_engine", "1")
-        return "0" == selectedEngine
     }
 
     @JvmStatic
@@ -420,7 +345,6 @@ object PetalBrowserUtils {
             flags = flags or PetalCacheManager.Flags.DOM_WEB_STORAGE or PetalCacheManager.Flags.SITE_SETTINGS
         }
         if (sp.getBoolean("sp_clear_permissions", false)) flags = flags or PetalCacheManager.Flags.PERMISSIONS
-        if (sp.getBoolean("sp_clear_autofill", false)) flags = flags or PetalCacheManager.Flags.AUTH_SESSIONS
         return flags
     }
 
@@ -778,7 +702,7 @@ object PetalBrowserUtils {
                     try { prefs.getInt("sp_home_type", 0).toString() } catch (_: Exception) { "0" }
                 }
                 if ("1" == homeType) {
-                    val customUrl = prefs.getString("sp_custom_homepage_url", "https://google.com")
+                    val customUrl = prefs.getString("sp_custom_homepage_url", "https://duckduckgo.com")
                     if (!customUrl.isNullOrBlank()) {
                         val trimmed = customUrl.trim()
                         val formatted = if (context != null) queryWrapper(context, trimmed) else (if (trimmed.contains("://") || trimmed.startsWith("about:")) trimmed else "https://$trimmed")

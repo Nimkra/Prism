@@ -12,10 +12,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.preference.PreferenceManager
 
-// Top-level system UI Experience choice: Material 3 Expressive or Liquid Glass.
+// Persisted app experience is Material 3 Expressive.
 enum class UiExperience(val key: String, val title: String, val subtitle: String) {
-    MATERIAL_EXPRESSIVE("M3_EXPRESSIVE", "Material 3 Expressive", "Google Expressive M3 with bouncy shapes & kinetic pills"),
-    LIQUID_GLASS("LIQUID_GLASS", "Liquid Glass", "Translucent glass with backdrop refraction & specular lighting");
+    MATERIAL_EXPRESSIVE("M3_EXPRESSIVE", "Material 3 Expressive", "Google Expressive M3 with bouncy shapes & kinetic pills");
 
     companion object {
         fun fromKey(key: String?): UiExperience =
@@ -43,8 +42,6 @@ enum class PetalPullRefreshStyle(val key: String, val title: String, val subtitl
 
 /**
  * Expressive layout & control settings (ported from ImageToolbox's appearance settings).
- * Liquid Glass has no switch/slider "type" of its own: when Liquid Glass is active every switch
- * and slider automatically renders in its glass form (see PetalSwitch / PetalSlider).
  */
 @Immutable
 data class PetalLayoutSettings(
@@ -89,14 +86,7 @@ data class PetalLayoutSettings(
         const val KEY_BADGE_SHAPE = "sp_containment_badge_shape"
 
         fun fromPreferences(sp: SharedPreferences): PetalLayoutSettings {
-            val expRaw = sp.getString(KEY_UI_EXPERIENCE, null)
-            val exp = if (expRaw != null) {
-                UiExperience.fromKey(expRaw)
-            } else if (sp.getBoolean("sp_liquid_glass_enabled", false)) {
-                UiExperience.LIQUID_GLASS
-            } else {
-                UiExperience.MATERIAL_EXPRESSIVE
-            }
+            val exp = UiExperience.fromKey(sp.getString(KEY_UI_EXPERIENCE, null))
             return PetalLayoutSettings(
                 uiExperience = exp,
                 switchType = PetalSwitchType.fromKey(sp.getString(KEY_SWITCH_TYPE, PetalSwitchType.COMPOSE.key)),

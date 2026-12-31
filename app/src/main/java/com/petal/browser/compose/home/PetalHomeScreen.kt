@@ -52,7 +52,6 @@ import com.petal.browser.ui.kit.IconButton
 import com.petal.browser.ui.kit.FilledTonalButton
 import com.petal.browser.ui.kit.Button
 import androidx.compose.runtime.*
-import com.petal.browser.ui.glass.captureGlassWallpaper
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -601,25 +600,6 @@ fun PetalHomeScreen(
     val glassWallpaper = com.petal.browser.ui.glass.LocalPetalGlassWallpaper.current
         ?: com.petal.browser.ui.glass.rememberPetalGlassWallpaper()
     val homeSp = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
-    var isGlassEnabled by remember { mutableStateOf(homeSp.getBoolean("sp_liquid_glass_enabled", false)) }
-    var glassBgMode by remember { mutableStateOf(homeSp.getString("sp_liquid_glass_bg_mode", "STRIDE") ?: "STRIDE") }
-    var glassImageUri by remember { mutableStateOf(homeSp.getString("sp_liquid_glass_bg_image_uri", "").orEmpty()) }
-    var glassBgDim by remember { mutableFloatStateOf(homeSp.getFloat("sp_liquid_glass_bg_dim", 0.35f)) }
-    var glassBgBlur by remember { mutableFloatStateOf(homeSp.getFloat("sp_liquid_glass_bg_blur", 16f)) }
-
-    DisposableEffect(homeSp) {
-        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            when (key) {
-                "sp_liquid_glass_enabled" -> isGlassEnabled = homeSp.getBoolean("sp_liquid_glass_enabled", false)
-                "sp_liquid_glass_bg_mode" -> glassBgMode = homeSp.getString("sp_liquid_glass_bg_mode", "STRIDE") ?: "STRIDE"
-                "sp_liquid_glass_bg_image_uri" -> glassImageUri = homeSp.getString("sp_liquid_glass_bg_image_uri", "").orEmpty()
-                "sp_liquid_glass_bg_dim" -> glassBgDim = homeSp.getFloat("sp_liquid_glass_bg_dim", 0.35f)
-                "sp_liquid_glass_bg_blur" -> glassBgBlur = homeSp.getFloat("sp_liquid_glass_bg_blur", 16f)
-            }
-        }
-        homeSp.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { homeSp.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
 
     val activeWallpaperUri = com.petal.browser.wallpaper.PetalWallpaperManager.wallpaperUri
 
@@ -628,7 +608,7 @@ fun PetalHomeScreen(
     ) {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = if (isGlassEnabled || !activeWallpaperUri.isNullOrBlank()) Color.Transparent else MaterialTheme.colorScheme.background
+            color = if (!activeWallpaperUri.isNullOrBlank()) Color.Transparent else MaterialTheme.colorScheme.background
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 // Page background (wallpaper / themed surface). It is handed to the glass header
@@ -658,10 +638,6 @@ fun PetalHomeScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .then(
-                                    if (isGlassEnabled) Modifier.captureGlassWallpaper(glassWallpaper)
-                                    else Modifier
-                                )
                                 .background(if (isAmoled) Color.Black else MaterialTheme.colorScheme.background)
                         )
                     }

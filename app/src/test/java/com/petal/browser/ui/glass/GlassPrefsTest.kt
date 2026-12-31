@@ -49,20 +49,23 @@ class GlassPrefsTest {
     }
 
     @Test
-    fun changingContainmentsPrefUpdatesState() {
+    fun legacyPreferencesCannotReenableLiquidGlass() {
         val sp = FakeSharedPreferences()
         sp.edit()
             .putBoolean("sp_liquid_glass_enabled", true)
-            .putBoolean("sp_liquid_glass_containments", false)
-            .commit()
-
-        GlassPrefs.initWithPreferences(null, sp)
-        assertFalse(GlassPrefs.state.containments)
-
-        sp.edit()
             .putBoolean("sp_liquid_glass_containments", true)
             .commit()
 
-        assertTrue(GlassPrefs.state.containments)
+        GlassPrefs.initWithPreferences(null, sp)
+        assertFalse(GlassPrefs.state.masterEnabled)
+        assertFalse(GlassPrefs.state.containments)
+
+        sp.edit()
+            .putBoolean("sp_liquid_glass_enabled", true)
+            .putBoolean("sp_liquid_glass_containments", true)
+            .commit()
+
+        assertFalse(GlassPrefs.state.masterEnabled)
+        assertFalse(GlassPrefs.state.containments)
     }
 }

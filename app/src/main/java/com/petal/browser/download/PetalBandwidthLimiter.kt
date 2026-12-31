@@ -13,7 +13,7 @@ object PetalBandwidthLimiter {
     @Volatile private var bytesPerSecond = 0L
     private val lock = Any()
     private var tokens = 0.0
-    private var lastRefillNanos = 0L
+    private var lastRefillNanos: Long? = null
 
     @Volatile internal var nanoClock: () -> Long = System::nanoTime
     @Volatile internal var sleeper: (Long) -> Unit = { ms -> Thread.sleep(ms) }
@@ -47,8 +47,12 @@ object PetalBandwidthLimiter {
                 val rate = bytesPerSecond
                 if (rate <= 0L) return
                 val now = nanoClock()
-                if (lastRefillNanos == 0L) lastRefillNanos = now
-                val elapsedSec = (now - lastRefillNanos) / 1_000_000_000.0
+                val previousRefill = lastRefillNanos
+                val elapsedSec = if (previousRefill == null) {
+                    0.0
+                } else {
+                    (now - previousRefill).coerceAtLeast(0L) / 1_000_000_000.0
+                }
                 lastRefillNanos = now
                 tokens = minOf(rate.toDouble(), tokens + elapsedSec * rate)
                 if (tokens >= bytes || tokens >= rate) {
@@ -65,7 +69,7 @@ object PetalBandwidthLimiter {
 
     internal fun resetForTest() {
         synchronized(lock) {
-            bytesPerSecond = 0L; tokens = 0.0; lastRefillNanos = 0L
+            bytesPerSecond = 0L; tokens = 0.0; lastRefillNanos = null
         }
         nanoClock = System::nanoTime
         sleeper = { ms -> Thread.sleep(ms) }

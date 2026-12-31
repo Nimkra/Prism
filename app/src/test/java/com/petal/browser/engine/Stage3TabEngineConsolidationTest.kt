@@ -1,9 +1,14 @@
 package com.petal.browser.engine
 
+import android.app.Application
 import com.petal.browser.browser.PetalTabSurface
 import com.petal.browser.browser.PlaceholderTabController
 import org.junit.Assert.*
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Stage 3 Verification Suite:
@@ -12,12 +17,15 @@ import org.junit.Test
  * - Placeholder background tab isolation without active session allocation
  * - State and url metadata retrieval
  */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
+@Config(application = Application::class)
 class Stage3TabEngineConsolidationTest {
 
     @Test
     fun testPlaceholderTabSurface_lightweightContract() {
         val placeholder = PlaceholderTabController(
-            org.mockito.kotlin.mock(),
+            org.robolectric.RuntimeEnvironment.getApplication(),
             "Example Domain",
             "https://example.com",
             null,
@@ -40,7 +48,7 @@ class Stage3TabEngineConsolidationTest {
     @Test
     fun testPrivateTabPlaceholder_incognitoFlagPreserved() {
         val privatePlaceholder = PlaceholderTabController(
-            org.mockito.kotlin.mock(),
+            org.robolectric.RuntimeEnvironment.getApplication(),
             "Private Window",
             "https://secure.example.com",
             null,

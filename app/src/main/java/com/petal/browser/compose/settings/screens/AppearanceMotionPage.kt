@@ -307,9 +307,11 @@ fun AppearanceMotionPage(
                                 )
                             }
                         }
+
                     }
                 }
             }
         }
+        com.petal.browser.ui.blur.PetalBlurSettingsSection(targetHighlightId = targetHighlightItemId)
     }
 }

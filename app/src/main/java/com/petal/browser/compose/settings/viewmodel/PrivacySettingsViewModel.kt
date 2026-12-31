@@ -75,9 +75,6 @@ class PrivacySettingsViewModel @Inject constructor(
     val drmEnabled: StateFlow<Boolean> = settingsRepository.drmEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
-    val loginAutofillEnabled: StateFlow<Boolean> = settingsRepository.loginAutofillEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
     val clearOnExit: StateFlow<Boolean> = settingsRepository.clearOnExit
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
@@ -159,10 +156,6 @@ class PrivacySettingsViewModel @Inject constructor(
 
     fun setDrmEnabled(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setDrmEnabled(enabled)
-    }
-
-    fun setLoginAutofillEnabled(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setLoginAutofillEnabled(enabled)
     }
 
     fun setClearOnExit(enabled: Boolean) = viewModelScope.launch {

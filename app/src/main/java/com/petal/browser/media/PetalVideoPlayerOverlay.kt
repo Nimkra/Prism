@@ -72,7 +72,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.preference.PreferenceManager
 import com.petal.browser.R
 import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.ui.components.PetalLiquidIconButton
@@ -85,7 +84,7 @@ import androidx.compose.material3.Icon
 /**
  * Prism Video Player Overlay (Completely Rebuilt)
  * Features:
- * - Dynamic Style switching (Material 3 Expressive vs Liquid Glass) via Settings (`sp_native_player_style`)
+ * - Material 3 Expressive player controls
  * - REX-Player Inspired Controls: Slide-to-Unlock, Animated Double-Tap Seek Waves, Spring Volume/Brightness Vertical Sliders
  * - Soul Browser Web-Media Bidirectional Sync (Seek, Play/Pause, Speed, Aspect, Duration)
  * - Pure Jetpack Compose with zero lag & complete haptic feedback integration
@@ -110,10 +109,7 @@ fun PetalVideoPlayerOverlay(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    val isLiquidGlass = remember(sp) {
-        sp.getString("sp_native_player_style", "LIQUID_GLASS") == "LIQUID_GLASS"
-    }
+    val isLiquidGlass = false
 
     val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager }
     val maxVolume = remember { audioManager?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 15 }

@@ -1818,7 +1818,7 @@ class PetalTabViewController private constructor(
     fun recoverCrashedSession() {
         try {
             dismissCrashErrorState()
-            val now = System.currentTimeMillis()
+            val now = android.os.SystemClock.elapsedRealtime()
             if (now - lastCrashRecoveryTime < 8000L) {
                 crashRecoveryCount++
             } else {
@@ -1883,6 +1883,7 @@ class PetalTabViewController private constructor(
                         }
                     } catch (e: Exception) {
                         android.util.Log.e("PetalTabNav", "Failed to re-attach GeckoView after crash recovery: ${e.message}", e)
+                        showCrashErrorState()
                     }
                 }
             } else {
@@ -1896,6 +1897,7 @@ class PetalTabViewController private constructor(
             }
         } catch (e: Exception) {
             android.util.Log.e("PetalTabNav", "Failed to recover crashed GeckoSession: ${e.message}", e)
+            showCrashErrorState()
         }
     }
 

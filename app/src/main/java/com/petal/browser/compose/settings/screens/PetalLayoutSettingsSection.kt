@@ -117,7 +117,6 @@ import com.petal.browser.ui.theme.layout.PetalShapeType
 import com.petal.browser.ui.theme.layout.PetalSliderType
 import com.petal.browser.ui.theme.layout.PetalSwitchType
 import com.petal.browser.ui.theme.layout.cornerShape
-import com.petal.browser.ui.theme.layout.petalFlingBehavior
 import com.petal.browser.ui.theme.layout.rememberPetalLayoutSettings
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -572,7 +571,7 @@ private fun <T> ChoiceSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = maxHeight)
-                .verticalScroll(rememberScrollState(), flingBehavior = petalFlingBehavior())
+                .verticalScroll(rememberScrollState())
                 .padding(top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {

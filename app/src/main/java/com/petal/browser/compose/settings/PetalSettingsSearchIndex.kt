@@ -28,21 +28,6 @@ data class SettingsSearchResult(
 object PetalSettingsSearchIndex {
 
     val allItems: List<SettingsSearchItem> = listOf(
-        // ==================== APP LAUNCH ====================
-        SettingsSearchItem(
-            id = "app_icon_intro",
-            title = "Launch Style (App Intro & Quantum)",
-            subtitle = "Choose App Intro or Quantum Web Animation and preview startup splashes",
-            category = SettingsCategory.APP_ICON,
-            keywords = listOf("intro", "splash", "launch", "launch style", "quantum", "quantum web animation", "animation", "startup", "launch animation", "icon")
-        ),
-        SettingsSearchItem(
-            id = "app_icon_ripple",
-            title = "Launch Ripple Effect",
-            subtitle = "Fluid liquid displacement ripple on startup",
-            category = SettingsCategory.APP_ICON,
-            keywords = listOf("ripple", "launch ripple", "liquid ripple", "displacement", "startup effect")
-        ),
         // ==================== APPEARANCE & THEME ====================
         SettingsSearchItem(
             id = "appearance_theme_mode",
@@ -139,10 +124,10 @@ object PetalSettingsSearchIndex {
         // ==================== PRIVACY & SECURITY ====================
         SettingsSearchItem(
             id = "privacy_profile",
-            title = "Privacy Profile",
-            subtitle = "Choose between Standard, Hardened (Recommended), and Strict hardening baselines",
+            title = "Maximum Privacy",
+            subtitle = "Uses the fixed Strict profile for the browser's privacy protections",
             category = SettingsCategory.PRIVACY,
-            keywords = listOf("privacy profile", "standard", "hardened", "strict", "arkenfox", "baseline")
+            keywords = listOf("maximum privacy", "privacy profile", "strict", "fingerprinting", "tracking protection")
         ),
         SettingsSearchItem(
             id = "privacy_adblock",
@@ -171,13 +156,6 @@ object PetalSettingsSearchIndex {
             subtitle = "Clear browsing data, clear data on exit, App Lock, and biometric lock for private tabs",
             category = SettingsCategory.PRIVACY,
             keywords = listOf("incognito", "private", "biometric", "fingerprint lock", "app lock", "passcode", "clear on exit", "clear browsing data", "quit")
-        ),
-        SettingsSearchItem(
-            id = "privacy_passwords",
-            title = "Password Manager & Autofill Vault",
-            subtitle = "Encrypted local credentials and passkeys",
-            category = SettingsCategory.PRIVACY,
-            keywords = listOf("passwords", "passkeys", "credentials", "vault", "webauthn")
         ),
         SettingsSearchItem(
             id = "privacy_etp",
@@ -236,13 +214,6 @@ object PetalSettingsSearchIndex {
             keywords = listOf("drm", "widevine", "protected media", "streaming")
         ),
         SettingsSearchItem(
-            id = "privacy_autofill",
-            title = "Autofill Logins & Passwords",
-            subtitle = "Advanced: Automatically suggest and fill saved credentials on web forms",
-            category = SettingsCategory.PRIVACY,
-            keywords = listOf("autofill", "autofill logins", "saved logins", "forms", "passwords")
-        ),
-        SettingsSearchItem(
             id = "privacy_reset",
             title = "Reset Privacy to Recommended",
             subtitle = "Restore default Hardened profile, tracking, fingerprinting, connection, and content protections",
@@ -251,13 +222,6 @@ object PetalSettingsSearchIndex {
         ),
 
         // ==================== SEARCH & HOMEPAGE ====================
-        SettingsSearchItem(
-            id = "search_engine",
-            title = "Default Search Engine",
-            subtitle = "Select default engine: Google, DuckDuckGo, Startpage, Brave Search, Bing, SearXNG, Qwant, or Ecosia",
-            category = SettingsCategory.SEARCH_HOMEPAGE,
-            keywords = listOf("search engine", "google", "duckduckgo", "bing", "brave", "startpage", "ecosia", "searx", "searxng", "qwant")
-        ),
         SettingsSearchItem(
             id = "search_homepage_type",
             title = "Homepage & New Tab Layout",
@@ -292,7 +256,7 @@ object PetalSettingsSearchIndex {
             title = "Background blur",
             subtitle = "Live blur behind the overflow menu, bottom sheets and dialogs, with strength and per-place switches",
             category = SettingsCategory.APPEARANCE,
-            keywords = listOf("blur", "background blur", "overflow menu blur", "sheet blur", "dialog blur", "frosted", "dim", "scrim", "blur strength", "liquid glass", "material 3 expressive")
+            keywords = listOf("blur", "background blur", "overflow menu blur", "sheet blur", "dialog blur", "frosted", "dim", "scrim", "blur strength", "material 3 expressive")
         ),
         SettingsSearchItem(
             id = "display_depth_blur",
@@ -386,14 +350,6 @@ object PetalSettingsSearchIndex {
             category = SettingsCategory.ADDRESS_BAR,
             keywords = listOf("swipe tabs", "address bar swipe", "switch tabs", "quick actions", "clean copy", "paste and go", "collapse", "minimize on scroll")
         ),
-        SettingsSearchItem(
-            id = "address_bar_search_engine",
-            title = "Custom Search Engines",
-            subtitle = "Add unlimited search engines with a {searchTerms} or %s URL template",
-            category = SettingsCategory.SEARCH_HOMEPAGE,
-            keywords = listOf("search engine", "custom search", "searx", "searxng", "startpage", "kagi", "search url", "search template")
-        ),
-
 
         // ==================== TABS ====================
         SettingsSearchItem(
@@ -496,7 +452,7 @@ object PetalSettingsSearchIndex {
         SettingsSearchItem(
             id = "privacy_incognito",
             title = "Clear Browsing Data & Cache",
-            subtitle = "Delete browsing history, cookies, cached images, web storage, and form autofill data",
+            subtitle = "Delete browsing history, cookies, cached images, and web storage",
             category = SettingsCategory.PRIVACY,
             keywords = listOf("clear data", "clear cache", "delete history", "clear cookies", "wipe data", "storage")
         ),
@@ -571,7 +527,6 @@ object PetalSettingsSearchIndex {
 
     private val allCategories: List<SettingsCategory> = listOf(
         SettingsCategory.APPEARANCE,
-        SettingsCategory.APP_ICON,
         SettingsCategory.PRIVACY,
         SettingsCategory.APP_LOCK,
         SettingsCategory.SEARCH_HOMEPAGE,
@@ -590,7 +545,7 @@ object PetalSettingsSearchIndex {
     // Dictionary of common settings terms for spelling correction
     private val dictionary: List<String> = listOf(
         "adblock", "ads", "theme", "fonts", "dark", "light", "amoled", "oled", "dynamic",
-        "search", "google", "engine", "homepage", "privacy", "dns", "cloudflare", "adguard",
+        "search", "engine", "homepage", "privacy", "dns", "cloudflare", "adguard",
         "cookies", "https", "fingerprint", "webrtc", "haptics", "vibration", "zoom",
         "reader", "caret", "language", "backup", "restore", "export", "import", "bookmarks",
         "history", "updater", "updates", "developer", "about", "model", "provider", "groq",

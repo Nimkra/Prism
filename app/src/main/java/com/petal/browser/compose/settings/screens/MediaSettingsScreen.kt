@@ -33,7 +33,6 @@ import com.petal.browser.R
 import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.PetalSlider
-import com.petal.browser.ui.components.scrollMotionBlur
 import com.petal.browser.ui.containment.PetalGroup
 import com.petal.browser.ui.containment.PetalGroupPosition
 import com.petal.browser.ui.containment.PetalSettingsSection
@@ -54,7 +53,6 @@ fun MediaSettingsScreen(
     var nativeVideoPlayer by remember { mutableStateOf(sp.getBoolean("sp_native_video_player", false)) }
     var backgroundPlay by remember { mutableStateOf(sp.getBoolean("sp_background_play", false)) }
     var autoPip by remember { mutableStateOf(sp.getBoolean("sp_auto_pip", true)) }
-    var playerStyle by remember { mutableStateOf(sp.getString("sp_native_player_style", "LIQUID_GLASS") ?: "LIQUID_GLASS") }
 
     Box(modifier = modifier.fillMaxSize()) {
         com.petal.browser.ui.components.PetalGlassHeaderLayout(
@@ -76,8 +74,7 @@ fun MediaSettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxSize()
-                    .scrollMotionBlur(scrollState)
-                    .verticalScroll(scrollState, flingBehavior = com.petal.browser.ui.theme.layout.petalFlingBehavior())
+                    .verticalScroll(scrollState)
                     .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -103,22 +100,6 @@ fun MediaSettingsScreen(
                         onCheckedChange = { checked ->
                             nativeVideoPlayer = checked
                             sp.edit().putBoolean("sp_native_video_player", checked).apply()
-                            com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
-                        }
-                    )
-
-                    // Media Player Style
-                    val isLiquidGlass = playerStyle == "LIQUID_GLASS"
-                    PetalSettingsToggleRow(
-                        position = PetalGroupPosition.MIDDLE,
-                        title = stringResource(R.string.ui_media_player_style),
-                        subtitle = if (isLiquidGlass) stringResource(R.string.ui_style_liquid_glass) else stringResource(R.string.ui_style_material_expressive),
-                        icon = if (isLiquidGlass) Icons.Rounded.BlurOn else Icons.Rounded.Palette,
-                        checked = isLiquidGlass,
-                        onCheckedChange = { checked ->
-                            val newStyle = if (checked) "LIQUID_GLASS" else "EXPRESSIVE"
-                            playerStyle = newStyle
-                            sp.edit().putString("sp_native_player_style", newStyle).apply()
                             com.petal.browser.haptics.PetalHapticEngine.getInstance(context).selectionChanged(context)
                         }
                     )

@@ -1,5 +1,6 @@
 package com.petal.browser.tabs
 
+import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import com.petal.browser.browser.PetalTabMetadataStore
@@ -13,10 +14,17 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
+@Config(application = Application::class)
 class TabManagerAndVaultAuditTest {
 
     private class FakePreferences : SharedPreferences {

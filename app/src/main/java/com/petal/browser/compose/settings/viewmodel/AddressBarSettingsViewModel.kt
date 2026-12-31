@@ -42,7 +42,7 @@ class AddressBarSettingsViewModel @Inject constructor(
 
     val style: StateFlow<AddressBarStyle> = settingsRepository.addressBarStyle
         .map { AddressBarStyle.fromPref(it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AddressBarStyle.CLASSIC)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AddressBarStyle.MERGE)
     val mergeLeading: StateFlow<String> = settingsRepository.mergeLeading
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BarPrefs.DEFAULT_MERGE_LEADING)
     val mergeTrailing: StateFlow<String> = settingsRepository.mergeTrailing

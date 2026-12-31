@@ -54,7 +54,7 @@ enum class AddressBarStyle(val pref: String) {
     companion object {
         @JvmStatic
         fun fromPref(raw: String?): AddressBarStyle =
-            entries.firstOrNull { it.pref.equals(raw, ignoreCase = true) } ?: CLASSIC
+            entries.firstOrNull { it.pref.equals(raw, ignoreCase = true) } ?: MERGE
     }
 }
 
@@ -147,7 +147,7 @@ object BarSettings {
     var height by mutableStateOf(AddressBarHeight.DEFAULT); private set
     var position by mutableStateOf(AddressBarPosition.TOP); private set
     var collapseStyle by mutableStateOf(BarCollapseStyle.PILL); private set
-    var style by mutableStateOf(AddressBarStyle.CLASSIC); private set
+    var style by mutableStateOf(AddressBarStyle.MERGE); private set
     var mergeLayout by mutableStateOf(MergeLayout.SINGLE); private set
     var floatingNav by mutableStateOf(true); private set
     var showNavLabels by mutableStateOf(true); private set

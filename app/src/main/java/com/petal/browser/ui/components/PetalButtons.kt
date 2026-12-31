@@ -41,13 +41,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.petal.browser.ui.theme.PetalText
-import androidx.preference.PreferenceManager
 import com.petal.browser.haptics.PetalHapticEngine
 import com.petal.browser.ui.containment.isLiquidGlassEnabled
 import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.containment.petalGroupSurfaceColor
 import com.petal.browser.ui.glass.LocalPetalGlassRevision
-import com.petal.browser.ui.glass.LocalPetalGlassWallpaper
 
 // Visual styling variants for [PetalLiquidButton].
 enum class PetalButtonVariant {
@@ -82,11 +80,7 @@ fun PetalLiquidButton(
 ) {
     LocalPetalGlassRevision.current
     val context = LocalContext.current
-    val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    val masterOn = sp.getBoolean("sp_liquid_glass_enabled", false)
-    val containmentsOn = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val wallpaper = LocalPetalGlassWallpaper.current
-    val isGlass = (masterOn || containmentsOn) && (wallpaper?.ready == true || containmentsOn)
+    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
 
     val hapticEngine = remember(context) {
         try { PetalHapticEngine.getInstance(context) } catch (_: Exception) { null }
@@ -231,11 +225,7 @@ fun PetalLiquidIconButton(
 ) {
     LocalPetalGlassRevision.current
     val context = LocalContext.current
-    val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    val masterOn = sp.getBoolean("sp_liquid_glass_enabled", false)
-    val containmentsOn = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    val wallpaper = LocalPetalGlassWallpaper.current
-    val isGlass = (masterOn || containmentsOn) && (wallpaper?.ready == true || containmentsOn)
+    val isGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
 
     val hapticEngine = remember(context) {
         try { PetalHapticEngine.getInstance(context) } catch (_: Exception) { null }

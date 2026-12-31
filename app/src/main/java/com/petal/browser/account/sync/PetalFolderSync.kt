@@ -111,9 +111,16 @@ object PetalFolderSync {
 
     // settings
 
-    // Passwords are the only category that stays off until the user turns it on.
-    fun isOn(c: Context, key: String): Boolean = prefs(c).getBoolean(key, key != KEY_PASSWORDS)
-    fun setOn(c: Context, key: String, value: Boolean) = prefs(c).edit().putBoolean(key, value).apply()
+    fun isOn(c: Context, key: String): Boolean =
+        key != KEY_PASSWORDS && prefs(c).getBoolean(key, true)
+
+    fun setOn(c: Context, key: String, value: Boolean) {
+        if (key == KEY_PASSWORDS) {
+            prefs(c).edit().remove(key).apply()
+        } else {
+            prefs(c).edit().putBoolean(key, value).apply()
+        }
+    }
 
     fun deviceId(c: Context): String {
         val p = prefs(c)
@@ -132,6 +139,7 @@ object PetalFolderSync {
     // Safe to call repeatedly. Loads saved state.
     fun init(context: Context) {
         val app = context.applicationContext
+        prefs(app).edit().remove(KEY_PASSWORDS).apply()
         val tree = treeUri(app)
         // After a restore or phone transfer the stored passphrase can't be opened (its Keystore key stayed
         // behind). Drop it so the user is asked again instead of seeing a "configured" sync that never works.

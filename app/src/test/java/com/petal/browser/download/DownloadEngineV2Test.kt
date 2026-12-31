@@ -175,9 +175,22 @@ class DownloadEngineV2Test {
 
     @Test
     fun smallRemainderIsNotSplit() {
-        val t = SegmentTable(0, 1024L * 1024, 1024L * 1024)
-        t.allocate(1024L * 1024)!!
+        val total = 2 * SegmentTable.MIN_SEGMENT - 1
+        val t = SegmentTable(0, total, total)
+        t.allocate(total)!!
         assertNull(t.splitSlowest(SegmentTable.MIN_SEGMENT)) // remaining < 2 * minTail
+    }
+
+    @Test
+    fun exactlyTwoMinimumSegmentsCanBeSplit() {
+        val total = 2 * SegmentTable.MIN_SEGMENT
+        val t = SegmentTable(0, total, total)
+        val original = t.allocate(total)!!
+
+        val tail = t.splitSlowest(SegmentTable.MIN_SEGMENT)!!
+
+        assertEquals(SegmentTable.MIN_SEGMENT, original.length)
+        assertEquals(SegmentTable.MIN_SEGMENT, tail.length)
     }
 
     @Test

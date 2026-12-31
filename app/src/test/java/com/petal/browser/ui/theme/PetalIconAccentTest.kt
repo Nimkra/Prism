@@ -5,6 +5,7 @@
 
 package com.petal.browser.ui.theme
 
+import android.app.Application
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
@@ -19,10 +20,17 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
+@Config(application = Application::class)
 class PetalIconAccentTest {
 
     private fun Color.toRelativeLuminance(): Float {
@@ -229,7 +237,6 @@ class PetalIconAccentTest {
 
         // Tertiary: Expressive customization, privacy shields and security
         assertEquals(PetalIconAccent.TERTIARY, SettingsCategory.APPEARANCE.iconAccent())
-        assertEquals(PetalIconAccent.TERTIARY, SettingsCategory.APP_ICON.iconAccent())
         assertEquals(PetalIconAccent.TERTIARY, SettingsCategory.PRIVACY.iconAccent())
         assertEquals(PetalIconAccent.TERTIARY, SettingsCategory.APP_LOCK.iconAccent())
         assertEquals(PetalIconAccent.TERTIARY, SettingsCategory.DISPLAY_ZOOM.iconAccent())

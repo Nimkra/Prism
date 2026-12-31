@@ -78,17 +78,19 @@ class DownloadStageBTest {
 
     @Test
     fun testFallbackFetchClient_PrimaryNullNonPrivateRequestUsesFallback() {
-        val fallbackMock: Client = mock()
-        val fallbackResponse = Response(url = "https://example.com/public.zip", status = 200, headers = mozilla.components.concept.fetch.MutableHeaders(), body = Response.Body.empty())
+        org.mockito.Mockito.mockStatic(android.util.Log::class.java).use {
+            val fallbackMock: Client = mock()
+            val fallbackResponse = Response(url = "https://example.com/public.zip", status = 200, headers = mozilla.components.concept.fetch.MutableHeaders(), body = Response.Body.empty())
 
-        whenever(fallbackMock.fetch(any())).thenReturn(fallbackResponse)
+            whenever(fallbackMock.fetch(any())).thenReturn(fallbackResponse)
 
-        val client = PetalFallbackFetchClient(primary = null, fallback = fallbackMock)
-        val publicRequest = Request(url = "https://example.com/public.zip", private = false)
+            val client = PetalFallbackFetchClient(primary = null, fallback = fallbackMock)
+            val publicRequest = Request(url = "https://example.com/public.zip", private = false)
 
-        val response = client.fetch(publicRequest)
-        assertEquals(200, response.status)
-        verify(fallbackMock, times(1)).fetch(publicRequest)
+            val response = client.fetch(publicRequest)
+            assertEquals(200, response.status)
+            verify(fallbackMock, times(1)).fetch(publicRequest)
+        }
     }
 
     @Test

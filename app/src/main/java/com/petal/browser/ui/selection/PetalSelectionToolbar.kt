@@ -85,10 +85,6 @@ import com.petal.browser.ui.components.ExpressiveSegmentItem
 import com.petal.browser.ui.containment.PetalGroupPosition
 import com.petal.browser.ui.containment.PetalSettingsSection
 import com.petal.browser.ui.containment.PetalSettingsToggleRow
-import com.petal.browser.ui.containment.isLiquidGlassEnabled
-import com.petal.browser.ui.glass.LocalPetalGlassWallpaper
-import com.petal.browser.ui.glass.PetalGlassContainer
-import com.petal.browser.ui.glass.petalGlassPanel
 import com.petal.browser.ui.theme.PetalText
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -98,24 +94,14 @@ import androidx.compose.material3.Icon
  * Prism's own text-selection toolbar, used by every Compose text field in the app (through
  * [LocalTextToolbar]) and by text selected on web pages ([PetalPageSelectionToolbar]).
  *
- * Two looks, picked in Settings → Appearance → Text selection toolbar:
- *  - Material 3 Expressive: a tonal pill with springy, shape-morphing buttons.
- *  - Liquid glass: the same row, but frosted + refracted live from whatever is behind it.
+ * Material 3 Expressive tonal pill with springy, shape-morphing buttons.
  */
 object PetalSelectionToolbarPrefs {
     const val KEY_ENABLED = "sp_selection_toolbar_enabled"
-    const val KEY_STYLE = "sp_selection_toolbar_style"
-
-    const val STYLE_AUTO = "AUTO"
-    const val STYLE_EXPRESSIVE = "EXPRESSIVE"
-    const val STYLE_GLASS = "GLASS"
-
     @JvmStatic
     fun isEnabled(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(KEY_ENABLED, true)
 }
-
-enum class PetalSelectionToolbarStyle { EXPRESSIVE, LIQUID_GLASS }
 
 class PetalSelectionAction(
     val id: String,
@@ -144,21 +130,6 @@ internal fun rememberSelectionToolbarEnabled(): Boolean =
     rememberPref(PetalSelectionToolbarPrefs.KEY_ENABLED) {
         it.getBoolean(PetalSelectionToolbarPrefs.KEY_ENABLED, true)
     }
-
-// AUTO follows the app: liquid glass when Liquid Glass UI is on, Material 3 Expressive otherwise.
-@Composable
-internal fun rememberSelectionToolbarStyle(): PetalSelectionToolbarStyle {
-    val pref = rememberPref(PetalSelectionToolbarPrefs.KEY_STYLE) {
-        it.getString(PetalSelectionToolbarPrefs.KEY_STYLE, PetalSelectionToolbarPrefs.STYLE_AUTO)
-            ?: PetalSelectionToolbarPrefs.STYLE_AUTO
-    }
-    val appGlass = isLiquidGlassEnabled("sp_liquid_glass_containments")
-    return when (pref) {
-        PetalSelectionToolbarPrefs.STYLE_GLASS -> PetalSelectionToolbarStyle.LIQUID_GLASS
-        PetalSelectionToolbarPrefs.STYLE_EXPRESSIVE -> PetalSelectionToolbarStyle.EXPRESSIVE
-        else -> if (appGlass) PetalSelectionToolbarStyle.LIQUID_GLASS else PetalSelectionToolbarStyle.EXPRESSIVE
-    }
-}
 
 // ---------------------------------------------------------------------------------------------
 // Compose TextToolbar (text fields + SelectionContainer, everywhere in the app)
@@ -219,7 +190,6 @@ private fun PetalTextToolbarHost(toolbar: PetalTextToolbar) {
     val req = toolbar.request ?: return
     val view = LocalView.current
     val density = LocalDensity.current
-    val style = rememberSelectionToolbarStyle()
     val statusTop = WindowInsets.statusBars.getTop(density)
     val margin = with(density) { 8.dp.roundToPx() }
     val gap = with(density) { 10.dp.roundToPx() }
@@ -278,7 +248,6 @@ private fun PetalTextToolbarHost(toolbar: PetalTextToolbar) {
     ) {
         PetalSelectionToolbar(
             actions = actions,
-            style = style,
             modifier = Modifier.widthIn(max = maxWidth)
         )
     }
@@ -314,7 +283,6 @@ internal fun placeSelectionToolbar(
 @Composable
 fun PetalSelectionToolbar(
     actions: List<PetalSelectionAction>,
-    style: PetalSelectionToolbarStyle,
     modifier: Modifier = Modifier
 ) {
     if (actions.isEmpty()) return
@@ -329,10 +297,7 @@ fun PetalSelectionToolbar(
         scaleY = s
         alpha = enter.value.coerceIn(0f, 1f)
     }
-    when (style) {
-        PetalSelectionToolbarStyle.EXPRESSIVE -> ExpressiveToolbar(actions, shape, animated)
-        PetalSelectionToolbarStyle.LIQUID_GLASS -> GlassToolbar(actions, shape, animated)
-    }
+    ExpressiveToolbar(actions, shape, animated)
 }
 
 @Composable
@@ -352,43 +317,6 @@ private fun ExpressiveToolbar(actions: List<PetalSelectionAction>, shape: Shape,
             pressedContainer = scheme.primaryContainer,
             pressedContent = scheme.onPrimaryContainer
         )
-    }
-}
-
-@Composable
-private fun GlassToolbar(actions: List<PetalSelectionAction>, shape: Shape, modifier: Modifier) {
-    val context = LocalContext.current
-    val scheme = MaterialTheme.colorScheme
-    val dark = scheme.background.luminance() < 0.5f
-    val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    // Re-read whenever a liquid-glass pref changes, so the toolbar follows the sliders.
-    com.petal.browser.ui.glass.LocalPetalGlassRevision.current
-    val opacity = sp.getFloat("sp_liquid_glass_alpha", 0.70f).coerceIn(0.10f, 0.95f)
-    val sheen = sp.getFloat("sp_liquid_glass_sheen", 0.60f).coerceIn(0f, 1f)
-    val baseAlpha = if (dark) 0.14f + opacity * 0.40f else 0.18f + opacity * 0.50f
-    val tint = scheme.surfaceContainerHigh.copy(alpha = baseAlpha.coerceIn(0f, 0.96f))
-    val edge = (sheen / 0.60f).coerceIn(0f, 2.5f)
-
-    // Live: the real window behind the toolbar is re-recorded every frame, then frosted and
-    // refracted at the rim, so the glass follows scrolling, video and page changes.
-    PetalGlassContainer(modifier = modifier, live = true) {
-        val wallpaper = LocalPetalGlassWallpaper.current
-        val sampled = wallpaper != null && wallpaper.ready && wallpaper.hasRecorded
-        Row(
-            modifier = Modifier
-                .then(
-                    // Until the first frame is sampled (and on Android < 12) keep it legible.
-                    if (sampled) Modifier else Modifier.clip(shape).background(tint.copy(alpha = 0.72f))
-                )
-                .petalGlassPanel(shape, tint, edge)
-        ) {
-            ActionsRow(
-                actions = actions,
-                contentColor = scheme.onSurface,
-                pressedContainer = Color.White.copy(alpha = if (dark) 0.16f else 0.34f),
-                pressedContent = scheme.onSurface
-            )
-        }
     }
 }
 
@@ -505,12 +433,6 @@ fun PetalSelectionToolbarSettingsSection(targetHighlightId: String? = null) {
     val context = LocalContext.current
     val sp = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
     var enabled by remember { mutableStateOf(sp.getBoolean(PetalSelectionToolbarPrefs.KEY_ENABLED, true)) }
-    var style by remember {
-        mutableStateOf(
-            sp.getString(PetalSelectionToolbarPrefs.KEY_STYLE, PetalSelectionToolbarPrefs.STYLE_AUTO)
-                ?: PetalSelectionToolbarPrefs.STYLE_AUTO
-        )
-    }
     PetalSettingsSection(
         title = "Text selection toolbar",
         icon = Icons.Rounded.TextFields,
@@ -533,30 +455,5 @@ fun PetalSelectionToolbarSettingsSection(targetHighlightId: String? = null) {
                 sp.edit().putBoolean(PetalSelectionToolbarPrefs.KEY_ENABLED, it).apply()
             }
         )
-        if (enabled) {
-            Text(
-                text = "Style",
-                style = PetalText.sectionHeader,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            ExpressiveButtonGroup(
-                items = listOf(
-                    ExpressiveSegmentItem(id = PetalSelectionToolbarPrefs.STYLE_AUTO, label = "Auto", icon = Icons.Rounded.AutoAwesome),
-                    ExpressiveSegmentItem(id = PetalSelectionToolbarPrefs.STYLE_EXPRESSIVE, label = "Material 3", icon = Icons.Rounded.Palette),
-                    ExpressiveSegmentItem(id = PetalSelectionToolbarPrefs.STYLE_GLASS, label = "Liquid glass", icon = Icons.Rounded.BlurOn)
-                ),
-                selectedId = style,
-                onItemSelected = {
-                    style = it
-                    sp.edit().putString(PetalSelectionToolbarPrefs.KEY_STYLE, it).apply()
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Text(
-                text = "Auto uses liquid glass when Liquid Glass UI is on, Material 3 Expressive otherwise.",
-                style = PetalText.caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
     }
 }

@@ -27,14 +27,14 @@ class BarScrollAndSettleTest {
         // Rebase past top zone.
         assertEquals(0, decider.onScroll(px(20f), density, collapsed = false))
 
-        // Scroll down 25dp (< 40dp HIDE_AFTER_DP) -> stay expanded.
+        // Scroll down 25dp (< 72dp HIDE_AFTER_DP) -> stay expanded.
         assertEquals(0, decider.onScroll(px(45f), density, collapsed = false))
 
-        // Tiny 4dp reversal (< 6dp REVERSAL_SLOP_DP) should be treated as jitter, keeping the run alive.
+        // Tiny 4dp reversal (< 10dp REVERSAL_SLOP_DP) should be treated as jitter, keeping the run alive.
         assertEquals(0, decider.onScroll(px(41f), density, collapsed = false))
 
-        // Continue scrolling down to reach 40dp total from 20dp -> 60dp triggers collapse.
-        assertEquals(1, decider.onScroll(px(61f), density, collapsed = false))
+        // Continue scrolling down to reach 72dp total from 20dp -> 92dp triggers collapse.
+        assertEquals(1, decider.onScroll(px(92f), density, collapsed = false))
     }
 
     @Test
@@ -52,14 +52,13 @@ class BarScrollAndSettleTest {
         decider.onTouch(true)
         assertEquals(0, decider.onScroll(px(100f), density, collapsed = true))
 
-        // Scroll up 15dp (to 85dp), then reverse down 10dp (> 6dp slop, to 95dp) -> resets run.
+        // Scroll up 15dp (to 85dp), then reverse down 15dp (> 10dp slop, to 100dp) -> resets run.
         assertEquals(0, decider.onScroll(px(85f), density, collapsed = true))
-        assertEquals(0, decider.onScroll(px(95f), density, collapsed = true))
+        assertEquals(0, decider.onScroll(px(100f), density, collapsed = true))
 
-        // Now move up 18dp from 95dp -> 77dp (< 24dp SHOW_AFTER_DP): still collapsed.
-        assertEquals(0, decider.onScroll(px(77f), density, collapsed = true))
-        // Move up past 24dp from peak 95dp -> 70dp expands bars.
-        assertEquals(-1, decider.onScroll(px(70f), density, collapsed = true))
+        // The reversal starts at the previous peak (100dp); 35dp is below the 48dp show threshold.
+        assertEquals(0, decider.onScroll(px(65f), density, collapsed = true))
+        assertEquals(-1, decider.onScroll(px(52f), density, collapsed = true))
     }
 
     @Test
@@ -76,17 +75,16 @@ class BarScrollAndSettleTest {
 
         decider.onTouch(true)
         assertEquals(0, decider.onScroll(px(50f), density, collapsed = false))
-        // Collapse at 50 + 40 = 90dp.
-        assertEquals(1, decider.onScroll(px(91f), density, collapsed = false))
+        // Collapse after 72dp of travel from 50dp.
+        assertEquals(1, decider.onScroll(px(122f), density, collapsed = false))
 
-        // Immediately (within REVERSE_DWELL_MS = 250ms) reverse upward by 30dp (> 24dp SHOW_AFTER_DP,
-        // but < 48dp = 24dp * 2 REVERSE_DWELL_FACTOR): must NOT expand yet.
+        // Immediately reverse upward by 30dp, below the doubled 96dp threshold.
         now += 50L
-        assertEquals(0, decider.onScroll(px(61f), density, collapsed = true))
+        assertEquals(0, decider.onScroll(px(92f), density, collapsed = true))
 
-        // Advance past REVERSE_DWELL_MS -> same scroll direction with >= 24dp now expands.
+        // Advance past REVERSE_DWELL_MS -> the normal 48dp threshold expands.
         now += BarScrollDecider.REVERSE_DWELL_MS
-        assertEquals(-1, decider.onScroll(px(60f), density, collapsed = true))
+        assertEquals(-1, decider.onScroll(px(74f), density, collapsed = true))
     }
 
     @Test
@@ -103,11 +101,12 @@ class BarScrollAndSettleTest {
 
         decider.onTouch(true)
         assertEquals(0, decider.onScroll(px(20f), density, collapsed = false))
+        assertEquals(0, decider.onScroll(px(30f), density, collapsed = false))
         decider.onTouch(false)
 
         // Inside FLING_WINDOW_MS (1500ms): momentum scroll still flips bars.
         now += 500L
-        assertEquals(1, decider.onScroll(px(65f), density, collapsed = false))
+        assertEquals(1, decider.onScroll(px(92f), density, collapsed = false))
 
         // Past FLING_WINDOW_MS without touch: scroll offset shift is treated as layout shift and ignored.
         now += BarScrollDecider.FLING_WINDOW_MS + 10L
@@ -134,8 +133,8 @@ class BarScrollAndSettleTest {
         // Reset on tab switch: big initial jump should rebase silently without flipping bars.
         decider.reset()
         assertEquals(0, decider.onScroll(px(500f), density, collapsed = false))
-        // Only subsequent 40dp downward travel collapses.
-        assertEquals(1, decider.onScroll(px(545f), density, collapsed = false))
+        // Only subsequent 72dp downward travel collapses.
+        assertEquals(1, decider.onScroll(px(572f), density, collapsed = false))
     }
 
     @Test
@@ -215,15 +214,15 @@ class BarScrollAndSettleTest {
         assertEquals(0, decider.onScroll(px(100f), density, collapsed = false))
 
         tracker.beginSettle()
-        // Big jump during settle (>= 40dp) is absorbed as rebase, not a bar collapse.
+        // Big jump during settle (>= 72dp) is absorbed as rebase, not a bar collapse.
         assertEquals(0, decider.onScroll(px(200f), density, collapsed = false))
 
         tracker.onLayoutApplied()
         now += ViewportSettleTracker.POST_LAYOUT_FALLBACK_MS
-        // Settle completes cleanly; next 30dp is < 40dp from rebased 200dp so no spurious flip yet.
+        // Settle completes cleanly; next 30dp is below the 72dp threshold.
         assertEquals(0, decider.onScroll(px(230f), density, collapsed = false))
-        // Reaching 242dp collapses normally.
-        assertEquals(1, decider.onScroll(px(242f), density, collapsed = false))
+        // Reaching 272dp collapses normally.
+        assertEquals(1, decider.onScroll(px(272f), density, collapsed = false))
     }
 
     @Test fun offsetShiftWhileBarsMove_isIgnored() {

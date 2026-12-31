@@ -56,10 +56,9 @@ import com.petal.browser.ui.theme.*
 enum class SettingsCategory(val title: String, val subtitle: String, val iconRes: Int) {
     OVERVIEW("Settings", "Browse all settings categories", com.petal.browser.R.drawable.settings_filled),
     APPEARANCE("Appearance & Theme", "Fonts, theme modes, color palettes, AMOLED & Material You", com.petal.browser.R.drawable.brightness_medium_filled),
-    APP_ICON("Launch & Ripple", "Launch animation and startup effects", com.petal.browser.R.drawable.ic_petal_filled),
     PRIVACY("Privacy & Security", "AdBlock, HTTPS-only, tracking protection & cookies", com.petal.browser.R.drawable.layers_filled),
     APP_LOCK("App Lock", "Fingerprint or passcode protection for Prism", com.petal.browser.R.drawable.lock_filled),
-    SEARCH_HOMEPAGE("Search Engine & Home", "Default search engine and custom homepage", com.petal.browser.R.drawable.home_filled),
+    SEARCH_HOMEPAGE("Search & Home", "DuckDuckGo search and custom homepage", com.petal.browser.R.drawable.home_filled),
     DISPLAY_ZOOM("Accessibility", "Haptics, text font scaling, page zoom & experimental", com.petal.browser.R.drawable.mobile_vibrate_filled),
     ADDRESS_BAR("Address Bar", "Position, size, gestures and toolbar actions", com.petal.browser.R.drawable.ic_search),
     MEDIA("Media", "Video player and picture-in-picture", com.petal.browser.R.drawable.video_filled),
@@ -67,7 +66,7 @@ enum class SettingsCategory(val title: String, val subtitle: String, val iconRes
     TABS("Tabs", "Tab groups, startup restore and tab cleanup", com.petal.browser.R.drawable.icon_tab),
     ACCOUNT_SYNC("Account & Sync", "Your profile and sync through storage you own", com.petal.browser.R.drawable.layers_filled),
     EXTENSIONS("Extensions & Add-ons", "Manage web extensions, ad blockers & custom scripts", com.petal.browser.R.drawable.app_registration),
-    MISCELLANEOUS("Miscellaneous", "Custom tabs, external apps, offline game and quick tiles", com.petal.browser.R.drawable.app_registration),
+    MISCELLANEOUS("Miscellaneous", "Custom tabs, external apps and quick settings", com.petal.browser.R.drawable.app_registration),
     DATA_STORAGE("Data & Backup", "Backup and restore history, bookmarks & settings", com.petal.browser.R.drawable.backup_filled),
     ABOUT("About & Developer", "App version, licenses, GitHub & developer", com.petal.browser.R.drawable.info_filled)
 }
@@ -92,7 +91,6 @@ fun SettingsCategory.iconAccent(): com.petal.browser.ui.theme.PetalIconAccent = 
     SettingsCategory.DATA_STORAGE -> com.petal.browser.ui.theme.PetalIconAccent.SECONDARY
 
     SettingsCategory.APPEARANCE,
-    SettingsCategory.APP_ICON,
     SettingsCategory.PRIVACY,
     SettingsCategory.APP_LOCK,
     SettingsCategory.DISPLAY_ZOOM -> com.petal.browser.ui.theme.PetalIconAccent.TERTIARY
@@ -393,7 +391,6 @@ fun PetalSettingsScreen(
                                         targetHighlightItemId = if (parentCategory == null) currentHighlightId else null,
                                         onNavigateToAddressBar = { openCategory(SettingsCategory.ADDRESS_BAR, null) },
                                         onNavigateToDownloads = { openCategory(SettingsCategory.DOWNLOADS, null) },
-                                        onNavigateToAppIcon = { openCategory(SettingsCategory.APP_ICON, null) },
                                         onNavigateToAppLock = { openCategory(SettingsCategory.APP_LOCK, null) },
                                         onNavigateBack = { closeCategory() }
                                     )
@@ -407,7 +404,6 @@ fun PetalSettingsScreen(
                                         targetHighlightItemId = currentHighlightId,
                                         onNavigateToAddressBar = { openCategory(SettingsCategory.ADDRESS_BAR, null) },
                                         onNavigateToDownloads = { openCategory(SettingsCategory.DOWNLOADS, null) },
-                                        onNavigateToAppIcon = { openCategory(SettingsCategory.APP_ICON, null) },
                                         onNavigateToAppLock = { openCategory(SettingsCategory.APP_LOCK, null) },
                                         onNavigateBack = { closeCategory() }
                                     )
@@ -427,7 +423,6 @@ private fun RenderCategoryContent(
     targetHighlightItemId: String? = null,
     onNavigateToAddressBar: () -> Unit = {},
     onNavigateToDownloads: () -> Unit = {},
-    onNavigateToAppIcon: () -> Unit = {},
     onNavigateToAppLock: () -> Unit = {},
     onNavigateBack: () -> Unit
 ) {
@@ -435,10 +430,7 @@ private fun RenderCategoryContent(
         when (category) {
         SettingsCategory.OVERVIEW -> {}
         SettingsCategory.APPEARANCE -> {
-            AppearanceSettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId, onNavigateToAppIcon = onNavigateToAppIcon)
-        }
-        SettingsCategory.APP_ICON -> {
-            AppIconSettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId)
+            AppearanceSettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId)
         }
         SettingsCategory.PRIVACY -> {
             PrivacySettingsScreen(onNavigateBack = onNavigateBack, targetHighlightItemId = targetHighlightItemId, onNavigateToAppLock = onNavigateToAppLock)

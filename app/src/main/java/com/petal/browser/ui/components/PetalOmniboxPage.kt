@@ -10,8 +10,7 @@
  * preview (InstallerX-Revived style) as those screens instead of a dialog window.
  *
  * Features:
- * 1. Debounced live autocomplete suggestions (Google / DuckDuckGo / Bing, per
- *    the user's sp_search_engine preference), matching the old dialog's engine support.
+ * 1. Debounced live DuckDuckGo autocomplete suggestions.
  * 2. SQLite local search/browsing history suggestions with a history clock icon
  *    vs a search magnifying-glass icon.
  * 3. Clickable query rows with diagonal insert arrow buttons (NorthWest) that
@@ -457,22 +456,6 @@ fun PetalOmniboxPage(
         handler(command)
     }
 
-    var currentEngineIndexStr by remember {
-        mutableStateOf(sp.getString("sp_search_engine", "1") ?: "1")
-    }
-    val showEngineSelector = remember {
-        sp.getBoolean("sp_show_search_engine_selector_in_omnibox", true)
-    }
-    var showEngineMenu by remember { mutableStateOf(false) }
-
-    val allEngines = remember(context, currentEngineIndexStr) {
-        allSearchEngines(context)
-    }
-    val currentEngine = remember(currentEngineIndexStr, allEngines) {
-        val idx = currentEngineIndexStr.toIntOrNull() ?: 0
-        allEngines.find { it.index == idx } ?: availableSearchEngines.first()
-    }
-
     val openTabs = remember(isIncognito) {
         try {
             com.petal.browser.engine.gecko.PetalEngineStore.getStore(context).state.tabs.mapIndexedNotNull { index, tab ->
@@ -552,7 +535,7 @@ fun PetalOmniboxPage(
     }
 
     // Debounced search query handler with solid long multi-word query support
-    LaunchedEffect(queryState.text, removedSuggestions, isIncognito, currentEngineIndexStr) {
+    LaunchedEffect(queryState.text, removedSuggestions, isIncognito) {
         val currentText = queryState.text.trim()
         val savedQueries = emptyList<String>()
         if (currentText.isEmpty()) {
@@ -730,7 +713,7 @@ fun PetalOmniboxPage(
                                 onValueChange = { queryState = it },
                                 placeholder = {
                                     Text(
-                                        text = stringResource(R.string.ui_search_or_type_url, currentEngine.name),
+                                        text = stringResource(R.string.ui_search_or_type_url, "DuckDuckGo"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
@@ -740,81 +723,14 @@ fun PetalOmniboxPage(
                                 textStyle = MaterialTheme.typography.bodyMedium.copy(
                                     color = MaterialTheme.colorScheme.onSurface
                                 ),
-                                leadingIcon = if (showEngineSelector) {
-                                    {
-                                        Box {
-                                            IconButton(
-                                                onClick = { showEngineMenu = true },
-                                                modifier = Modifier.size(38.dp)
-                                            ) {
-                                                val engineIcon = when (currentEngine.name.lowercase()) {
-                                                    "google" -> Icons.Rounded.Search
-                                                    "duckduckgo" -> Icons.Rounded.Shield
-                                                    "startpage" -> Icons.Rounded.VpnKey
-                                                    "brave search", "brave" -> Icons.Rounded.Security
-                                                    "bing" -> Icons.Rounded.Search
-                                                    "searxng", "searx" -> Icons.Rounded.ManageSearch
-                                                    "qwant" -> Icons.Rounded.TravelExplore
-                                                    "ecosia" -> Icons.Rounded.Eco
-                                                    "torrays" -> Icons.Rounded.CloudDownload
-                                                    else -> Icons.Rounded.Search
-                                                }
-                                                Icon(
-                                                    imageVector = engineIcon,
-                                                    contentDescription = stringResource(R.string.ui_search_with_tap_to_change, currentEngine.name),
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                            }
-
-                                            com.petal.browser.ui.containment.PetalPopupMenu(
-                                                expanded = showEngineMenu,
-                                                onDismissRequest = { showEngineMenu = false }
-                                            ) {
-                                                Text(
-                                                    text = stringResource(R.string.ui_search_engine),
-                                                    style = PetalText.sectionHeader,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                                                )
-                                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                                allEngines.forEach { engine ->
-                                                    val isSelected = engine.index == (currentEngineIndexStr.toIntOrNull() ?: 0)
-                                                    com.petal.browser.ui.containment.PetalPopupMenuItem(
-                                                        text = {
-                                                            Row(
-                                                                verticalAlignment = Alignment.CenterVertically,
-                                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                                            ) {
-                                                                Text(
-                                                                    text = engine.name,
-                                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                                                )
-                                                                if (isSelected) {
-                                                                    Icon(
-                                                                        Icons.Rounded.Check,
-                                                                        contentDescription = null,
-                                                                        tint = MaterialTheme.colorScheme.primary,
-                                                                        modifier = Modifier.size(16.dp)
-                                                                    )
-                                                                }
-                                                            }
-                                                        },
-                                                        onClick = {
-                                                            currentEngineIndexStr = engine.index.toString()
-                                                            sp.edit()
-                                                                .putString("sp_search_engine", engine.index.toString())
-                                                                .putBoolean("searchEngineSwitch", false)
-                                                                .apply()
-                                                            showEngineMenu = false
-                                                        }
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                } else null,
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Shield,
+                                        contentDescription = "DuckDuckGo",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                },
                                 trailingIcon = {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         if (queryState.text.isNotEmpty()) {
@@ -1283,7 +1199,7 @@ fun PetalOmniboxPage(
                                                                     )
                                                                 } else if (payload.source == SuggestionSource.SEARCH_ENGINE && payload.query.equals(queryState.text.trim(), ignoreCase = true)) {
                                                                     Text(
-                                                                        text = stringResource(R.string.ui_search_with, currentEngine.name),
+                                                                        text = stringResource(R.string.ui_search_with, "DuckDuckGo"),
                                                                         style = PetalText.listItemMeta,
                                                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                                                     )

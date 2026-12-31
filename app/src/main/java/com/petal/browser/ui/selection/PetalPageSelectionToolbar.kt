@@ -170,7 +170,6 @@ object PetalPageSelectionToolbar {
 private fun PageSelectionOverlay(state: State<PageSelection?>) {
     val selection = state.value ?: return
     val density = LocalDensity.current
-    val style = rememberSelectionToolbarStyle()
     val statusTop = WindowInsets.statusBars.getTop(density)
     val margin = with(density) { 8.dp.roundToPx() }
     val gap = with(density) { 10.dp.roundToPx() }
@@ -201,6 +200,6 @@ private fun PageSelectionOverlay(state: State<PageSelection?>) {
                 }
             }
     ) {
-        PetalSelectionToolbar(actions = selection.actions, style = style)
+        PetalSelectionToolbar(actions = selection.actions)
     }
 }

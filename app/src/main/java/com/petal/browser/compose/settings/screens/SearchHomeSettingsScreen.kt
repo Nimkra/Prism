@@ -1,9 +1,7 @@
 package com.petal.browser.compose.settings.screens
-import com.petal.browser.ui.components.scrollMotionBlur
 import com.petal.browser.ui.theme.PetalText
 
 import com.petal.browser.ui.containment.PetalSettingsSection
-import com.petal.browser.ui.containment.PetalSheet
 
 import android.content.Context
 import android.content.Intent
@@ -28,9 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.petal.browser.compose.settings.viewmodel.SearchHomeSettingsViewModel
 import com.petal.browser.ui.components.ExpressiveHeader
-import com.petal.browser.ui.components.PetalSearchEngineSheetContent
 import com.petal.browser.ui.components.ScrollFadeRow
-import com.petal.browser.ui.components.allSearchEngines
 import androidx.compose.ui.res.stringResource
 import com.petal.browser.R
 
@@ -43,20 +39,14 @@ fun SearchHomeSettingsScreen(
     targetHighlightItemId: String? = null,
     viewModel: SearchHomeSettingsViewModel = hiltViewModel()
 ) {
-    val searchEngineIndex by viewModel.searchEngineIndex.collectAsStateWithLifecycle()
     val homepageType by viewModel.homepageType.collectAsStateWithLifecycle()
     val customHomepageUrl by viewModel.customHomepageUrl.collectAsStateWithLifecycle()
-    val showSearchEngineSelectorInOmnibox by viewModel.showSearchEngineSelectorInOmnibox.collectAsStateWithLifecycle()
 
     SearchHomeSettingsScreenContent(
-        searchEngineIndex = searchEngineIndex,
         homepageType = homepageType,
         customHomepageUrl = customHomepageUrl,
-        showSearchEngineSelectorInOmnibox = showSearchEngineSelectorInOmnibox,
-        onSearchEngineIndexChange = viewModel::setSearchEngineIndex,
         onHomepageTypeChange = viewModel::setHomepageType,
         onCustomHomepageUrlChange = viewModel::setCustomHomepageUrl,
-        onShowSearchEngineSelectorInOmniboxChange = viewModel::setShowSearchEngineSelectorInOmnibox,
         onNavigateBack = onNavigateBack,
         onNavigateToAddressBarSettings = onNavigateToAddressBarSettings,
         targetHighlightItemId = targetHighlightItemId,
@@ -67,38 +57,16 @@ fun SearchHomeSettingsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchHomeSettingsScreenContent(
-    searchEngineIndex: String,
     homepageType: String,
     customHomepageUrl: String,
-    showSearchEngineSelectorInOmnibox: Boolean,
-    onSearchEngineIndexChange: (String) -> Unit,
     onHomepageTypeChange: (String) -> Unit,
     onCustomHomepageUrlChange: (String) -> Unit,
-    onShowSearchEngineSelectorInOmniboxChange: (Boolean) -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToAddressBarSettings: () -> Unit = {},
     targetHighlightItemId: String? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    var showEngineSheet by remember { mutableStateOf(false) }
-
-    if (showEngineSheet) {
-        PetalSheet(
-            onDismissRequest = { showEngineSheet = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            dragHandle = { BottomSheetDefaults.DragHandle() }
-        ) {
-            PetalSearchEngineSheetContent(
-                initialIndex = searchEngineIndex.toIntOrNull() ?: 0,
-                onConfirm = { idx ->
-                    onSearchEngineIndexChange(idx.toString())
-                    showEngineSheet = false
-                },
-                onCancel = { showEngineSheet = false }
-            )
-        }
-    }
 
     Box(modifier = modifier.fillMaxSize()) {
         com.petal.browser.ui.components.PetalGlassHeaderLayout(
@@ -108,8 +76,8 @@ fun SearchHomeSettingsScreenContent(
                 ExpressiveHeader(
                     modifier = headerModifier,
                     backdrop = headerBackdrop,
-                    title = "Search Engine & Home",
-                    subtitle = "Default search engine and custom homepage",
+                    title = "Search & Home",
+                    subtitle = "DuckDuckGo search and custom homepage",
                     onBack = onNavigateBack
                 )
             }
@@ -120,56 +88,10 @@ fun SearchHomeSettingsScreenContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxSize()
-                    .scrollMotionBlur(scrollState)
-                    .verticalScroll(scrollState, flingBehavior = com.petal.browser.ui.theme.layout.petalFlingBehavior())
+                    .verticalScroll(scrollState)
                     .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Default Search Engine Card
-                PetalSettingsSection(
-                    title = stringResource(R.string.ui_default_search_engine),
-                    iconRes = com.petal.browser.R.drawable.globe_2_cancel_rounded,
-                    cardId = "search_engine",
-                    highlightIds = emptyList(),
-                    targetHighlightId = targetHighlightItemId
-                ) {
-                    val currentEngineName = remember(searchEngineIndex) {
-                        val idx = searchEngineIndex.toIntOrNull() ?: 0
-                        allSearchEngines(context).find { it.index == idx }?.name ?: "Google"
-                    }
-
-                    com.petal.browser.ui.containment.PetalGroup(rowCount = 2) { index, position ->
-                        when (index) {
-                            0 -> {
-                                com.petal.browser.ui.containment.PetalGroupRow(
-                                    icon = Icons.Rounded.Search,
-                                    title = stringResource(R.string.ui_default_search_provider),
-                                    subtitle = currentEngineName,
-                                    position = position,
-                                    onClick = { showEngineSheet = true },
-                                    trailing = {
-                                        Icon(
-                                            Icons.Rounded.ChevronRight,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                )
-                            }
-                            1 -> {
-                                com.petal.browser.ui.containment.PetalSettingsToggleRow(
-                                    title = stringResource(R.string.ui_engine_selector_in_search_box),
-                                    subtitle = stringResource(R.string.ui_show_search_engine_icon_on),
-                                    icon = Icons.Rounded.ManageSearch,
-                                    checked = showSearchEngineSelectorInOmnibox,
-                                    position = position,
-                                    onCheckedChange = onShowSearchEngineSelectorInOmniboxChange
-                                )
-                            }
-                        }
-                    }
-                }
-
                 // Homepage Configuration Card
                 PetalSettingsSection(
                     title = stringResource(R.string.ui_custom_homepage),
@@ -206,7 +128,7 @@ fun SearchHomeSettingsScreenContent(
                             onValueChange = onCustomHomepageUrlChange,
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text(stringResource(R.string.ui_enter_homepage_url)) },
-                            placeholder = { Text("https://google.com") },
+                            placeholder = { Text("https://duckduckgo.com") },
                             singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,

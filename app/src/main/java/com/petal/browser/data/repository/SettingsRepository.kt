@@ -35,31 +35,15 @@ interface SettingsRepository {
     val bgShapeRotationMin: Flow<Int>
     val highRefreshRate: Flow<Boolean>
     val customFontName: Flow<String>
-    val launchStyle: Flow<String>
-    val launchRippleEnabled: Flow<Boolean>
     val motionBlurEnabled: Flow<Boolean>
     val motionBlurScale: Flow<Float>
-    val liquidGlassUnlocked: Flow<Boolean>
-    val liquidGlassEnabled: Flow<Boolean>
-    val liquidGlassAlpha: Flow<Float>
-    val liquidGlassSheen: Flow<Float>
-    // Refraction strength multiplier (1 = as designed, 0 = lens off).
-    val liquidGlassRefraction: Flow<Float>
-    // Refraction width multiplier: how far in from the rim the glass bends.
-    val liquidGlassRefractionWidth: Flow<Float>
-    val liquidGlassContainments: Flow<Boolean>
-    val liquidGlassBottomNav: Flow<Boolean>
-    val liquidGlassAddressBar: Flow<Boolean>
-    val liquidGlassOverflowBlurBg: Flow<Boolean>
 
     // Search & Homepage
-    val searchEngineIndex: Flow<String>
     val homepageType: Flow<String>
     val customHomepageUrl: Flow<String>
     val backgroundPlay: Flow<Boolean>
     val autoPip: Flow<Boolean>
     val forceDarkMode: Flow<Boolean>
-    val showSearchEngineSelectorInOmnibox: Flow<Boolean>
 
     // Privacy & Security
     val adBlockEnabled: Flow<Boolean>
@@ -83,7 +67,6 @@ interface SettingsRepository {
     val bounceTracking: Flow<Boolean>
     val canvasLetterboxing: Flow<Boolean>
     val drmEnabled: Flow<Boolean>
-    val loginAutofillEnabled: Flow<Boolean>
     val clearOnExit: Flow<Boolean>
 
     // Accessibility & Display
@@ -173,28 +156,14 @@ interface SettingsRepository {
     suspend fun setBgShapeRotationMin(minutes: Int)
     suspend fun setHighRefreshRate(enabled: Boolean)
     suspend fun setCustomFontName(name: String)
-    suspend fun setLaunchStyle(style: String)
-    suspend fun setLaunchRippleEnabled(enabled: Boolean)
     suspend fun setMotionBlurEnabled(enabled: Boolean)
     suspend fun setMotionBlurScale(scale: Float)
-    suspend fun setLiquidGlassUnlocked(unlocked: Boolean)
-    suspend fun setLiquidGlassEnabled(enabled: Boolean)
-    suspend fun setLiquidGlassAlpha(alpha: Float)
-    suspend fun setLiquidGlassSheen(sheen: Float)
-    suspend fun setLiquidGlassRefraction(strength: Float)
-    suspend fun setLiquidGlassRefractionWidth(width: Float)
-    suspend fun setLiquidGlassContainments(enabled: Boolean)
-    suspend fun setLiquidGlassBottomNav(enabled: Boolean)
-    suspend fun setLiquidGlassAddressBar(enabled: Boolean)
-    suspend fun setLiquidGlassOverflowBlurBg(enabled: Boolean)
 
-    suspend fun setSearchEngineIndex(index: String)
     suspend fun setHomepageType(type: String)
     suspend fun setCustomHomepageUrl(url: String)
     suspend fun setBackgroundPlay(enabled: Boolean)
     suspend fun setAutoPip(enabled: Boolean)
     suspend fun setForceDarkMode(enabled: Boolean)
-    suspend fun setShowSearchEngineSelectorInOmnibox(enabled: Boolean)
 
     suspend fun setAdBlockEnabled(enabled: Boolean)
     suspend fun setBlockThirdPartyCookies(enabled: Boolean)
@@ -217,7 +186,6 @@ interface SettingsRepository {
     suspend fun setBounceTracking(enabled: Boolean)
     suspend fun setCanvasLetterboxing(enabled: Boolean)
     suspend fun setDrmEnabled(enabled: Boolean)
-    suspend fun setLoginAutofillEnabled(enabled: Boolean)
     suspend fun setClearOnExit(enabled: Boolean)
     suspend fun setCrossSiteTracking(strict: Boolean)
     suspend fun resetPrivacyToRecommended()

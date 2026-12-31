@@ -56,7 +56,6 @@ enum class LiveEventKind(
 
     // Settings & intros
     SETTING_CHANGED(LiveEventCategory.SETTINGS, LiveEventPriority.INFO, 6_000L),
-    LIQUID_GLASS_INTRO(LiveEventCategory.INTRO, LiveEventPriority.IMPORTANT, 12_000L, 0xFF7C4DFF),
 
     // Downloads (extra to the existing progress card)
     DOWNLOAD_FAILED(LiveEventCategory.DOWNLOADS, LiveEventPriority.URGENT, 10_000L, 0xFFFF5252),

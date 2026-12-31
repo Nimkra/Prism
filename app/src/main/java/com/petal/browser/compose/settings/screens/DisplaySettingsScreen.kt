@@ -1,7 +1,6 @@
 package com.petal.browser.compose.settings.screens
 import com.petal.browser.ui.theme.ExpressiveButtonShape
 import com.petal.browser.ui.theme.PetalText
-import com.petal.browser.ui.components.scrollMotionBlur
 
 import com.petal.browser.ui.containment.PetalSettingsSection
 
@@ -186,8 +185,7 @@ fun DisplaySettingsScreenContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxSize()
-                    .scrollMotionBlur(scrollState)
-                    .verticalScroll(scrollState, flingBehavior = com.petal.browser.ui.theme.layout.petalFlingBehavior())
+                    .verticalScroll(scrollState)
                     .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {

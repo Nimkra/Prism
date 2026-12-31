@@ -10,9 +10,7 @@ import com.petal.browser.ui.icons.imagetoolbox.ToggleOn
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import com.petal.browser.ui.containment.PetalSettingsSection
-import com.petal.browser.ui.containment.liquidGlassChrome
 import com.petal.browser.ui.theme.PetalText
-import com.petal.browser.ui.theme.layout.UiExperience
 import com.petal.browser.ui.theme.layout.PetalLayoutState
 import com.petal.browser.ui.theme.layout.PetalLayoutSettings
 import com.petal.browser.ui.theme.layout.PetalSwitchType
@@ -88,9 +86,6 @@ fun AppearanceLanguagePage(
     val context = LocalContext.current
     val appLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
     val matchWebsiteLanguage by viewModel.matchWebsiteLanguage.collectAsStateWithLifecycle()
-    val liquidGlassEnabled by viewModel.liquidGlassEnabled.collectAsStateWithLifecycle()
-    val liquidGlassContainments by viewModel.liquidGlassContainments.collectAsStateWithLifecycle()
-    val liquidGlassSheen by viewModel.liquidGlassSheen.collectAsStateWithLifecycle()
     val onAppLanguageChange: (String) -> Unit = viewModel::setAppLanguage
     val onMatchWebsiteLanguageChange: (Boolean) -> Unit = viewModel::setMatchWebsiteLanguage
 
@@ -126,13 +121,10 @@ fun AppearanceLanguagePage(
                         Spacer(Modifier.height(12.dp))
 
                         val langSearchShape = RoundedCornerShape(16.dp)
-                        val isSheetGlass = liquidGlassEnabled && liquidGlassContainments
                         TextField(
                             value = languageSearchQuery,
                             onValueChange = { languageSearchQuery = it },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .liquidGlassChrome(shape = langSearchShape, enabled = isSheetGlass, sheenIntensity = 0.45f),
+                            modifier = Modifier.fillMaxWidth(),
                             placeholder = { Text("Search language...") },
                             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                             trailingIcon = {
@@ -145,8 +137,8 @@ fun AppearanceLanguagePage(
                             singleLine = true,
                             shape = langSearchShape,
                             colors = TextFieldDefaults.colors(
-                                focusedContainerColor = if (isSheetGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
-                                unfocusedContainerColor = if (isSheetGlass) com.petal.browser.ui.containment.petalGroupSurfaceColor() else MaterialTheme.colorScheme.surfaceContainerHighest,
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                                 focusedIndicatorColor = Color.Transparent,
                                 unfocusedIndicatorColor = Color.Transparent
                             ), glass = false
@@ -244,8 +236,6 @@ fun AppearanceLanguagePage(
             )
 
             // Containment Group: Quick Languages & Website Language Setting
-            val isGlass = liquidGlassEnabled && liquidGlassContainments
-            val glassSheen = if (isGlass) liquidGlassSheen.coerceIn(0f, 1f) else 0.60f
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -254,15 +244,10 @@ fun AppearanceLanguagePage(
                 val quickLangShape = com.petal.browser.ui.containment.petalGroupShape(com.petal.browser.ui.containment.PetalGroupPosition.TOP)
                 Card(
                     shape = quickLangShape,
-                    colors = CardDefaults.cardColors(containerColor = com.petal.browser.ui.containment.petalGroupSurfaceColor()),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .liquidGlassChrome(
-                            shape = quickLangShape,
-                            enabled = isGlass,
-                            sheenIntensity = glassSheen
-                        ), glass = false
+                    modifier = Modifier.fillMaxWidth(),
+                    glass = false
                 ) {
                     Column(
                         modifier = Modifier
@@ -309,7 +294,7 @@ fun AppearanceLanguagePage(
                         val quickLangScrollState = rememberScrollState()
                         ScrollFadeRow(
                             scrollState = quickLangScrollState,
-                            edgeColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh
+                            edgeColor = MaterialTheme.colorScheme.surfaceContainerHigh
                         ) {
                             Row(
                                 modifier = Modifier

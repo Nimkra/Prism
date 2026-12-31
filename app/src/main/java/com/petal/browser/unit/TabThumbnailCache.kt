@@ -258,45 +258,55 @@ object TabThumbnailCache {
     @JvmStatic
     internal fun isNearUniformOrDarkSamples(samples: IntArray, allowUniform: Boolean): Boolean {
         if (samples.isEmpty()) return true
-        var baseColor = 0
         var hasOpaque = false
+        var opaqueCount = 0
+        var redTotal = 0L
+        var greenTotal = 0L
+        var blueTotal = 0L
         var nearBlackCount = 0
         var minR = 255; var maxR = 0
         var minG = 255; var maxG = 0
         var minB = 255; var maxB = 0
-        var differing = 0
 
         for (c in samples) {
             val a = c ushr 24
-            if (a != 0) {
-                if (!hasOpaque) {
-                    baseColor = c
-                    hasOpaque = true
-                }
-            }
+            if (a == 0) continue
+            hasOpaque = true
+            opaqueCount++
             val r = (c shr 16) and 0xFF
             val g = (c shr 8) and 0xFF
             val b = c and 0xFF
             if (r < minR) minR = r; if (r > maxR) maxR = r
             if (g < minG) minG = g; if (g > maxG) maxG = g
             if (b < minB) minB = b; if (b > maxB) maxB = b
+            redTotal += r
+            greenTotal += g
+            blueTotal += b
             if (r < 16 && g < 16 && b < 16) nearBlackCount++
-
-            if (hasOpaque) {
-                val br = (baseColor shr 16) and 0xFF
-                val bg = (baseColor shr 8) and 0xFF
-                val bb = baseColor and 0xFF
-                if (kotlin.math.abs(r - br) > 12 || kotlin.math.abs(g - bg) > 12 || kotlin.math.abs(b - bb) > 12) {
-                    differing++
-                }
-            }
         }
         if (!hasOpaque) return true
+
+        val baseR = (redTotal / opaqueCount).toInt()
+        val baseG = (greenTotal / opaqueCount).toInt()
+        val baseB = (blueTotal / opaqueCount).toInt()
+        var differing = 0
+        for (c in samples) {
+            if (c ushr 24 == 0) continue
+            val r = (c shr 16) and 0xFF
+            val g = (c shr 8) and 0xFF
+            val b = c and 0xFF
+            if (kotlin.math.abs(r - baseR) > 12 ||
+                kotlin.math.abs(g - baseG) > 12 ||
+                kotlin.math.abs(b - baseB) > 12
+            ) {
+                differing++
+            }
+        }
         val maxSpread = maxOf(maxR - minR, maxG - minG, maxB - minB)
-        val isDarkDeadFrame = nearBlackCount * 100 >= samples.size * 96 && maxSpread < 16
+        val isDarkDeadFrame = nearBlackCount * 100 >= opaqueCount * 96 && maxSpread < 16
         if (isDarkDeadFrame) return true
         if (allowUniform) return false
-        val minDiffSamples = (samples.size * 2) / 100
+        val minDiffSamples = (opaqueCount * 2) / 100
         return maxSpread < 16 || differing <= minDiffSamples
     }
 

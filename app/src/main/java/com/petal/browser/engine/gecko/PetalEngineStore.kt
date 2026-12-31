@@ -402,7 +402,6 @@ object PetalEngineStore {
             mozilla.components.feature.session.SessionUseCases(s)
         )
         searchUseCases = useCases
-        migrateSearchSettingsOnce(context.applicationContext, useCases)
         Log.i(TAG, "Initialized Mozilla SearchUseCases")
         return useCases
     }
@@ -442,33 +441,6 @@ object PetalEngineStore {
         defaultTopSitesStorage = storage
         Log.i(TAG, "Initialized Mozilla DefaultTopSitesStorage")
         return storage
-    }
-
-    private fun migrateSearchSettingsOnce(context: Context, useCases: mozilla.components.feature.search.SearchUseCases) {
-        val sp = PreferenceManager.getDefaultSharedPreferences(context)
-        if (sp.getBoolean("sp_search_migrated_v1", false)) return
-        val customUrl = sp.getString("sp_search_engine_custom", "")?.trim()
-        if (!customUrl.isNullOrEmpty()) {
-            try {
-                val customEngine = mozilla.components.browser.state.search.SearchEngine(
-                    id = "custom_petal_engine",
-                    name = "Custom",
-                    icon = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888),
-                    inputEncoding = "UTF-8",
-                    type = mozilla.components.browser.state.search.SearchEngine.Type.CUSTOM,
-                    resultUrls = listOf(customUrl),
-                    suggestUrl = null,
-                    trendingUrl = null,
-                    isGeneral = true,
-                    isOptional = false,
-                    telemetrySuffix = null
-                )
-                useCases.addSearchEngine(customEngine)
-            } catch (t: Throwable) {
-                Log.w(TAG, "Failed to migrate custom search engine", t)
-            }
-        }
-        sp.edit().putBoolean("sp_search_migrated_v1", true).apply()
     }
 
     private fun migrateTopSitesOnce(context: Context, storage: mozilla.components.feature.top.sites.PinnedSiteStorage) {

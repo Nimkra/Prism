@@ -35,7 +35,7 @@ class PetalHomepageTest {
     fun customHomepageReturnsCustomUrl() {
         val sp = mock(SharedPreferences::class.java)
         `when`(sp.getString("sp_home_type", "0")).thenReturn("1")
-        `when`(sp.getString("sp_custom_homepage_url", "https://google.com")).thenReturn("https://duckduckgo.com")
+        `when`(sp.getString("sp_custom_homepage_url", "https://duckduckgo.com")).thenReturn("https://duckduckgo.com")
         val effective = PetalBrowserUtils.getEffectiveHomepageUrl(context = null, sp = sp)
         assertEquals("https://duckduckgo.com", effective)
     }
@@ -44,7 +44,7 @@ class PetalHomepageTest {
     fun customHomepageAddsHttpsPrefixWhenMissing() {
         val sp = mock(SharedPreferences::class.java)
         `when`(sp.getString("sp_home_type", "0")).thenReturn("1")
-        `when`(sp.getString("sp_custom_homepage_url", "https://google.com")).thenReturn("duckduckgo.com")
+        `when`(sp.getString("sp_custom_homepage_url", "https://duckduckgo.com")).thenReturn("duckduckgo.com")
         val effective = PetalBrowserUtils.getEffectiveHomepageUrl(context = null, sp = sp)
         assertEquals("https://duckduckgo.com", effective)
     }
@@ -53,7 +53,7 @@ class PetalHomepageTest {
     fun blankCustomHomepageFallsBackToAboutHome() {
         val sp = mock(SharedPreferences::class.java)
         `when`(sp.getString("sp_home_type", "0")).thenReturn("1")
-        `when`(sp.getString("sp_custom_homepage_url", "https://google.com")).thenReturn("   ")
+        `when`(sp.getString("sp_custom_homepage_url", "https://duckduckgo.com")).thenReturn("   ")
         val effective = PetalBrowserUtils.getEffectiveHomepageUrl(context = null, sp = sp)
         assertEquals("about:home", effective)
     }

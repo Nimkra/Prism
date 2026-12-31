@@ -133,7 +133,6 @@ class MainActivity : FragmentActivity(), BrowserController {
         com.petal.browser.compose.security.PetalAppLockBridge.isAppLockConfiguredAndEnabled(this)
 
     private fun flushPendingIncomingIntent() {
-        if (com.petal.browser.compose.splash.PetalSplashState.splashActive.value) return
         val pending = pendingIncomingIntent ?: return
         pendingIncomingIntent = null
         handleIncomingIntent(pending)
@@ -141,7 +140,6 @@ class MainActivity : FragmentActivity(), BrowserController {
 
     private fun maybeShowAppLockOnForeground() {
         if (isFinishing || isDestroyed) return
-        if (com.petal.browser.compose.splash.PetalSplashState.splashActive.value) return
         if (isSessionUnlockedForAppLock) {
             flushPendingIncomingIntent()
             return
@@ -197,31 +195,17 @@ class MainActivity : FragmentActivity(), BrowserController {
         fun shouldSkipLaunchSplash(intent: Intent?): Boolean = false
     }
 
-    private var splashExitHandled = false
-
-    private fun triggerLaunchRippleOnce() {
-        if (isFinishing || isDestroyed) return
-        if (!com.petal.browser.compose.splash.PetalSplashState.hasTriggeredLaunchRippleThisSession) {
-            com.petal.browser.compose.splash.PetalSplashState.hasTriggeredLaunchRippleThisSession = true
-            com.petal.browser.ui.layout.LiquidRippleEffect.trigger(window.decorView)
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         com.petal.browser.ui.glass.GlassPrefs.init(this)
         com.petal.browser.motion.PetalJankTracker.attach(this)
-        val playQuantumSplash = com.petal.browser.compose.splash.PetalSplashState.shouldPlayLaunchSplash(sp)
         val splashScreen = installSplashScreen()
         splashScreen.setOnExitAnimationListener { provider ->
-            splashExitHandled = true
             try {
                 provider.view.isClickable = false
                 provider.view.isFocusable = false
                 runCatching { provider.remove() }
-                com.petal.browser.compose.splash.PetalSplashState.hasShownThisSession = true
             } catch (_: Throwable) {
                 runCatching { provider.remove() }
-                com.petal.browser.compose.splash.PetalSplashState.hasShownThisSession = true
             }
         }
         super.onCreate(savedInstanceState)
@@ -280,8 +264,6 @@ class MainActivity : FragmentActivity(), BrowserController {
         }
 
         window.decorView.post { maybeShowAppLockOnForeground() }
-        com.petal.browser.compose.splash.PetalSplashState.splashActive.value = false
-
         // Allow the first browser frame to render before attaching optional engine features.
         // These initializers can trigger Gecko extension scans and service/store setup.
         val launchIntent = intent
@@ -666,9 +648,6 @@ class MainActivity : FragmentActivity(), BrowserController {
     }
     fun showDialogFilter() {
         com.petal.browser.ui.components.BrowserDialogManager.showDialogFilter(this)
-    }
-    fun showDialogCustomSearches(url: String) {
-        com.petal.browser.ui.components.BrowserDialogManager.showDialogCustomSearches(this, url)
     }
     fun doubleTapsQuit() { finish() }
     fun maybePromptDefaultBrowser() {
@@ -1190,21 +1169,18 @@ class MainActivity : FragmentActivity(), BrowserController {
         }
 
         val action = intent.action
-        val shouldDeferForSplash = com.petal.browser.compose.splash.PetalSplashState.splashActive.value
         val shouldDeferForAppLock = !isSessionUnlockedForAppLock && isAppLockConfiguredAndEnabled()
         val isDeferrableAction = action != null && (
             action.startsWith("com.petal.browser.action.OPEN_") ||
                 action == Intent.ACTION_PROCESS_TEXT ||
                 action == Intent.ACTION_VIEW
             )
-        if ((shouldDeferForSplash || shouldDeferForAppLock) && isDeferrableAction) {
+        if (shouldDeferForAppLock && isDeferrableAction) {
             pendingIncomingIntent = Intent(intent)
             if (intent === this.intent && action.startsWith("com.petal.browser.action.OPEN_")) {
                 intent.action = Intent.ACTION_MAIN
             }
-            if (shouldDeferForAppLock && !shouldDeferForSplash) {
-                maybeShowAppLockOnForeground()
-            }
+            maybeShowAppLockOnForeground()
             return
         }
 

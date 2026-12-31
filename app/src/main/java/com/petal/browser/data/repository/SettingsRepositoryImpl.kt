@@ -145,14 +145,6 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getString("sp_custom_font_name", "No font file selected") ?: "No font file selected"
     }
 
-    override val launchStyle: Flow<String> = preferenceFlow(com.petal.browser.compose.splash.PetalSplashState.PREF_LAUNCH_STYLE) {
-        com.petal.browser.compose.splash.PetalSplashState.resolveLaunchStyle(sp)
-    }
-
-    override val launchRippleEnabled: Flow<Boolean> = preferenceFlow("sp_launch_ripple_enabled") {
-        sp.getBoolean("sp_launch_ripple_enabled", true)
-    }
-
     override val motionBlurEnabled: Flow<Boolean> = preferenceFlow(setOf("sp_motion_blur_enabled", "motion_blur")) {
         sp.getBoolean("sp_motion_blur_enabled", sp.getBoolean("motion_blur", false))
     }
@@ -161,57 +153,13 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getFloat("sp_motion_blur_scale", sp.getFloat("motion_blur_scale", 1.0f))
     }
 
-    override val liquidGlassUnlocked: Flow<Boolean> = preferenceFlow("sp_liquid_glass_unlocked") {
-        true
-    }
-
-    override val liquidGlassEnabled: Flow<Boolean> = preferenceFlow("sp_liquid_glass_enabled") {
-        sp.getBoolean("sp_liquid_glass_enabled", false)
-    }
-
-    override val liquidGlassAlpha: Flow<Float> = preferenceFlow("sp_liquid_glass_alpha") {
-        sp.getFloat("sp_liquid_glass_alpha", 0.70f)
-    }
-
-    override val liquidGlassSheen: Flow<Float> = preferenceFlow("sp_liquid_glass_sheen") {
-        sp.getFloat("sp_liquid_glass_sheen", 0.60f)
-    }
-
-    override val liquidGlassRefraction: Flow<Float> = preferenceFlow("sp_liquid_glass_refraction") {
-        sp.getFloat("sp_liquid_glass_refraction", 1.0f)
-    }
-
-    override val liquidGlassRefractionWidth: Flow<Float> = preferenceFlow("sp_liquid_glass_refraction_width") {
-        sp.getFloat("sp_liquid_glass_refraction_width", 1.0f)
-    }
-
-    override val liquidGlassContainments: Flow<Boolean> = preferenceFlow("sp_liquid_glass_containments") {
-        sp.getBoolean("sp_liquid_glass_containments", true)
-    }
-
-    override val liquidGlassBottomNav: Flow<Boolean> = preferenceFlow("sp_liquid_glass_bottom_nav") {
-        com.petal.browser.ui.glass.GeckoGlassBackend.isBottomNavGlassEnabled(sp, application)
-    }
-
-    override val liquidGlassAddressBar: Flow<Boolean> = preferenceFlow("sp_liquid_glass_address_bar") {
-        com.petal.browser.ui.glass.GeckoGlassBackend.isAddressBarGlassEnabled(sp, application)
-    }
-
-    override val liquidGlassOverflowBlurBg: Flow<Boolean> = preferenceFlow("sp_overflow_menu_blur_bg") {
-        sp.getBoolean("sp_overflow_menu_blur_bg", true)
-    }
-
     // Search & Homepage
-    override val searchEngineIndex: Flow<String> = preferenceFlow("sp_search_engine") {
-        sp.getString("sp_search_engine", "1") ?: "1"
-    }
-
     override val homepageType: Flow<String> = preferenceFlow("sp_home_type") {
         sp.getString("sp_home_type", "0") ?: "0"
     }
 
     override val customHomepageUrl: Flow<String> = preferenceFlow("sp_custom_homepage_url") {
-        sp.getString("sp_custom_homepage_url", "https://google.com") ?: "https://google.com"
+        sp.getString("sp_custom_homepage_url", "https://duckduckgo.com") ?: "https://duckduckgo.com"
     }
 
     override val backgroundPlay: Flow<Boolean> = preferenceFlow("sp_background_play") {
@@ -224,10 +172,6 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val forceDarkMode: Flow<Boolean> = preferenceFlow("sp_force_dark_mode") {
         sp.getBoolean("sp_force_dark_mode", false)
-    }
-
-    override val showSearchEngineSelectorInOmnibox: Flow<Boolean> = preferenceFlow("sp_show_search_engine_selector_in_omnibox") {
-        sp.getBoolean("sp_show_search_engine_selector_in_omnibox", true)
     }
 
     // Privacy & Security
@@ -321,10 +265,6 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.getBoolean("sp_drm", false)
     }
 
-    override val loginAutofillEnabled: Flow<Boolean> = preferenceFlow("sp_login_autofill_enabled") {
-        sp.getBoolean("sp_login_autofill_enabled", false)
-    }
-
     override val clearOnExit: Flow<Boolean> = preferenceFlow(setOf("sp_clear_quit", "sp_clear_on_exit")) {
         sp.getBoolean("sp_clear_quit", true) || sp.getBoolean("sp_clear_on_exit", true)
     }
@@ -405,7 +345,7 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val addressBarStyle: Flow<String> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_ADDRESS_BAR_STYLE) {
-        sp.getString(com.petal.browser.ui.components.BarPrefs.KEY_ADDRESS_BAR_STYLE, com.petal.browser.ui.components.BarPrefs.STYLE_CLASSIC) ?: com.petal.browser.ui.components.BarPrefs.STYLE_CLASSIC
+        sp.getString(com.petal.browser.ui.components.BarPrefs.KEY_ADDRESS_BAR_STYLE, com.petal.browser.ui.components.BarPrefs.STYLE_MERGE) ?: com.petal.browser.ui.components.BarPrefs.STYLE_MERGE
     }
 
     override val mergeLeading: Flow<String> = preferenceFlow(com.petal.browser.ui.components.BarPrefs.KEY_MERGE_LEADING) {
@@ -667,67 +607,12 @@ class SettingsRepositoryImpl @Inject constructor(
         sp.edit().putString("sp_custom_font_name", name).apply()
     }
 
-    override suspend fun setLaunchStyle(style: String) {
-        val normalized = com.petal.browser.compose.splash.PetalSplashState.normalizeLaunchStyle(style)
-        sp.edit().putString(com.petal.browser.compose.splash.PetalSplashState.PREF_LAUNCH_STYLE, normalized).apply()
-    }
-
-    override suspend fun setLaunchRippleEnabled(enabled: Boolean) {
-        sp.edit().putBoolean("sp_launch_ripple_enabled", enabled).apply()
-    }
-
     override suspend fun setMotionBlurEnabled(enabled: Boolean) {
         sp.edit().putBoolean("sp_motion_blur_enabled", enabled).apply()
     }
 
     override suspend fun setMotionBlurScale(scale: Float) {
         sp.edit().putFloat("sp_motion_blur_scale", scale).apply()
-    }
-
-    override suspend fun setLiquidGlassUnlocked(unlocked: Boolean) {
-        sp.edit().putBoolean("sp_liquid_glass_unlocked", unlocked).apply()
-    }
-
-    override suspend fun setLiquidGlassEnabled(enabled: Boolean) {
-        sp.edit().putBoolean("sp_liquid_glass_enabled", enabled).apply()
-    }
-
-    override suspend fun setLiquidGlassAlpha(alpha: Float) {
-        sp.edit().putFloat("sp_liquid_glass_alpha", alpha).apply()
-    }
-
-    override suspend fun setLiquidGlassSheen(sheen: Float) {
-        sp.edit().putFloat("sp_liquid_glass_sheen", sheen).apply()
-    }
-
-    override suspend fun setLiquidGlassRefraction(strength: Float) {
-        sp.edit().putFloat("sp_liquid_glass_refraction", strength.coerceIn(0f, 2f)).apply()
-    }
-
-    override suspend fun setLiquidGlassRefractionWidth(width: Float) {
-        sp.edit().putFloat("sp_liquid_glass_refraction_width", width.coerceIn(0f, 2f)).apply()
-    }
-
-    override suspend fun setLiquidGlassContainments(enabled: Boolean) {
-        sp.edit().putBoolean("sp_liquid_glass_containments", enabled).apply()
-    }
-
-    override suspend fun setLiquidGlassBottomNav(enabled: Boolean) {
-        sp.edit().putBoolean("sp_liquid_glass_bottom_nav", enabled).apply()
-    }
-
-    override suspend fun setLiquidGlassAddressBar(enabled: Boolean) {
-        sp.edit().putBoolean("sp_liquid_glass_address_bar", enabled).apply()
-    }
-
-    override suspend fun setLiquidGlassOverflowBlurBg(enabled: Boolean) {
-        sp.edit().putBoolean("sp_overflow_menu_blur_bg", enabled).apply()
-    }
-
-    override suspend fun setSearchEngineIndex(index: String) {
-        // The Compose search-engine selector is authoritative. Disable the legacy
-        // single custom-engine switch when the user explicitly selects a provider.
-        sp.edit().putString("sp_search_engine", index).putBoolean("searchEngineSwitch", false).apply()
     }
 
     override suspend fun setHomepageType(type: String) {
@@ -752,10 +637,6 @@ class SettingsRepositoryImpl @Inject constructor(
             .putBoolean("petal_builtin_dark_webpages", enabled)
             .apply()
         com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
-    }
-
-    override suspend fun setShowSearchEngineSelectorInOmnibox(enabled: Boolean) {
-        sp.edit().putBoolean("sp_show_search_engine_selector_in_omnibox", enabled).apply()
     }
 
     override suspend fun setAdBlockEnabled(enabled: Boolean) {
@@ -874,11 +755,6 @@ class SettingsRepositoryImpl @Inject constructor(
         com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
     }
 
-    override suspend fun setLoginAutofillEnabled(enabled: Boolean) {
-        sp.edit().putBoolean("sp_login_autofill_enabled", enabled).apply()
-        com.petal.browser.engine.gecko.PetalGeckoRuntime.syncPreferences(sp)
-    }
-
     override suspend fun setClearOnExit(enabled: Boolean) {
         sp.edit()
             .putBoolean("sp_clear_quit", enabled)
@@ -920,7 +796,6 @@ class SettingsRepositoryImpl @Inject constructor(
             .putBoolean("sp_bounce_tracking", true)
             .putBoolean("sp_canvas_letterboxing", true)
             .putBoolean("sp_drm", false)
-            .putBoolean("sp_login_autofill_enabled", false)
             .putBoolean("sp_tor_proxy_enabled", false)
             .putBoolean("sp_clear_quit", true)
             .putBoolean("sp_clear_on_exit", true)

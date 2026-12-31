@@ -75,8 +75,7 @@ private val SURFACE_ROWS = listOf(
 )
 
 /**
- * Appearance → "Background blur". Independent of Liquid Glass: it blurs what is behind a surface in
- * Material 3 Expressive and in Liquid Glass alike. Reads and writes SharedPreferences directly.
+ * Appearance → Motion & Performance. Blurs content behind Material 3 Expressive surfaces.
  */
 @Composable
 fun PetalBlurSettingsSection(targetHighlightId: String? = null) {
@@ -114,7 +113,7 @@ fun PetalBlurSettingsSection(targetHighlightId: String? = null) {
         targetHighlightId = targetHighlightId
     ) {
         Text(
-            text = "Blurs the live page behind menus, sheets and dialogs. Works the same with Material 3 Expressive and Liquid Glass, and never changes the surface itself.",
+            text = "Blurs the live page behind menus, sheets and dialogs without changing Material 3 surfaces.",
             style = PetalText.cardBody,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

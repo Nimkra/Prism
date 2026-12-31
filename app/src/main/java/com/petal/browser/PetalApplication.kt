@@ -185,12 +185,27 @@ class PetalApplication : Application(), androidx.work.Configuration.Provider {
             }
         })
 
-        // One-time migration from sp_app_launch_animation -> sp_launch_style ("quantum" / "intro").
-        try {
-            com.petal.browser.compose.splash.PetalSplashState.migrateLaunchStyleIfNeeded(
-                PreferenceManager.getDefaultSharedPreferences(this)
-            )
-        } catch (_: Throwable) {}
+        val preferences = PreferenceManager.getDefaultSharedPreferences(this)
+        val editor = preferences.edit()
+        preferences.all.keys
+            .filter { it.contains("glass", ignoreCase = true) }
+            .forEach(editor::remove)
+        editor.putString("sp_ui_experience", "M3_EXPRESSIVE")
+            .putString("sp_native_player_style", "EXPRESSIVE")
+            .putString("sp_search_engine", "1")
+            .remove("sp_launch_style")
+            .remove("sp_app_launch_animation")
+            .remove("sp_launch_ripple_enabled")
+            .remove("sp_search_engine_custom")
+            .remove("sp_search_customSearches")
+            .remove("sp_custom_search_engines")
+            .remove("sp_search_engine_chosen")
+            .remove("sp_show_search_engine_selector_in_omnibox")
+            .remove("sp_selection_toolbar_style")
+            .remove("sp_login_autofill_enabled")
+            .remove("searchEngineSwitch")
+            .remove("sp_clear_autofill")
+            .apply()
 
         lastNightModeBits = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
 

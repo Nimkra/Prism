@@ -89,7 +89,6 @@ enum class AppearanceSubPage(val group: String, val title: String, val subtitle:
     THEME_COLORS("Look", "Color & theme", "Mode, palettes, Material You & AMOLED", Icons.Rounded.Palette),
     TYPOGRAPHY("Look", "Typography", "Fonts, variable axes & accents", Icons.Rounded.FontDownload),
     SHAPES("Look", "Shapes", "Corners, containment, buttons & icons", Icons.Rounded.Category),
-    GLASS_BLUR("Look", "Glass & blur", "Liquid Glass and background blur", Icons.Rounded.BlurOn),
     TOOLBARS("Interface", "Toolbars & tabs", "Tab bar, header & selection toolbar", Icons.Rounded.SpaceBar),
     CONTROLS("Interface", "Controls", "Switches, sliders, scrolling & refresh", Icons.Rounded.Tune),
     MOTION_PERFORMANCE("Interface", "Motion & performance", "Refresh rate, motion blur & ambient shapes", Icons.Rounded.Speed),
@@ -111,7 +110,7 @@ enum class AppearanceSubPage(val group: String, val title: String, val subtitle:
                 isAdvancedColorsId(k) -> THEME_COLORS
                 has("motion", "refresh_rate", "appearance_refresh", "morph", "expressive_shapes") &&
                     !has("pull") -> MOTION_PERFORMANCE
-                has("glass", "blur") -> GLASS_BLUR
+                has("blur") -> MOTION_PERFORMANCE
                 has("layout_controls", "switch", "slider_type", "fling", "pull") -> CONTROLS
                 has("containment", "button_shape", "shape", "corner") -> SHAPES
                 has("layout", "tab_bar", "selection_toolbar", "header") -> TOOLBARS
@@ -129,7 +128,6 @@ fun AppearanceSettingsScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     targetHighlightItemId: String? = null,
-    onNavigateToAppIcon: () -> Unit = {},
     viewModel: AppearanceSettingsViewModel = hiltViewModel()
 ) {
     val reveal = rememberThemeReveal()
@@ -152,7 +150,6 @@ fun AppearanceSettingsScreen(
     val colorStyle by viewModel.colorStyle.collectAsStateWithLifecycle()
     val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
     val appFont by viewModel.appFont.collectAsStateWithLifecycle()
-    val liquidGlassEnabled by viewModel.liquidGlassEnabled.collectAsStateWithLifecycle()
     val floatingTabBar by viewModel.floatingTabBar.collectAsStateWithLifecycle()
     val appLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
 
@@ -166,7 +163,6 @@ fun AppearanceSettingsScreen(
     fun summary(page: AppearanceSubPage): String = when (page) {
         AppearanceSubPage.THEME_COLORS -> "$modeLabel · $accentLabel"
         AppearanceSubPage.TYPOGRAPHY -> appFont.label
-        AppearanceSubPage.GLASS_BLUR -> if (liquidGlassEnabled) "Liquid Glass on" else "Liquid Glass off"
         AppearanceSubPage.TOOLBARS -> if (floatingTabBar) "Floating tab bar" else "Docked tab bar"
         AppearanceSubPage.LANGUAGE -> PetalLanguages.findLanguage(appLanguage).displayLabel
         else -> page.subtitle
@@ -187,7 +183,6 @@ fun AppearanceSettingsScreen(
                         )
                         AppearanceSubPage.TYPOGRAPHY -> AppearanceTypographyPage(onBack = close, targetHighlightItemId = highlight)
                         AppearanceSubPage.SHAPES -> AppearanceShapesPage(onBack = close, targetHighlightItemId = highlight)
-                        AppearanceSubPage.GLASS_BLUR -> AppearanceGlassPage(onBack = close, targetHighlightItemId = highlight)
                         AppearanceSubPage.TOOLBARS -> AppearanceToolbarsPage(onBack = close, targetHighlightItemId = highlight)
                         AppearanceSubPage.CONTROLS -> AppearanceControlsPage(onBack = close, targetHighlightItemId = highlight)
                         AppearanceSubPage.MOTION_PERFORMANCE -> AppearanceMotionPage(onBack = close, targetHighlightItemId = highlight)
@@ -208,22 +203,12 @@ fun AppearanceSettingsScreen(
                             onClick = { subPage = AppearanceSubPage.THEME_COLORS }
                         )
                         AppearanceSubPage.entries.groupBy { it.group }.forEach { (group, pages) ->
-                            val extra = if (group == "App") 1 else 0
                             PetalSettingsSection(title = group) {
-                                if (extra == 1) {
-                                    com.petal.browser.ui.containment.PetalGroupNavigationRow(
-                                        title = "Launch & ripple",
-                                        subtitle = "Startup animation and effects",
-                                        position = com.petal.browser.ui.containment.petalGroupPositionFor(0, pages.size + extra),
-                                        onClick = onNavigateToAppIcon,
-                                        leadingIcon = { Icon(Icons.Rounded.Apps, contentDescription = null) }
-                                    )
-                                }
                                 pages.forEachIndexed { index, page ->
                                     com.petal.browser.ui.containment.PetalGroupNavigationRow(
                                         title = page.title,
                                         subtitle = summary(page),
-                                        position = com.petal.browser.ui.containment.petalGroupPositionFor(index + extra, pages.size + extra),
+                                        position = com.petal.browser.ui.containment.petalGroupPositionFor(index, pages.size),
                                         onClick = { subPage = page },
                                         leadingIcon = { Icon(page.icon, contentDescription = null) }
                                     )

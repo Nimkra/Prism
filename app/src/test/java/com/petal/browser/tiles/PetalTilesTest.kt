@@ -14,7 +14,7 @@ import org.junit.Test
  * - Toggle state mapping and SharedPreferences logic (JS, Force Dark, HTTPS-Only)
  * - Close Incognito tab counting & subtitle safety (no URLs/tab titles)
  * - Biometric unlock requirement on incognito launch
- * - Registry completeness across all 16 quick tiles
+ * - Registry completeness across all 12 quick tiles
  */
 class PetalTilesTest {
 
@@ -118,7 +118,7 @@ class PetalTilesTest {
     @Test
     fun testQuickSettingsManagerRegistry() {
         val tiles = PetalQuickSettingsManager.TILES
-        assertEquals(16, tiles.size)
+        assertEquals(12, tiles.size)
 
         val ids = mutableSetOf<String>()
         val serviceClasses = mutableSetOf<Class<*>>()

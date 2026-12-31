@@ -45,7 +45,7 @@ object PetalGeckoRuntime {
         "sp_ad_block", "profileStandard_adBlock", "sp_etp_strict",
         "sp_block_third_party_cookies", "profileStandard_cookiesThirdParty",
         "sp_total_cookie_protection", "sp_cookies_isolate", "sp_session_partitioning",
-        "sp_login_autofill_enabled", "sp_privacy_profile",
+        "sp_privacy_profile",
         "sp_https_only", "profileStandard_httpsOnly", "sp_theme_config", "sp_force_dark_mode",
         "petal_builtin_dark_webpages",
         "sp_trim_referrers", "sp_webauthn_enabled",
@@ -208,10 +208,7 @@ object PetalGeckoRuntime {
             .isolatedProcessEnabled(false)
             .lowMemoryDetection(true)
             .crashHandler(PetalCrashHandlerService::class.java)
-            // Enable login autofill API so password manager extensions (Bitwarden, etc.) can
-            // intercept login forms via the WebExtension loginAutofill API. Without this,
-            // extensions receive the form events but cannot fill credentials.
-            .loginAutofillEnabled(sp.getBoolean("sp_login_autofill_enabled", true))
+            .loginAutofillEnabled(false)
             .forceUserScalableEnabled(sp.getBoolean("sp_force_enable_zoom", true))
 
         if (userChangedFontSize && fontScale != 1.0f) {
@@ -299,19 +296,6 @@ object PetalGeckoRuntime {
             Log.i(TAG, "Registered GeckoRuntime.ActivityDelegate for FIDO / WebAuthn passkeys")
         } catch (t: Throwable) {
             Log.w(TAG, "Could not register GeckoRuntime.ActivityDelegate: ${t.message}")
-        }
-
-        // Connect Prism's local password vault to GeckoView's autocomplete system.
-        // This allows the browser engine to:
-        //   • fetch saved logins when a login form is detected (onLoginFetch)
-        //   • save new credentials after form submission (onLoginSave)
-        //   • track last-used timestamps (onLoginUsed)
-        try {
-            newRuntime.autocompleteStorageDelegate =
-                com.petal.browser.passwords.PetalAutofillGeckoDelegate(appContext)
-            Log.i(TAG, "Registered PetalAutofillGeckoDelegate as autocomplete storage delegate")
-        } catch (t: Throwable) {
-            Log.w(TAG, "Could not register autocomplete delegate: ${t.message}")
         }
 
         try {
@@ -479,9 +463,8 @@ object PetalGeckoRuntime {
                 // 5. Safe Browsing Malware & Phishing Shield
                 rt.settings.contentBlocking.setSafeBrowsing(ContentBlocking.SafeBrowsing.DEFAULT)
 
-                // 6. Login Autofill & WebAuthn / Passkeys
-                val loginAutofill = sp.getBoolean("sp_login_autofill_enabled", true)
-                rt.settings.loginAutofillEnabled = loginAutofill
+                // 6. Keep login autofill disabled; WebAuthn remains independently configurable.
+                rt.settings.loginAutofillEnabled = false
 
                 // Use the device's resolver; user-configured remote DNS providers are disabled.
                 rt.settings.setTrustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_OFF)

@@ -6,7 +6,6 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.text.InputType
 import android.view.View
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
@@ -15,7 +14,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.petal.browser.activity.MainActivity
-import com.petal.browser.passwords.PetalLoginsProvider
 import com.petal.browser.unit.PetalBackupManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -113,9 +111,6 @@ object PetalSyncImport {
             visibility = if (unlocked != null) View.GONE else View.VISIBLE
         }
         box.addView(field)
-        val passwords = CheckBox(activity).apply { text = "Include saved passwords (if the file has any)" }
-        box.addView(passwords)
-
         val dialog = AlertDialog.Builder(activity)
             .setTitle("Open Prism sync file")
             .setView(box)
@@ -140,7 +135,7 @@ object PetalSyncImport {
                         return@launch
                     }
                     val result = try {
-                        apply(activity, JSONObject(String(plain, Charsets.UTF_8)), passwords.isChecked, replace)
+                        apply(activity, JSONObject(String(plain, Charsets.UTF_8)), replace)
                     } catch (e: Exception) { "Import failed: ${e.message ?: e.javaClass.simpleName}" to false }
                     withContext(Dispatchers.Main) {
                         dialog.dismiss()
@@ -157,9 +152,8 @@ object PetalSyncImport {
                 AlertDialog.Builder(activity)
                     .setTitle("Replace what's on this device?")
                     .setMessage(
-                        "Bookmarks, history, home shortcuts and site rules on this device will be replaced by the ones in the file" +
-                            (if (passwords.isChecked) ", and saved passwords too" else "") +
-                            ". This can't be undone.\n\nIf sync is on, your other devices get these changes on the next sync."
+                        "Bookmarks, history, home shortcuts and site rules on this device will be replaced by the ones in the file. " +
+                            "This can't be undone.\n\nIf sync is on, your other devices get these changes on the next sync."
                     )
                     .setPositiveButton("Restore") { _, _ -> runImport(true) }
                     .setNegativeButton(android.R.string.cancel, null)
@@ -170,18 +164,18 @@ object PetalSyncImport {
     }
 
     /** @return a message, and whether it succeeded */
-    private fun apply(context: Context, json: JSONObject, includePasswords: Boolean, replace: Boolean): Pair<String, Boolean> {
+    private fun apply(context: Context, json: JSONObject, replace: Boolean): Pair<String, Boolean> {
         // Restoring empties the local lists first, so keep a copy and put it back if the restore fails halfway.
         val snapshot = if (replace) runCatching { PetalBackupManager.buildBackupJson(context, true, true, true, false, true, false) }.getOrNull() else null
         return try {
-            applyUnsafe(context, json, includePasswords, replace)
+            applyUnsafe(context, json, replace)
         } catch (e: Exception) {
             if (snapshot != null) runCatching { PetalBackupManager.mergeSyncSnapshot(context, snapshot, true, true, true, true) }
             throw e
         }
     }
 
-    private fun applyUnsafe(context: Context, json: JSONObject, includePasswords: Boolean, replace: Boolean): Pair<String, Boolean> {
+    private fun applyUnsafe(context: Context, json: JSONObject, replace: Boolean): Pair<String, Boolean> {
         val additions = JSONObject()
         for (k in LISTS) json.opt(k)?.let { additions.put(k, it) }
 
@@ -197,12 +191,6 @@ object PetalSyncImport {
         }
         var summary = PetalBackupManager.mergeSyncSnapshot(context, additions, true, true, true, true)
             .removePrefix("Restored: ").removeSuffix(".")
-        if (includePasswords && json.has("passwords")) {
-            if (replace) PetalLoginsProvider.clear(context)
-            val n = PetalSyncPasswords.mergeRemote(context, json.optJSONArray("passwords"), SyncCategoryState(), PetalSyncPasswords.read(context))
-            PetalSyncPasswords.refreshVault(context)
-            summary += ", $n password${if (n == 1) "" else "s"}"
-        }
         return (if (replace) "Restored: $summary." else "Added: $summary.") to true
     }
 

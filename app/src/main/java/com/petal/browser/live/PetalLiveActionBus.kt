@@ -543,17 +543,6 @@ object PetalLiveActionBus {
         )
     )
 
-    @JvmStatic
-    fun postLiquidGlassIntro(openAppearance: (() -> Unit)?) = postEvent(
-        LiveEventItem(
-            key = "liquid_glass_intro",
-            kind = LiveEventKind.LIQUID_GLASS_INTRO,
-            title = "Liquid Glass is on",
-            subtitle = "Bars and sheets now refract what's behind them",
-            actions = if (openAppearance != null) listOf(LiveEventAction("Appearance settings", true, openAppearance)) else emptyList()
-        )
-    )
-
     // Simple one-line event: icon from [kind], [title], optional [subtitle] and one optional button.
     @JvmStatic
     @JvmOverloads

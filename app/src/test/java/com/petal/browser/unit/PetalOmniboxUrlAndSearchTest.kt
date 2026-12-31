@@ -36,7 +36,7 @@ class PetalOmniboxUrlAndSearchTest {
         return domainOrIpPattern.matcher(trimmed).matches()
     }
 
-    private fun wrapQuery(raw: String, searchEngineUrl: String = "https://www.google.com/search?q=%s"): String {
+    private fun wrapQuery(raw: String): String {
         val trimmed = raw.trim()
         if (isUrlCandidate(trimmed)) {
             return when {
@@ -46,7 +46,7 @@ class PetalOmniboxUrlAndSearchTest {
                 else -> "https://$trimmed"
             }
         }
-        return searchEngineUrl.replace("%s", trimmed)
+        return "https://duckduckgo.com/?q=$trimmed"
     }
 
     @Test
@@ -116,7 +116,23 @@ class PetalOmniboxUrlAndSearchTest {
         assertEquals("about:blank", wrapQuery("about:blank"))
 
         // Search queries should be mapped to the search engine
-        assertEquals("https://www.google.com/search?q=kotlin+android", wrapQuery("kotlin+android"))
+        assertEquals("https://duckduckgo.com/?q=kotlin+android", wrapQuery("kotlin+android"))
+    }
+
+    @Test
+    fun searchQueriesUseDuckDuckGoOnly() {
+        val query = "privacy browser"
+
+        assertEquals(
+            "https://duckduckgo.com/?q=privacy%20browser",
+            PetalBrowserUtils.queryWrapper(query)
+        )
+        listOf("@google", "@bing", "@yahoo", "@brave").forEach { prefix ->
+            assertEquals(
+                "https://duckduckgo.com/?q=privacy%20browser",
+                PetalBrowserUtils.queryWrapper("$prefix $query")
+            )
+        }
     }
 
     @Test
@@ -134,35 +150,4 @@ class PetalOmniboxUrlAndSearchTest {
         assertTrue("Multi-word query should trigger multi-word fallback", words3.size >= 2)
     }
 
-    @Test
-    fun testCustomSearchEngineUrlQueryAppend() {
-        val query = "kotlin"
-        val encodedQuery = "kotlin"
-
-        // Template with %s
-        val template1 = "https://example.com/search?q=%s"
-        val url1 = if (template1.contains("%s")) template1.replace("%s", encodedQuery) else "$template1$encodedQuery"
-        assertEquals("https://example.com/search?q=kotlin", url1)
-
-        // Template with {searchTerms}
-        val template2 = "https://example.com/search?q={searchTerms}"
-        val url2 = if (template2.contains("{searchTerms}")) template2.replace("{searchTerms}", encodedQuery) else "$template2$encodedQuery"
-        assertEquals("https://example.com/search?q=kotlin", url2)
-
-        // Template missing placeholder with trailing query param
-        val template3 = "https://example.com/search?q="
-        val url3 = if (template3.contains("%s")) template3.replace("%s", encodedQuery)
-        else if (template3.endsWith("=") || template3.endsWith("/")) "$template3$encodedQuery"
-        else if (template3.contains("?")) "$template3&$encodedQuery"
-        else "$template3?q=$encodedQuery"
-        assertEquals("https://example.com/search?q=kotlin", url3)
-
-        // Template missing placeholder without query param
-        val template4 = "https://example.com/search"
-        val url4 = if (template4.contains("%s")) template4.replace("%s", encodedQuery)
-        else if (template4.endsWith("=") || template4.endsWith("/")) "$template4$encodedQuery"
-        else if (template4.contains("?")) "$template4&$encodedQuery"
-        else "$template4?q=$encodedQuery"
-        assertEquals("https://example.com/search?q=kotlin", url4)
-    }
 }

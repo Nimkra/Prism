@@ -93,7 +93,6 @@ internal fun AppearanceSubPageScaffold(
     overlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val motionBlurEnabled by viewModel.motionBlurEnabled.collectAsStateWithLifecycle()
     Box(modifier = modifier.fillMaxSize()) {
         com.petal.browser.ui.components.PetalGlassHeaderLayout(
             modifier = Modifier.fillMaxSize(),
@@ -113,8 +112,7 @@ internal fun AppearanceSubPageScaffold(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxSize()
-                    .scrollMotionBlur(scrollState, enabled = motionBlurEnabled)
-                    .verticalScroll(scrollState, flingBehavior = com.petal.browser.ui.theme.layout.petalFlingBehavior())
+                    .verticalScroll(scrollState)
                     .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {

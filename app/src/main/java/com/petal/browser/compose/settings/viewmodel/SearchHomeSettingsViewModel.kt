@@ -15,14 +15,11 @@ class SearchHomeSettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
-    val searchEngineIndex: StateFlow<String> = settingsRepository.searchEngineIndex
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "0")
-
     val homepageType: StateFlow<String> = settingsRepository.homepageType
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "0")
 
     val customHomepageUrl: StateFlow<String> = settingsRepository.customHomepageUrl
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "https://google.com")
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "https://duckduckgo.com")
 
     val backgroundPlay: StateFlow<Boolean> = settingsRepository.backgroundPlay
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
@@ -32,13 +29,6 @@ class SearchHomeSettingsViewModel @Inject constructor(
 
     val forceDarkMode: StateFlow<Boolean> = settingsRepository.forceDarkMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    val showSearchEngineSelectorInOmnibox: StateFlow<Boolean> = settingsRepository.showSearchEngineSelectorInOmnibox
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    fun setSearchEngineIndex(index: String) = viewModelScope.launch {
-        settingsRepository.setSearchEngineIndex(index)
-    }
 
     fun setHomepageType(type: String) = viewModelScope.launch {
         settingsRepository.setHomepageType(type)
@@ -60,7 +50,4 @@ class SearchHomeSettingsViewModel @Inject constructor(
         settingsRepository.setForceDarkMode(enabled)
     }
 
-    fun setShowSearchEngineSelectorInOmnibox(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setShowSearchEngineSelectorInOmnibox(enabled)
-    }
 }

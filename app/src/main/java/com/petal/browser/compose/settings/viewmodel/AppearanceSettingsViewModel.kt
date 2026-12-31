@@ -97,47 +97,11 @@ class AppearanceSettingsViewModel @Inject constructor(
     val customFontName: StateFlow<String> = settingsRepository.customFontName
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "No font file selected")
 
-    val launchStyle: StateFlow<String> = settingsRepository.launchStyle
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), com.petal.browser.compose.splash.PetalSplashState.STYLE_QUANTUM)
-
-    val launchRippleEnabled: StateFlow<Boolean> = settingsRepository.launchRippleEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
     val motionBlurEnabled: StateFlow<Boolean> = settingsRepository.motionBlurEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val motionBlurScale: StateFlow<Float> = settingsRepository.motionBlurScale
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
-
-    val liquidGlassUnlocked: StateFlow<Boolean> = settingsRepository.liquidGlassUnlocked
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    val liquidGlassEnabled: StateFlow<Boolean> = settingsRepository.liquidGlassEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    val liquidGlassAlpha: StateFlow<Float> = settingsRepository.liquidGlassAlpha
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.70f)
-
-    val liquidGlassSheen: StateFlow<Float> = settingsRepository.liquidGlassSheen
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.60f)
-
-    val liquidGlassRefraction: StateFlow<Float> = settingsRepository.liquidGlassRefraction
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
-
-    val liquidGlassRefractionWidth: StateFlow<Float> = settingsRepository.liquidGlassRefractionWidth
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
-
-    val liquidGlassContainments: StateFlow<Boolean> = settingsRepository.liquidGlassContainments
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    val liquidGlassBottomNav: StateFlow<Boolean> = settingsRepository.liquidGlassBottomNav
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    val liquidGlassAddressBar: StateFlow<Boolean> = settingsRepository.liquidGlassAddressBar
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    val liquidGlassOverflowBlurBg: StateFlow<Boolean> = settingsRepository.liquidGlassOverflowBlurBg
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     private sealed interface AxisWrite {
         data class GsFlexTier(val tier: FontTier, val axis: FontAxes.Axis, val value: Float) : AxisWrite
@@ -304,60 +268,12 @@ class AppearanceSettingsViewModel @Inject constructor(
         settingsRepository.setCustomFontName(name)
     }
 
-    fun setLaunchStyle(style: String) = viewModelScope.launch {
-        settingsRepository.setLaunchStyle(style)
-    }
-
-    fun setLaunchRippleEnabled(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setLaunchRippleEnabled(enabled)
-    }
-
     fun setMotionBlurEnabled(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setMotionBlurEnabled(enabled)
     }
 
     fun setMotionBlurScale(scale: Float) = viewModelScope.launch {
         settingsRepository.setMotionBlurScale(scale)
-    }
-
-    fun setLiquidGlassUnlocked(unlocked: Boolean) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassUnlocked(unlocked)
-    }
-
-    fun setLiquidGlassEnabled(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassEnabled(enabled)
-    }
-
-    fun setLiquidGlassAlpha(alpha: Float) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassAlpha(alpha)
-    }
-
-    fun setLiquidGlassSheen(sheen: Float) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassSheen(sheen)
-    }
-
-    fun setLiquidGlassRefraction(strength: Float) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassRefraction(strength)
-    }
-
-    fun setLiquidGlassRefractionWidth(width: Float) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassRefractionWidth(width)
-    }
-
-    fun setLiquidGlassContainments(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassContainments(enabled)
-    }
-
-    fun setLiquidGlassBottomNav(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassBottomNav(enabled)
-    }
-
-    fun setLiquidGlassAddressBar(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassAddressBar(enabled)
-    }
-
-    fun setLiquidGlassOverflowBlurBg(enabled: Boolean) = viewModelScope.launch {
-        settingsRepository.setLiquidGlassOverflowBlurBg(enabled)
     }
 
 }

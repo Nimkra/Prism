@@ -4,7 +4,6 @@ import com.petal.browser.compose.settings.hubIconAccent
 import com.petal.browser.ui.components.PetalSpring
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import com.petal.browser.ui.components.scrollMotionBlur
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.basicMarquee
@@ -208,8 +207,7 @@ fun SettingsHubScreen(
                 state = hubListState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .scrollMotionBlur(hubListState),
+                    .weight(1f),
                 contentPadding = PaddingValues(
                     top = 12.dp + topInset,
                     bottom = 24.dp,

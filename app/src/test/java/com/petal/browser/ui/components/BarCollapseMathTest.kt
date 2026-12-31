@@ -1,10 +1,18 @@
 package com.petal.browser.ui.components
 
+import android.app.Application
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
+@Config(application = Application::class)
 class BarCollapseMathTest {
     @Test fun hide_slidesByFraction_andNeverShowsPill() {
         val v = BarCollapseMath.compute(BarCollapseStyle.HIDE, 0.5f, isBottom = false)
@@ -72,6 +80,8 @@ class BarCollapseMathTest {
         val decider = BarScrollDecider(isBarMoving = { false }, nowMs = { now })
         decider.touchTrackingAvailable = true
         decider.onTouch(true)
+        assertEquals(0, decider.onScroll(10, 1f, collapsed = false))
+        assertEquals(0, decider.onScroll(20, 1f, collapsed = false))
         assertFalse(decider.isFlingCandidate())
         decider.onTouch(false)
         assertTrue(decider.isFlingCandidate())

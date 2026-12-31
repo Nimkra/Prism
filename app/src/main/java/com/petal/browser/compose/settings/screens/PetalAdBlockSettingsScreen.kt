@@ -43,7 +43,6 @@ import com.petal.browser.browser.PetalAdBlockMode
 import com.petal.browser.browser.PetalFilterSubscriptionManager
 import com.petal.browser.ui.components.ExpressiveHeader
 import com.petal.browser.ui.components.IconSwitch
-import com.petal.browser.ui.components.scrollMotionBlur
 import com.petal.browser.ui.containment.*
 import com.petal.browser.ui.kit.Button
 import com.petal.browser.ui.kit.IconButton
@@ -252,8 +251,7 @@ fun PetalAdBlockSettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxSize()
-                    .scrollMotionBlur(scrollState)
-                    .verticalScroll(scrollState, flingBehavior = com.petal.browser.ui.theme.layout.petalFlingBehavior())
+                    .verticalScroll(scrollState)
                     .padding(start = 16.dp, end = 16.dp, top = topInset + 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {

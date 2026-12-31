@@ -144,7 +144,6 @@ fun PetalDeleteScreen(
     var clearIndexedDB by remember { mutableStateOf(sp.getBoolean("sp_clearIndexedDB", false)) }
     var clearCookie by remember { mutableStateOf(sp.getBoolean("sp_clear_cookie", true)) }
     var clearPermissions by remember { mutableStateOf(sp.getBoolean("sp_clear_permissions", false)) }
-    var clearAutofill by remember { mutableStateOf(sp.getBoolean("sp_clear_autofill", false)) }
     var clearDatabase by remember { mutableStateOf(sp.getBoolean("sp_deleteDatabase", false)) }
     var clearSettings by remember { mutableStateOf(sp.getBoolean("sp_clear_settings", false)) }
     var clearTabsOnExit by remember { mutableStateOf(sp.getBoolean(PetalBrowserUtils.PREF_CLEAR_TABS_ON_EXIT, false)) }
@@ -404,24 +403,6 @@ fun PetalDeleteScreen(
                             leadingIcon = {
                                 Icon(
                                     Icons.Rounded.Security,
-                                    contentDescription = null,
-                                )
-                            }
-                        )
-
-                        com.petal.browser.ui.containment.PetalGroupControlRow(
-                            title = stringResource(R.string.ui_autofill_passwords_logins),
-                            subtitle = "Clear cached authentication sessions & HTTP auth credentials",
-                            checked = clearAutofill,
-                            onCheckedChange = {
-                                clearAutofill = it
-                                sp.edit().putBoolean("sp_clear_autofill", it).apply()
-                            },
-                            position = com.petal.browser.ui.containment.PetalGroupPosition.MIDDLE,
-                            variant = com.petal.browser.ui.containment.PetalBadgeVariant.PRIMARY,
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Rounded.Password,
                                     contentDescription = null,
                                 )
                             }

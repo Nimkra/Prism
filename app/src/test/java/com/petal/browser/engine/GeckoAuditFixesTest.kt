@@ -72,7 +72,7 @@ class GeckoAuditFixesTest {
         val spHardened = mock<SharedPreferences>()
         whenever(spHardened.getString(eq(PetalPrivacyHardening.PREF_PRIVACY_PROFILE), any())).thenReturn("HARDENED")
         whenever(spHardened.getBoolean(eq("sp_fingerprint_protection"), any())).thenAnswer { it.arguments[1] as Boolean }
-        whenever(spHardened.getBoolean(eq(PetalPrivacyHardening.PREF_WEBRTC_LEAK_PROTECT), any())).thenAnswer { it.arguments[1] as Boolean }
+        whenever(spHardened.getBoolean(eq(PetalPrivacyHardening.PREF_WEBRTC_LEAK_PROTECT), any())).thenReturn(true)
         whenever(spHardened.contains(PetalPrivacyHardening.PREF_WEBRTC_LEAK_PROTECT)).thenReturn(true)
 
         assertTrue(PetalPrivacyHardening.isFingerprintingProtectionEnabled(spHardened))

@@ -228,7 +228,13 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'
     // Existing tests import org.mockito.kotlin but no mockito dependency was declared anywhere.
-    testImplementation 'org.mockito.kotlin:mockito-kotlin:5.4.0'
+    testImplementation 'org.mockito.kotlin:mockito-kotlin:6.4.0'
+    // Mockito's inline mock maker needs Byte Buddy support for the Java 25 test runtime.
+    testImplementation 'net.bytebuddy:byte-buddy:1.18.18'
+    testImplementation 'net.bytebuddy:byte-buddy-agent:1.18.18'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
+    // Mozilla ships JNA as an Android AAR; Robolectric also needs its desktop native library.
+    testImplementation 'net.java.dev.jna:jna:5.18.1@jar'
     testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0'
 
     // Legacy Google Sign-In (play-services-auth). Deprecated by Google in favor of

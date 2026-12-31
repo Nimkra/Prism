@@ -1,5 +1,6 @@
 package com.petal.browser.browser
 
+import android.app.Application
 import org.junit.Assert.*
 import org.junit.Test
 import org.mockito.kotlin.mock
@@ -11,6 +12,10 @@ import mozilla.components.concept.engine.EngineView
 import mozilla.components.browser.state.state.TabSessionState
 import mozilla.components.browser.state.state.ContentState
 import mozilla.components.browser.state.state.EngineState
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Unit tests for Stage 2: Single Engine View Architecture
@@ -25,12 +30,15 @@ import mozilla.components.browser.state.state.EngineState
  * 4. Engine view reuse: a single view instance can be bound to multiple
  *    consecutive tab sessions without recreation.
  */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
+@Config(application = Application::class)
 class SingleEngineViewTest {
 
     @Test
     fun `placeholder tab controller does not allocate an engine session or gecko view`() {
         val placeholder = PlaceholderTabController(
-            context = mock(),
+            context = org.robolectric.RuntimeEnvironment.getApplication(),
             _title = "Test Tab",
             _url = "https://example.com",
             _favicon = null,
@@ -74,7 +82,7 @@ class SingleEngineViewTest {
     @Test
     fun `placeholder album controller maintains incognito isolation`() {
         val privatePlaceholder = PlaceholderAlbumController(
-            mock(),
+            org.robolectric.RuntimeEnvironment.getApplication(),
             "Private Tab",
             "https://secret.example.com",
             null,
@@ -86,7 +94,7 @@ class SingleEngineViewTest {
         assertTrue("Incognito flag must be preserved on placeholder", privatePlaceholder.isIncognito())
 
         val normalPlaceholder = PlaceholderAlbumController(
-            mock(),
+            org.robolectric.RuntimeEnvironment.getApplication(),
             "Normal Tab",
             "https://public.example.com",
             null,
@@ -101,7 +109,7 @@ class SingleEngineViewTest {
     @Test
     fun `tab metadata and group properties are correctly preserved`() {
         val placeholder = PlaceholderAlbumController(
-            mock(),
+            org.robolectric.RuntimeEnvironment.getApplication(),
             "Initial Title",
             "https://initial.url",
             null,
